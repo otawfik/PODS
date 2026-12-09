@@ -1,6 +1,6 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import {
-  Keyboard, KeyboardEvent, LayoutAnimation, Platform, StyleProp, View, ViewStyle,
+  Keyboard, KeyboardEvent, LayoutAnimation, Platform, StyleProp, View, ViewStyle, type ViewInstance,
 } from 'react-native';
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
  * screen, so it works no matter what headers, banners or tab bars surround it.
  */
 export default function KeyboardAwareView({ children, style, onKeyboardShown }: Props) {
-  const ref = useRef<View>(null);
+  const ref = useRef<ViewInstance>(null);
   const [inset, setInset] = useState(0);
   const onShownRef = useRef(onKeyboardShown);
   onShownRef.current = onKeyboardShown;
