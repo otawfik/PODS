@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import {
+  View, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator, Alert,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +12,8 @@ import { useAuth } from '../../context/AuthContext';
 import { getPublicPods, joinPod, joinPodWithCode } from '../../services/pods';
 import PodCard from '../../components/PodCard';
 import CategoryChip from '../../components/CategoryChip';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type AnyStackWithPodDiscovery = { PodDiscovery: undefined; PodDetail: { podId: string }; [key: string]: object | undefined };
 type Props = { navigation: NativeStackNavigationProp<AnyStackWithPodDiscovery, 'PodDiscovery'> };
@@ -90,7 +94,7 @@ export default function PodDiscoveryScreen({ navigation }: Props) {
           disabled={joiningWithCode}
         >
           {joiningWithCode
-            ? <ActivityIndicator size="small" color="#FFFFFF" />
+            ? <ActivityIndicator size="small" color={colors.onPrimary} />
             : <Text style={s.inviteBtnText}>Join</Text>}
         </TouchableOpacity>
       </View>
@@ -134,20 +138,20 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   container: { flex: 1, backgroundColor: c.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 },
-  title: { fontSize: 20, fontWeight: '700', color: c.text },
-  searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBackground, borderRadius: 12, marginHorizontal: 16, marginBottom: 12, paddingHorizontal: 14, borderWidth: 1.5, borderColor: c.border },
+  title: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '700', color: c.text },
+  searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBackground, borderRadius: 6, marginHorizontal: 16, marginBottom: 12, paddingHorizontal: 14, borderWidth: 1.5, borderColor: c.border },
   searchIcon: { marginRight: 8 },
   searchInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: c.text },
   inviteRow: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 12, gap: 10 },
-  inviteInputContainer: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 12, paddingHorizontal: 14, borderWidth: 1.5, borderColor: c.border, borderStyle: 'dashed' },
-  inviteBtn: { backgroundColor: c.primary, borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
+  inviteInputContainer: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 6, paddingHorizontal: 14, borderWidth: 1.5, borderColor: c.border, borderStyle: 'dashed' },
+  inviteBtn: { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 20, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
   inviteBtnDisabled: { opacity: 0.5 },
-  inviteBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
+  inviteBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 14 },
   filterRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 12, flexWrap: 'nowrap' },
-  allChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, backgroundColor: c.primaryGlow, marginRight: 8 },
+  allChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 4, backgroundColor: c.primaryGlow, marginRight: 8 },
   allChipSelected: { backgroundColor: c.primary },
   allChipText: { fontWeight: '600', fontSize: 13, color: c.primary },
-  allChipTextSelected: { color: '#FFFFFF' },
+  allChipTextSelected: { color: c.onPrimary },
   empty: { alignItems: 'center', paddingTop: 60 },
   emptyText: { color: c.subtext, fontSize: 15 },
 });

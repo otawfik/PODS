@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, TouchableOpacity, SafeAreaView,
-  Alert, ActivityIndicator, KeyboardAvoidingView, Platform,
+  View, StyleSheet, TouchableOpacity, SafeAreaView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { verifyEmailCode, resendVerificationCode } from '../../services/auth';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 /**
  * Gate shown after sign-up (or a login attempt on an unverified account).
@@ -80,7 +81,7 @@ export default function VerifyEmailScreen() {
 
           <TouchableOpacity style={s.primaryBtn} onPress={handleVerify} disabled={checking}>
             {checking
-              ? <ActivityIndicator color="#FFFFFF" />
+              ? <ActivityIndicator color={colors.onPrimary} />
               : <Text style={s.primaryBtnText}>Verify and continue</Text>}
           </TouchableOpacity>
 
@@ -103,13 +104,13 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   container: { flex: 1, backgroundColor: c.background },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
   iconCircle: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
-  title: { fontSize: 26, fontWeight: '800', color: c.text, marginBottom: 12, textAlign: 'center' },
+  title: { fontFamily: FONTS.display, fontSize: 26, fontWeight: '800', color: c.text, marginBottom: 12, textAlign: 'center' },
   subtitle: { fontSize: 15, color: c.subtext, textAlign: 'center', lineHeight: 22, marginBottom: 24 },
   email: { fontWeight: '700', color: c.text },
-  codeInput: { width: '100%', backgroundColor: c.inputBackground, borderRadius: 12, paddingVertical: 14, fontSize: 24, letterSpacing: 8, textAlign: 'center', color: c.text, borderWidth: 1.5, borderColor: c.border, marginBottom: 16 },
-  primaryBtn: { width: '100%', backgroundColor: c.primary, borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginBottom: 12 },
-  primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
-  secondaryBtn: { width: '100%', borderWidth: 1.5, borderColor: c.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginBottom: 12 },
+  codeInput: { width: '100%', backgroundColor: c.inputBackground, borderRadius: 6, paddingVertical: 14, fontSize: 24, letterSpacing: 8, textAlign: 'center', color: c.text, borderWidth: 1.5, borderColor: c.border, marginBottom: 16 },
+  primaryBtn: { width: '100%', backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginBottom: 12 },
+  primaryBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 16 },
+  secondaryBtn: { width: '100%', borderWidth: 1.5, borderColor: c.primary, borderRadius: 6, paddingVertical: 15, alignItems: 'center', marginBottom: 12 },
   secondaryBtnText: { color: c.primary, fontWeight: '600', fontSize: 15 },
   logoutBtn: { paddingVertical: 12 },
   logoutBtnText: { color: c.subtext, fontSize: 14, fontWeight: '600' },

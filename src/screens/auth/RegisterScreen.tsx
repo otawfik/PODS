@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, TouchableOpacity, SafeAreaView,
-  ScrollView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform,
+  View, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../types';
@@ -9,6 +8,8 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { registerUser } from '../../services/auth';
 import { isEduEmail, getUniversityFromEmail } from '../../constants/categories';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Register'> };
 
@@ -84,7 +85,7 @@ export default function RegisterScreen({ navigation }: Props) {
           </View>
 
           <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleRegister} disabled={loading}>
-            {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.submitBtnText}>Create Account</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Create Account</Text>}
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => navigation.navigate('Login')} style={s.loginLink}>
@@ -101,18 +102,18 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   scroll: { padding: 24 },
   backBtn: { marginBottom: 24 },
   backBtnText: { fontSize: 16, color: c.primary, fontWeight: '500' },
-  title: { fontSize: 30, fontWeight: '800', color: c.text, marginBottom: 6 },
+  title: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.text, marginBottom: 6 },
   subtitle: { fontSize: 16, color: c.subtext, marginBottom: 32 },
   field: { marginBottom: 20 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 8 },
-  input: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
   inputError: { borderColor: c.danger },
   errorText: { color: c.danger, fontSize: 12, marginTop: 6 },
-  universityDetected: { backgroundColor: c.primaryGlow, borderRadius: 8, padding: 10, marginTop: 8 },
+  universityDetected: { backgroundColor: c.primaryGlow, borderRadius: 4, padding: 10, marginTop: 8 },
   universityText: { color: c.success, fontWeight: '600', fontSize: 13 },
-  submitBtn: { backgroundColor: c.primary, borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },
+  submitBtn: { backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },
   submitBtnDisabled: { opacity: 0.6 },
-  submitBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 17 },
+  submitBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 17 },
   loginLink: { alignItems: 'center' },
   loginLinkText: { color: c.subtext, fontSize: 15 },
   loginLinkBold: { color: c.primary, fontWeight: '700' },

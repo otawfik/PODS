@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, TouchableOpacity, SafeAreaView,
-  Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView,
+  View, StyleSheet, TouchableOpacity, SafeAreaView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../types';
@@ -13,6 +12,8 @@ import {
   sendPasswordResetCode,
   resetPasswordWithCode,
 } from '../../services/auth';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'> };
 
@@ -105,7 +106,7 @@ export default function LoginScreen({ navigation }: Props) {
             </View>
 
             <TouchableOpacity style={[s.submitBtn, resetting && s.submitBtnDisabled]} onPress={handleResetPassword} disabled={resetting}>
-              {resetting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.submitBtnText}>Set New Password</Text>}
+              {resetting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Set New Password</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink}>
@@ -140,7 +141,7 @@ export default function LoginScreen({ navigation }: Props) {
           </View>
 
           <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleLogin} disabled={loading}>
-            {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.submitBtnText}>Log In</Text>}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Log In</Text>}
           </TouchableOpacity>
 
           <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink}>
@@ -161,14 +162,14 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   content: { flexGrow: 1, padding: 24 },
   backBtn: { marginBottom: 32 },
   backBtnText: { fontSize: 16, color: c.primary, fontWeight: '500' },
-  title: { fontSize: 30, fontWeight: '800', color: c.text, marginBottom: 6 },
+  title: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.text, marginBottom: 6 },
   subtitle: { fontSize: 16, color: c.subtext, marginBottom: 40 },
   field: { marginBottom: 20 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 8 },
-  input: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
-  submitBtn: { backgroundColor: c.primary, borderRadius: 14, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },
+  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  submitBtn: { backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },
   submitBtnDisabled: { opacity: 0.6 },
-  submitBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 17 },
+  submitBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 17 },
   forgotLink: { alignItems: 'center', marginBottom: 20 },
   forgotLinkText: { color: c.primary, fontSize: 14, fontWeight: '600' },
   registerLink: { alignItems: 'center' },

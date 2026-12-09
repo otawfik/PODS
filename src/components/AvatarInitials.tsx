@@ -1,6 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View, StyleSheet,
+} from 'react-native';
 import { useTheme } from '../context/ThemeContext';
+import { Text } from './Typography';
 
 interface Props {
   name: string;
@@ -10,7 +13,9 @@ interface Props {
 
 export default function AvatarInitials({ name, size = 40, backgroundColor }: Props) {
   const { colors } = useTheme();
-  const bg = backgroundColor ?? colors.primary;
+  // Default to navy ink; callers pass a category/banner color for variety.
+  const bg = backgroundColor ?? colors.ink;
+  const fg = backgroundColor ? '#FFFFFF' : colors.onInk;
   const initials = name
     .split(' ')
     .map((w) => w[0])
@@ -20,12 +25,12 @@ export default function AvatarInitials({ name, size = 40, backgroundColor }: Pro
 
   return (
     <View style={[styles.container, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }]}>
-      <Text style={[styles.text, { fontSize: size * 0.38 }]}>{initials}</Text>
+      <Text style={[styles.text, { fontSize: size * 0.38, color: fg }]}>{initials}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', justifyContent: 'center' },
-  text: { color: '#FFFFFF', fontWeight: '700' },
+  text: { fontWeight: '700' },
 });

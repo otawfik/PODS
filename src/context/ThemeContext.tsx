@@ -9,15 +9,15 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  colors: darkTheme,
-  isDark: true,
+  colors: lightTheme,
+  isDark: false,
   toggleTheme: () => {},
 });
 
 const THEME_KEY = '@pods_theme';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [isDark, setIsDark] = useState(true); // dark mode default
+  const [isDark, setIsDark] = useState(false); // Campus Paper is light-first
 
   useEffect(() => {
     AsyncStorage.getItem(THEME_KEY).then((val) => {

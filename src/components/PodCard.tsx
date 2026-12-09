@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { CategoryColors } from '../constants/colors';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
+import { FONTS } from '../constants/typography';
 import { Pod } from '../types';
+import { Text } from './Typography';
 
 interface Props {
   pod: Pod;
@@ -11,69 +12,53 @@ interface Props {
   onJoin?: () => void;
 }
 
+/** Campus Paper pod listing: a colored rule, category kicker, serif name. */
 export default function PodCard({ pod, isMember = false, onPress, onJoin }: Props) {
   const { colors } = useTheme();
-  const accentColor = CategoryColors[pod.category] ?? colors.primary;
+  const s = makeStyles(colors);
 
   return (
-    <TouchableOpacity
-      style={[styles.card, { backgroundColor: colors.card, shadowColor: colors.shadow }]}
-      onPress={onPress}
-      activeOpacity={0.9}
-    >
-      <View style={[styles.banner, { backgroundColor: pod.bannerColor }]}>
-        <Text style={styles.bannerText}>{pod.name[0]}</Text>
-      </View>
-      <View style={styles.content}>
-        <View style={styles.row}>
-          <View style={[styles.categoryDot, { backgroundColor: accentColor }]} />
-          <Text style={[styles.category, { color: colors.subtext }]}>{pod.category}</Text>
-        </View>
-        <Text style={[styles.name, { color: colors.text }]}>{pod.name}</Text>
-        <Text style={[styles.description, { color: colors.subtext }]} numberOfLines={2}>
-          {pod.description}
+    <TouchableOpacity style={s.card} onPress={onPress} activeOpacity={0.8}>
+      <View style={[s.rule, { backgroundColor: pod.bannerColor }]} />
+      <View style={s.content}>
+        <Text style={s.category}>
+          {pod.category.toUpperCase()}{pod.visibility === 'private' ? ' · PRIVATE' : ''}
         </Text>
-        <View style={styles.footer}>
-          <Text style={[styles.members, { color: colors.subtext }]}>{pod.memberCount} members</Text>
+        <Text style={s.name}>{pod.name}</Text>
+        {!!pod.description && <Text style={s.description} numberOfLines={2}>{pod.description}</Text>}
+        <View style={s.footer}>
+          <Text style={s.members}>{pod.memberCount} {pod.memberCount === 1 ? 'member' : 'members'}</Text>
           {!isMember && onJoin && (
-            <TouchableOpacity style={[styles.joinBtn, { backgroundColor: colors.primary }]} onPress={onJoin}>
-              <Text style={styles.joinBtnText}>Join</Text>
+            <TouchableOpacity style={s.joinBtn} onPress={onJoin} accessibilityRole="button">
+              <Text style={s.joinBtnText}>Join pod</Text>
             </TouchableOpacity>
           )}
-          {isMember && (
-            <View style={[styles.memberBadge, { backgroundColor: colors.primaryGlow }]}>
-              <Text style={[styles.memberBadgeText, { color: colors.success }]}>Joined ✓</Text>
-            </View>
-          )}
+          {isMember && <Text style={s.memberText}>Member ✓</Text>}
         </View>
       </View>
     </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   card: {
-    borderRadius: 16,
+    backgroundColor: c.card,
+    borderRadius: 6,
     marginHorizontal: 16,
-    marginVertical: 8,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 1,
-    shadowRadius: 8,
-    elevation: 3,
+    marginVertical: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.border,
     overflow: 'hidden',
+    flexDirection: 'row',
   },
-  banner: { height: 80, alignItems: 'center', justifyContent: 'center' },
-  bannerText: { fontSize: 36, fontWeight: '800', color: 'rgba(255,255,255,0.7)' },
-  content: { padding: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
-  categoryDot: { width: 8, height: 8, borderRadius: 4, marginRight: 6 },
-  category: { fontSize: 12, fontWeight: '500' },
-  name: { fontSize: 18, fontWeight: '700', marginBottom: 4 },
-  description: { fontSize: 13, lineHeight: 18, marginBottom: 12 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  members: { fontSize: 13 },
-  joinBtn: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20 },
-  joinBtnText: { color: '#FFFFFF', fontWeight: '600', fontSize: 13 },
-  memberBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 },
-  memberBadgeText: { fontWeight: '600', fontSize: 12 },
+  rule: { width: 6 },
+  content: { flex: 1, padding: 14 },
+  category: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: c.primary },
+  name: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '600', color: c.text, marginTop: 2, marginBottom: 4 },
+  description: { fontSize: 14, lineHeight: 20, color: c.subtext, marginBottom: 10 },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
+  members: { fontSize: 13, color: c.subtext },
+  joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 14, minHeight: 36, justifyContent: 'center' },
+  joinBtnText: { color: c.primary, fontWeight: '700', fontSize: 13 },
+  memberText: { fontWeight: '700', fontSize: 13, color: c.success },
 });

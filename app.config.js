@@ -26,7 +26,7 @@ export default {
     splash: {
       image: "./assets/splash-icon.png",
       resizeMode: "contain",
-      backgroundColor: "#6C63FF"
+      backgroundColor: "#F6F1E7"
     },
     ios: {
       supportsTablet: true

@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
+import {
+  View, StyleSheet, TouchableOpacity, ActivityIndicator, Platform,
+} from 'react-native';
 import MapView, { Marker, MapPressEvent, MarkerDragStartEndEvent } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
@@ -8,6 +10,7 @@ import {
   Coordinate, DEFAULT_MAP_CENTER, geocodeAddress, getCurrentCoordinate, getLocationPermission,
   openAppSettings, regionAround, requestLocationPermission, reverseGeocode,
 } from '../services/location';
+import { Text, TextInput } from './Typography';
 
 interface Props {
   value: ActivityLocation | null;

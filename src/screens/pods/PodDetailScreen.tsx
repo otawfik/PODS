@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator,
-  FlatList, Alert, TextInput, Modal,
+  View, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList, Alert, Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -21,6 +20,8 @@ import ActivityCard from '../../components/ActivityCard';
 import AvatarInitials from '../../components/AvatarInitials';
 import MessageBubble from '../../components/MessageBubble';
 import KeyboardAwareView from '../../components/KeyboardAwareView';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type Props = {
   navigation: NativeStackNavigationProp<PodsStackParamList, 'PodDetail'>;
@@ -271,7 +272,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
                 onPress={handleSendMessage}
                 disabled={!chatText.trim() || sending}
               >
-                {sending ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="send" size={18} color="#FFFFFF" />}
+                {sending ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Ionicons name="send" size={18} color={colors.onPrimary} />}
               </TouchableOpacity>
             </View>
           ) : (
@@ -413,7 +414,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
 
       {isMember && tab === 'Activities' && (
         <TouchableOpacity style={s.fab} onPress={() => navigation.navigate('CreateActivity', { podId })}>
-          <Ionicons name="add" size={28} color="#FFFFFF" />
+          <Ionicons name="add" size={28} color={colors.onPrimary} />
         </TouchableOpacity>
       )}
 
@@ -568,7 +569,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
               </View>
               <TouchableOpacity style={s.editSaveBtn} onPress={handleSaveEdit} disabled={savingEdit}>
                 {savingEdit
-                  ? <ActivityIndicator size="small" color="#FFFFFF" />
+                  ? <ActivityIndicator size="small" color={colors.onPrimary} />
                   : <Text style={s.editSaveBtnText}>Save Changes</Text>}
               </TouchableOpacity>
             </View>
@@ -583,18 +584,18 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   container: { flex: 1, backgroundColor: c.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: c.background },
   errorText: { fontSize: 15, color: c.subtext, textAlign: 'center', marginBottom: 16 },
-  retryBtn: { backgroundColor: c.primary, borderRadius: 12, paddingHorizontal: 28, paddingVertical: 12 },
-  retryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  retryBtn: { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 28, paddingVertical: 12 },
+  retryBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
   banner: { height: 140, justifyContent: 'space-between' },
   backBtn: { padding: 16 },
   bannerContent: { paddingHorizontal: 20, paddingBottom: 16 },
-  bannerLetter: { fontSize: 40, fontWeight: '900', color: 'rgba(255,255,255,0.5)' },
+  bannerLetter: { fontFamily: FONTS.display, fontSize: 40, fontWeight: '900', color: 'rgba(255,255,255,0.5)' },
   podHeader: { flexDirection: 'row', alignItems: 'center', padding: 20 },
   podInfo: { flex: 1 },
-  podName: { fontSize: 22, fontWeight: '800', color: c.text },
+  podName: { fontFamily: FONTS.display, fontSize: 22, fontWeight: '800', color: c.text },
   podMeta: { fontSize: 14, color: c.subtext, marginTop: 3 },
-  joinBtn: { backgroundColor: c.primary, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 10 },
-  joinBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  joinBtn: { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 20, paddingVertical: 10 },
+  joinBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
   tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: c.border },
   tab: { flex: 1, paddingVertical: 13, alignItems: 'center' },
   tabActive: { borderBottomWidth: 2.5, borderBottomColor: c.primary },
@@ -606,7 +607,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   chatEmptyIcon: { fontSize: 40, marginBottom: 12 },
   chatEmptyText: { fontSize: 14, color: c.subtext, textAlign: 'center' },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card, gap: 10 },
-  textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.border },
+  textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.border },
   sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
   sendBtnDisabled: { opacity: 0.4 },
   joinToChat: { padding: 16, alignItems: 'center', borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card },
@@ -614,7 +615,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   // Activities
   empty: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 40 },
   emptyIcon: { fontSize: 40, marginBottom: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: c.text, marginBottom: 6 },
+  emptyTitle: { fontFamily: FONTS.display, fontSize: 18, fontWeight: '700', color: c.text, marginBottom: 6 },
   emptyText: { fontSize: 14, color: c.subtext },
   // Members
   memberRow: { flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: c.border },
@@ -627,20 +628,20 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 40, maxHeight: '80%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: c.border },
-  modalTitle: { fontSize: 18, fontWeight: '700' },
+  modalTitle: { fontFamily: FONTS.display, fontSize: 18, fontWeight: '700' },
   // Profile section inside modal
   profileSection: { alignItems: 'center', paddingVertical: 24, paddingHorizontal: 20 },
-  profileName: { fontSize: 22, fontWeight: '800', marginTop: 14 },
+  profileName: { fontFamily: FONTS.display, fontSize: 22, fontWeight: '800', marginTop: 14 },
   profileEmail: { fontSize: 14, marginTop: 4 },
   profileUniversity: { fontSize: 14, fontWeight: '600', marginTop: 4 },
   profileStats: { flexDirection: 'row', marginTop: 20, gap: 32 },
   statItem: { alignItems: 'center' },
-  statNumber: { fontSize: 20, fontWeight: '700' },
+  statNumber: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '700' },
   statLabel: { fontSize: 12, marginTop: 2 },
   profileBio: { fontSize: 14, textAlign: 'center', marginTop: 16, lineHeight: 20, paddingHorizontal: 12 },
   profileJoinDate: { fontSize: 12, marginTop: 12 },
   adminActions: { marginTop: 24, width: '100%', paddingHorizontal: 12 },
-  adminActionBtn: { borderWidth: 1.5, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  adminActionBtn: { borderWidth: 1.5, borderRadius: 6, paddingVertical: 14, alignItems: 'center' },
   adminActionText: { fontWeight: '600', fontSize: 15 },
   // Info
   infoTab: { padding: 20 },
@@ -648,26 +649,26 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   infoLabel: { fontSize: 14, color: c.subtext },
   infoValue: { fontSize: 14, fontWeight: '600', color: c.text },
   infoDescription: { marginTop: 20, fontSize: 15, color: c.text, lineHeight: 22 },
-  inviteCodeBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, backgroundColor: c.primaryGlow, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14 },
+  inviteCodeBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, backgroundColor: c.primaryGlow, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14 },
   inviteCodeLabel: { fontSize: 13, fontWeight: '700', color: c.text },
   inviteCodeHint: { fontSize: 12, color: c.subtext, marginTop: 2 },
   inviteCodeValue: { fontSize: 22, fontWeight: '800', letterSpacing: 3 },
-  leaveBtn: { marginTop: 32, borderWidth: 1.5, borderColor: c.danger, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  leaveBtn: { marginTop: 32, borderWidth: 1.5, borderColor: c.danger, borderRadius: 6, paddingVertical: 14, alignItems: 'center' },
   leaveBtnText: { color: c.danger, fontWeight: '600', fontSize: 15 },
-  editPodBtn: { marginTop: 12, borderWidth: 1.5, borderColor: c.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  editPodBtn: { marginTop: 12, borderWidth: 1.5, borderColor: c.primary, borderRadius: 6, paddingVertical: 14, alignItems: 'center' },
   editPodBtnText: { color: c.primary, fontWeight: '600', fontSize: 15 },
-  deletePodBtn: { marginTop: 12, borderRadius: 12, paddingVertical: 14, alignItems: 'center', backgroundColor: c.danger },
-  deletePodBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  deletePodBtn: { marginTop: 12, borderRadius: 6, paddingVertical: 14, alignItems: 'center', backgroundColor: c.danger },
+  deletePodBtnText: { color: c.onStatus, fontWeight: '700', fontSize: 15 },
   // Edit pod modal
   editForm: { padding: 20, paddingBottom: 32 },
   editLabel: { fontSize: 13, fontWeight: '700', color: c.text, marginBottom: 8, marginTop: 14 },
-  editInput: { borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, borderWidth: 1.5 },
+  editInput: { borderRadius: 6, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, borderWidth: 1.5 },
   editTextarea: { height: 80, textAlignVertical: 'top' },
   editChipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   editColorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   editColorSwatch: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   editColorSwatchSelected: { borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
-  editSaveBtn: { marginTop: 24, backgroundColor: c.primary, borderRadius: 12, paddingVertical: 15, alignItems: 'center' },
-  editSaveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  editSaveBtn: { marginTop: 24, backgroundColor: c.primary, borderRadius: 6, paddingVertical: 15, alignItems: 'center' },
+  editSaveBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 16 },
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', shadowColor: c.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },
 });

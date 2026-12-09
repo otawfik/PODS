@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import {
+  View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp, useFocusEffect } from '@react-navigation/native';
@@ -13,6 +15,8 @@ import { getUserProfile } from '../../services/auth';
 import CategoryChip from '../../components/CategoryChip';
 import AvatarInitials from '../../components/AvatarInitials';
 import ActivityMap from '../../components/ActivityMap';
+import { Text } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type AnyStackWithActivityDetail = {
   ActivityDetail: { activityId: string };
@@ -115,24 +119,24 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     );
     if (isExpired) return <Text style={[s.statusText, { color: colors.subtext }]}>This activity has expired</Text>;
     if (isParticipant) return (
-      <TouchableOpacity style={[s.actionBtn, { backgroundColor: colors.danger }]} onPress={handleAction}>
-        {actionLoading ? <ActivityIndicator color="#FFF" /> : <Text style={s.actionBtnText}>Leave Activity</Text>}
+      <TouchableOpacity style={[s.actionBtn, s.deleteBtn]} onPress={handleAction}>
+        {actionLoading ? <ActivityIndicator color={colors.danger} /> : <Text style={s.deleteBtnText}>Leave activity</Text>}
       </TouchableOpacity>
     );
     if (isPending) return <Text style={[s.statusText, { color: colors.warning }]}>Request Pending…</Text>;
     if (isFull) return <Text style={[s.statusText, { color: colors.subtext }]}>Activity is Full</Text>;
     return (
       <TouchableOpacity style={[s.actionBtn, { backgroundColor: colors.primary }]} onPress={handleAction}>
-        {actionLoading ? <ActivityIndicator color="#FFF" /> : <Text style={s.actionBtnText}>Request to Join</Text>}
+        {actionLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.actionBtnText}>Request to join</Text>}
       </TouchableOpacity>
     );
   };
 
   return (
     <SafeAreaView style={s.container} edges={['top']}>
-      <View style={[s.hero, { backgroundColor: accentColor }]}>
-        <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+      <View style={[s.hero, { backgroundColor: colors.ink }]}>
+        <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()} accessibilityLabel="Back">
+          <Ionicons name="arrow-back" size={24} color={colors.onInk} />
         </TouchableOpacity>
         <View style={s.heroContent}>
           <CategoryChip label={activity.category} selected small />
@@ -210,29 +214,29 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   hero: { paddingBottom: 24, paddingTop: 8 },
   backBtn: { padding: 16 },
   heroContent: { paddingHorizontal: 20, gap: 10 },
-  heroTitle: { fontSize: 26, fontWeight: '800', color: '#FFFFFF', marginTop: 8, lineHeight: 32 },
+  heroTitle: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.onInk, marginTop: 8, lineHeight: 36 },
   scroll: { padding: 20, paddingBottom: 40 },
   hostRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 24 },
   hostInfo: { marginLeft: 12 },
   hostName: { fontSize: 16, fontWeight: '700', color: c.text },
   hostLabel: { fontSize: 13, color: c.subtext },
-  infoGrid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24 },
+  infoGrid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border },
   infoItem: { width: '50%', paddingVertical: 12, paddingRight: 16 },
   infoLabel: { fontSize: 11, color: c.subtext, marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
   infoValue: { fontSize: 14, fontWeight: '600', color: c.text },
   section: { marginBottom: 24 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: c.text, marginBottom: 12 },
+  sectionTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: c.subtext, marginBottom: 12 },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  tag: { backgroundColor: c.primaryGlow, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, marginRight: 8, marginBottom: 8 },
-  tagText: { color: c.primary, fontSize: 13, fontWeight: '500' },
+  tag: { backgroundColor: c.mutedSurface, borderRadius: 4, paddingHorizontal: 12, paddingVertical: 6, marginRight: 8, marginBottom: 8 },
+  tagText: { color: c.text, fontSize: 13, fontWeight: '500' },
   participantRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   participantName: { fontSize: 14, color: c.text, marginLeft: 12, flex: 1 },
-  hostBadge: { backgroundColor: c.primary, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  hostBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
+  hostBadge: { backgroundColor: c.primary, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 },
+  hostBadgeText: { color: c.onPrimary, fontSize: 11, fontWeight: '600' },
   actionContainer: { paddingTop: 8, alignItems: 'center' },
   hostActions: { width: '100%', gap: 12 },
-  actionBtn: { borderRadius: 14, paddingVertical: 15, paddingHorizontal: 40, alignItems: 'center', width: '100%' },
-  actionBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  actionBtn: { borderRadius: 6, paddingVertical: 15, paddingHorizontal: 40, alignItems: 'center', width: '100%' },
+  actionBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 16 },
   deleteBtn: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: c.danger },
   deleteBtnText: { color: c.danger, fontWeight: '700', fontSize: 16 },
   statusText: { fontSize: 15, fontWeight: '600' },

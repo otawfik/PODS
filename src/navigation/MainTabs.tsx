@@ -21,18 +21,19 @@ export default function MainTabs() {
         tabBarInactiveTintColor: colors.tabBarInactive,
         tabBarStyle: {
           backgroundColor: colors.tabBarBackground,
-          borderTopColor: colors.border,
+          borderTopColor: colors.text,
+          borderTopWidth: 1,
           height: 88,
           paddingBottom: 28,
           paddingTop: 10,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '600',
+          fontFamily: 'Inter_600SemiBold',
         },
         tabBarIcon: ({ focused, color }) => {
           let iconName: keyof typeof Ionicons.glyphMap = 'home';
-          if (route.name === 'Discover') iconName = focused ? 'compass' : 'compass-outline';
+          if (route.name === 'Discover') iconName = focused ? 'newspaper' : 'newspaper-outline';
           else if (route.name === 'MyPods') iconName = focused ? 'grid' : 'grid-outline';
           else if (route.name === 'Messages') iconName = focused ? 'chatbubbles' : 'chatbubbles-outline';
           else if (route.name === 'Profile') iconName = focused ? 'person' : 'person-outline';
@@ -40,7 +41,7 @@ export default function MainTabs() {
         },
       })}
     >
-      <Tab.Screen name="Discover" component={DiscoverStack} />
+      <Tab.Screen name="Discover" component={DiscoverStack} options={{ tabBarLabel: 'Home' }} />
       <Tab.Screen name="MyPods" component={PodsStack} options={{ tabBarLabel: 'My Pods' }} />
       <Tab.Screen name="Messages" component={MessagesStack} />
       <Tab.Screen name="Profile" component={ProfileStack} />

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, ScrollView, TouchableOpacity,
-  Alert, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
+  View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -13,6 +12,8 @@ import { POD_CATEGORIES } from '../../constants/categories';
 import { useAuth } from '../../context/AuthContext';
 import { createPod } from '../../services/pods';
 import CategoryChip from '../../components/CategoryChip';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type Props = { navigation: NativeStackNavigationProp<PodsStackParamList, 'CreatePod'> };
 
@@ -105,20 +106,20 @@ export default function CreatePodScreen({ navigation }: Props) {
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.background },
   navHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.border },
-  navTitle: { fontSize: 17, fontWeight: '700', color: c.text },
+  navTitle: { fontFamily: FONTS.display, fontSize: 17, fontWeight: '700', color: c.text },
   createBtn: { fontSize: 17, fontWeight: '700', color: c.primary },
-  previewBanner: { height: 120, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
-  previewBannerText: { fontSize: 48, fontWeight: '900', color: 'rgba(255,255,255,0.7)' },
+  previewBanner: { height: 120, borderRadius: 6, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  previewBannerText: { fontFamily: FONTS.display, fontSize: 48, fontWeight: '900', color: 'rgba(255,255,255,0.7)' },
   scroll: { padding: 20, paddingBottom: 60 },
   field: { marginBottom: 24 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 10 },
-  input: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
   textarea: { height: 90, textAlignVertical: 'top' },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   colorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   colorSwatch: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   colorSwatchSelected: { borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 12, padding: 16 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 6, padding: 16 },
   switchInfo: { flex: 1 },
   switchLabel: { fontSize: 15, fontWeight: '600', color: c.text },
   switchSub: { fontSize: 12, color: c.subtext, marginTop: 2 },

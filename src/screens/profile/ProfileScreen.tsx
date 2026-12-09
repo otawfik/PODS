@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, TextInput, ActivityIndicator } from 'react-native';
+import {
+  View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { logoutUser, updateUserProfile } from '../../services/auth';
 import AvatarInitials from '../../components/AvatarInitials';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 export default function ProfileScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
@@ -114,7 +118,7 @@ export default function ProfileScreen() {
               <Text style={s.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.saveBtn} onPress={handleSave} disabled={saving}>
-              {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.saveBtnText}>Save</Text>}
+              {saving ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.saveBtnText}>Save</Text>}
             </TouchableOpacity>
           </View>
         ) : (
@@ -131,33 +135,33 @@ export default function ProfileScreen() {
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.background },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 },
-  title: { fontSize: 28, fontWeight: '800', color: c.text },
+  title: { fontFamily: FONTS.display, fontSize: 28, fontWeight: '800', color: c.text },
   headerActions: { flexDirection: 'row', gap: 4 },
   iconBtn: { padding: 6 },
   scroll: { padding: 20, paddingBottom: 40 },
-  profileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 16, padding: 20, marginBottom: 16, shadowColor: c.shadow, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 8, elevation: 2 },
+  profileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 6, padding: 20, marginBottom: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border },
   profileInfo: { marginLeft: 16, flex: 1 },
-  name: { fontSize: 22, fontWeight: '800', color: c.text, marginBottom: 6 },
+  name: { fontFamily: FONTS.display, fontSize: 22, fontWeight: '800', color: c.text, marginBottom: 6 },
   nameInput: { fontSize: 20, fontWeight: '700', color: c.text, borderBottomWidth: 2, borderBottomColor: c.primary, paddingBottom: 4, marginBottom: 6 },
-  universityBadge: { backgroundColor: c.primaryGlow, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start', marginBottom: 6 },
+  universityBadge: { backgroundColor: c.primaryGlow, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start', marginBottom: 6 },
   universityBadgeText: { fontSize: 12, color: c.primary, fontWeight: '600' },
   joinDate: { fontSize: 12, color: c.subtext },
-  statsRow: { flexDirection: 'row', backgroundColor: c.card, borderRadius: 16, padding: 16, marginBottom: 20, shadowColor: c.shadow, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 8, elevation: 2 },
+  statsRow: { flexDirection: 'row', backgroundColor: c.card, borderRadius: 6, padding: 16, marginBottom: 20, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border },
   stat: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 24, fontWeight: '800', color: c.primary },
+  statValue: { fontFamily: FONTS.display, fontSize: 24, fontWeight: '800', color: c.primary },
   statLabel: { fontSize: 12, color: c.subtext, marginTop: 4 },
   section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: c.text, marginBottom: 12 },
+  sectionTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: c.subtext, marginBottom: 12 },
   bioText: { fontSize: 15, color: c.text, lineHeight: 22 },
-  bioInput: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: c.text, borderWidth: 1.5, borderColor: c.primary, height: 90, textAlignVertical: 'top' },
+  bioInput: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: c.text, borderWidth: 1.5, borderColor: c.primary, height: 90, textAlignVertical: 'top' },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.border },
   infoLabel: { fontSize: 14, color: c.subtext },
   infoValue: { fontSize: 14, fontWeight: '500', color: c.text, flex: 1, textAlign: 'right' },
   editActions: { flexDirection: 'row', gap: 12, marginTop: 8 },
-  cancelBtn: { flex: 1, borderWidth: 1.5, borderColor: c.border, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  cancelBtn: { flex: 1, borderWidth: 1.5, borderColor: c.border, borderRadius: 6, paddingVertical: 14, alignItems: 'center' },
   cancelBtnText: { fontSize: 15, fontWeight: '600', color: c.subtext },
-  saveBtn: { flex: 1, backgroundColor: c.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  saveBtnText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-  editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c.primary, borderRadius: 12, paddingVertical: 14, gap: 8, marginTop: 8 },
+  saveBtn: { flex: 1, backgroundColor: c.primary, borderRadius: 6, paddingVertical: 14, alignItems: 'center' },
+  saveBtnText: { fontSize: 15, fontWeight: '700', color: c.onPrimary },
+  editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c.primary, borderRadius: 6, paddingVertical: 14, gap: 8, marginTop: 8 },
   editBtnText: { fontSize: 15, fontWeight: '600', color: c.primary },
 });

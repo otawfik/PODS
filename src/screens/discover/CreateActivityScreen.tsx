@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, StyleSheet, ScrollView, TouchableOpacity,
-  Alert, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
+  View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -14,6 +13,8 @@ import { useAuth } from '../../context/AuthContext';
 import { createActivity } from '../../services/activities';
 import CategoryChip from '../../components/CategoryChip';
 import LocationPicker from '../../components/LocationPicker';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type AnyStackWithCreateActivity = { CreateActivity: { podId?: string }; [key: string]: object | undefined };
 type Props = {
@@ -159,31 +160,31 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.background },
   navHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.border },
-  navTitle: { fontSize: 17, fontWeight: '700', color: c.text },
+  navTitle: { fontFamily: FONTS.display, fontSize: 17, fontWeight: '700', color: c.text },
   postBtn: { fontSize: 17, fontWeight: '700', color: c.primary },
   scroll: { padding: 20, paddingBottom: 60 },
   field: { marginBottom: 24 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 10 },
   fieldHint: { fontSize: 12, color: c.subtext, marginTop: -6, marginBottom: 10 },
-  input: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  tagChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1.5, borderColor: c.border, marginRight: 8, marginBottom: 8 },
+  tagChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 4, borderWidth: 1.5, borderColor: c.border, marginRight: 8, marginBottom: 8 },
   tagChipSelected: { backgroundColor: c.primary, borderColor: c.primary },
   tagChipText: { fontSize: 12, color: c.subtext, fontWeight: '500' },
-  tagChipTextSelected: { color: '#FFFFFF' },
+  tagChipTextSelected: { color: c.onPrimary },
   customTagRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
-  customTagInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: c.text, borderWidth: 1.5, borderColor: c.border, marginRight: 8 },
-  addTagBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.primaryGlow, alignItems: 'center', justifyContent: 'center' },
+  customTagInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: c.text, borderWidth: 1.5, borderColor: c.border, marginRight: 8 },
+  addTagBtn: { width: 40, height: 40, borderRadius: 6, backgroundColor: c.primaryGlow, alignItems: 'center', justifyContent: 'center' },
   stepperRow: { flexDirection: 'row', alignItems: 'center' },
-  stepBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.primaryGlow, alignItems: 'center', justifyContent: 'center' },
+  stepBtn: { width: 40, height: 40, borderRadius: 6, backgroundColor: c.primaryGlow, alignItems: 'center', justifyContent: 'center' },
   stepValue: { fontSize: 18, fontWeight: '700', color: c.text, marginHorizontal: 20, minWidth: 40, textAlign: 'center' },
   stepHint: { fontSize: 13, color: c.subtext, marginLeft: 12 },
   visibilityRow: { flexDirection: 'row', gap: 12 },
-  visBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: c.card, borderWidth: 1.5, borderColor: c.border },
+  visBtn: { flex: 1, paddingVertical: 12, borderRadius: 6, alignItems: 'center', backgroundColor: c.card, borderWidth: 1.5, borderColor: c.border },
   visBtnSelected: { backgroundColor: c.primary, borderColor: c.primary },
   visBtnText: { fontSize: 14, fontWeight: '600', color: c.subtext },
-  visBtnTextSelected: { color: '#FFFFFF' },
-  switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 12, padding: 16 },
+  visBtnTextSelected: { color: c.onPrimary },
+  switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 6, padding: 16 },
   switchInfo: { flex: 1 },
   switchLabel: { fontSize: 15, fontWeight: '600', color: c.text },
   switchSub: { fontSize: 12, color: c.subtext, marginTop: 2 },

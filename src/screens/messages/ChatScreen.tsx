@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import {
-  View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity,
-  ActivityIndicator,
+  View, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -13,6 +12,8 @@ import { useAuth } from '../../context/AuthContext';
 import { sendMessage, subscribeToMessages } from '../../services/chat';
 import MessageBubble from '../../components/MessageBubble';
 import KeyboardAwareView from '../../components/KeyboardAwareView';
+import { Text, TextInput } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type Props = {
   navigation: NativeStackNavigationProp<MessagesStackParamList, 'Chat'>;
@@ -103,7 +104,7 @@ export default function ChatScreen({ navigation, route }: Props) {
               value={text} onChangeText={setText} multiline maxLength={500} />
             <TouchableOpacity style={[s.sendBtn, { backgroundColor: colors.primary }, (!text.trim() || sending) && s.sendBtnDisabled]}
               onPress={handleSend} disabled={!text.trim() || sending}>
-              {sending ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="send" size={18} color="#FFFFFF" />}
+              {sending ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Ionicons name="send" size={18} color={colors.onPrimary} />}
             </TouchableOpacity>
           </View>
         )}
@@ -117,7 +118,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.border, backgroundColor: c.card },
   backBtn: { marginRight: 12 },
   headerInfo: { flex: 1 },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: c.text },
+  headerTitle: { fontFamily: FONTS.display, fontSize: 16, fontWeight: '700', color: c.text },
   headerCountdown: { fontSize: 12, marginTop: 2 },
   warningBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(245,166,35,0.1)', paddingHorizontal: 16, paddingVertical: 8, gap: 8 },
   warningText: { fontSize: 12, color: c.warning, flex: 1 },
@@ -126,7 +127,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   emptyChatIcon: { fontSize: 36, marginBottom: 12 },
   emptyChatText: { fontSize: 14 },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, gap: 10 },
-  textInput: { flex: 1, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, maxHeight: 100, borderWidth: 1.5 },
+  textInput: { flex: 1, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, maxHeight: 100, borderWidth: 1.5 },
   sendBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   sendBtnDisabled: { opacity: 0.4 },
   expiredBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, borderTopWidth: 1, gap: 8 },

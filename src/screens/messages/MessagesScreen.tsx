@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
+import {
+  View, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator, RefreshControl,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +11,8 @@ import { CategoryColors } from '../../constants/colors';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { getActivitiesForPods } from '../../services/activities';
+import { Text } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type Props = { navigation: NativeStackNavigationProp<MessagesStackParamList, 'MessagesList'> };
 
@@ -57,7 +61,7 @@ export default function MessagesScreen({ navigation }: Props) {
         activeOpacity={0.8}
       >
         <View style={[s.chatIcon, { backgroundColor: isExpired ? colors.border : accentColor }]}>
-          <Ionicons name="chatbubbles" size={22} color="#FFFFFF" />
+          <Ionicons name="chatbubbles" size={22} color={isExpired ? colors.subtext : '#FFFFFF'} />
         </View>
         <View style={s.chatInfo}>
           <Text style={[s.chatTitle, { color: isExpired ? colors.subtext : colors.text }]} numberOfLines={1}>{c.title}</Text>
@@ -107,7 +111,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   container: { flex: 1, backgroundColor: c.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.background },
   header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 },
-  title: { fontSize: 28, fontWeight: '800', color: c.text },
+  title: { fontFamily: FONTS.display, fontSize: 28, fontWeight: '800', color: c.text },
   subtitle: { fontSize: 14, color: c.subtext, marginTop: 2 },
   chatRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, paddingHorizontal: 16, paddingVertical: 14 },
   chatIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
@@ -121,6 +125,6 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   separator: { height: 1, backgroundColor: c.border, marginLeft: 78 },
   empty: { alignItems: 'center', paddingTop: 80, paddingHorizontal: 40 },
   emptyIcon: { fontSize: 48, marginBottom: 16 },
-  emptyTitle: { fontSize: 20, fontWeight: '700', color: c.text, marginBottom: 8 },
+  emptyTitle: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '700', color: c.text, marginBottom: 8 },
   emptyText: { fontSize: 14, color: c.subtext, textAlign: 'center', lineHeight: 20 },
 });

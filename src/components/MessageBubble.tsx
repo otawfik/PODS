@@ -1,8 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View, StyleSheet,
+} from 'react-native';
 import { Message } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import AvatarInitials from './AvatarInitials';
+import { Text } from './Typography';
 
 interface Props {
   message: Message;
@@ -24,7 +27,7 @@ export default function MessageBubble({ message, isOwn }: Props) {
             ? { backgroundColor: colors.primary }
             : { backgroundColor: colors.elevatedCard, borderWidth: 1, borderColor: colors.border },
         ]}>
-          <Text style={[styles.messageText, { color: isOwn ? '#FFFFFF' : colors.text }]}>
+          <Text style={[styles.messageText, { color: isOwn ? colors.onPrimary : colors.text }]}>
             {message.message}
           </Text>
         </View>
@@ -39,7 +42,7 @@ const styles = StyleSheet.create({
   containerOwn: { flexDirection: 'row-reverse' },
   bubbleWrapper: { maxWidth: '75%', marginHorizontal: 8 },
   senderName: { fontSize: 11, marginBottom: 3, marginLeft: 4 },
-  bubble: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 },
+  bubble: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
   messageText: { fontSize: 15, lineHeight: 20 },
   time: { fontSize: 10, marginTop: 3, marginLeft: 4 },
   timeOwn: { textAlign: 'right', marginRight: 4 },

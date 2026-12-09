@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import {
+  View, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator, Alert,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp, useFocusEffect } from '@react-navigation/native';
@@ -9,6 +11,8 @@ import { getActivity, approveJoinRequest, rejectJoinRequest } from '../../servic
 import { getUserProfile } from '../../services/auth';
 import { User, Activity } from '../../types';
 import AvatarInitials from '../../components/AvatarInitials';
+import { Text } from '../../components/Typography';
+import { FONTS } from '../../constants/typography';
 
 type AnyStackWithJoinRequests = { JoinRequests: { activityId: string; activityTitle: string }; [key: string]: object | undefined };
 type Props = {
@@ -85,7 +89,7 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
                   <Ionicons name="close" size={20} color={colors.danger} />
                 </TouchableOpacity>
                 <TouchableOpacity style={[s.approveBtn, { backgroundColor: colors.success }]} onPress={() => handleApprove(item.uid)}>
-                  <Ionicons name="checkmark" size={20} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={20} color={colors.onStatus} />
                 </TouchableOpacity>
               </View>
             )}
@@ -111,7 +115,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.background },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14, gap: 14 },
   headerInfo: { flex: 1 },
-  title: { fontSize: 20, fontWeight: '700', color: c.text },
+  title: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '700', color: c.text },
   subtitle: { fontSize: 13, color: c.subtext, marginTop: 2 },
   capacityBanner: { backgroundColor: c.primaryGlow, paddingHorizontal: 20, paddingVertical: 10, marginBottom: 4 },
   capacityText: { fontSize: 13, color: c.primary, fontWeight: '600' },
@@ -125,6 +129,6 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   separator: { height: 1, backgroundColor: c.border },
   empty: { alignItems: 'center', paddingTop: 80 },
   emptyIcon: { fontSize: 40, marginBottom: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: c.text, marginBottom: 6 },
+  emptyTitle: { fontFamily: FONTS.display, fontSize: 18, fontWeight: '700', color: c.text, marginBottom: 6 },
   emptyText: { fontSize: 14, color: c.subtext },
 });

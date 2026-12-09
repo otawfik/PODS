@@ -1,14 +1,30 @@
+// Campus Paper — the Pods color system.
+// Light ("Day edition") is ivory paper, navy ink and a terracotta accent.
+// Dark ("Night edition") keeps the same voice on deep navy.
+// Every text/background pair below was picked to reach WCAG AA (4.5:1).
+
 export interface ThemeColors {
+  /** Accent: buttons, links, active tab, kickers. */
   primary: string;
+  /** Text/icons drawn on top of `primary`. */
+  onPrimary: string;
   background: string;
   card: string;
   elevatedCard: string;
+  /** Quiet fill for chips, segmented controls, inactive tags. */
+  mutedSurface: string;
   text: string;
   subtext: string;
   border: string;
+  /** Navy masthead/hero blocks (Activity Detail header, avatars). */
+  ink: string;
+  /** Text/icons drawn on top of `ink`. */
+  onInk: string;
   danger: string;
   success: string;
   warning: string;
+  /** Text/icons drawn on top of `danger` or `success`. */
+  onStatus: string;
   white: string;
   black: string;
   shadow: string;
@@ -19,57 +35,67 @@ export interface ThemeColors {
 }
 
 export const lightTheme: ThemeColors = {
-  primary: '#6C63FF',
-  background: '#F8F9FA',
-  card: '#FFFFFF',
+  primary: '#B04425',
+  onPrimary: '#FFFFFF',
+  background: '#F6F1E7',
+  card: '#FFFDF8',
   elevatedCard: '#FFFFFF',
-  text: '#1A1A2E',
-  subtext: '#666680',
-  border: '#E5E7EB',
-  danger: '#EF4444',
-  success: '#10B981',
-  warning: '#F59E0B',
+  mutedSurface: '#EFE6D6',
+  text: '#1F2A44',
+  subtext: '#5E6475',
+  border: '#E2DACB',
+  ink: '#1F2A44',
+  onInk: '#F6F1E7',
+  danger: '#B42318',
+  success: '#2A6F46',
+  warning: '#8A5A12',
+  onStatus: '#FFFFFF',
   white: '#FFFFFF',
   black: '#000000',
-  shadow: 'rgba(0,0,0,0.08)',
-  inputBackground: '#FFFFFF',
-  primaryGlow: 'rgba(108, 99, 255, 0.1)',
-  tabBarBackground: '#FFFFFF',
-  tabBarInactive: '#6B7280',
+  shadow: 'rgba(31,42,68,0.08)',
+  inputBackground: '#FFFDF8',
+  primaryGlow: 'rgba(176,68,37,0.10)',
+  tabBarBackground: '#F6F1E7',
+  tabBarInactive: '#666B7D',
 };
 
 export const darkTheme: ThemeColors = {
-  primary: '#6C63FF',
-  background: '#0D0D0D',
-  card: '#161616',
-  elevatedCard: '#1E1E1E',
-  text: '#F0F0F0',
-  subtext: '#888899',
-  border: '#2A2A2A',
-  danger: '#FF4D6A',
-  success: '#00C896',
-  warning: '#F5A623',
+  primary: '#E8835F',
+  onPrimary: '#121826',
+  background: '#121826',
+  card: '#1A2234',
+  elevatedCard: '#212A3F',
+  mutedSurface: '#232C42',
+  text: '#F1EADB',
+  subtext: '#A9AEBD',
+  border: '#2C3550',
+  ink: '#243152',
+  onInk: '#F1EADB',
+  danger: '#F07167',
+  success: '#6FCF97',
+  warning: '#E8B05C',
+  onStatus: '#121826',
   white: '#FFFFFF',
   black: '#000000',
-  shadow: 'rgba(0,0,0,0.5)',
-  inputBackground: '#1A1A1A',
-  primaryGlow: 'rgba(108, 99, 255, 0.15)',
-  tabBarBackground: '#111111',
-  tabBarInactive: '#555566',
+  shadow: 'rgba(0,0,0,0.4)',
+  inputBackground: '#1A2234',
+  primaryGlow: 'rgba(232,131,95,0.14)',
+  tabBarBackground: '#121826',
+  tabBarInactive: '#8C92A3',
 };
 
-// Static — not theme-dependent
+// Static — not theme-dependent. Muted "printed" tones; all carry white text.
 export const CategoryColors: Record<string, string> = {
-  Study: '#4A90D9',
-  Sports: '#F5A623',
-  Social: '#7ED321',
-  Food: '#D0021B',
-  Gym: '#9013FE',
-  Other: '#8B9197',
-  Gaming: '#FF6B6B',
+  Study: '#2F5D8A',
+  Sports: '#9A6416',
+  Social: '#4F6B47',
+  Food: '#B04425',
+  Gym: '#6E4A7E',
+  Other: '#5E6475',
+  Gaming: '#2C6E6F',
 };
 
 export const PodBannerColors = [
-  '#6C63FF', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4',
-  '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE',
+  '#1F2A44', '#B04425', '#4F6B47', '#2F5D8A', '#9A6416',
+  '#6E4A7E', '#2C6E6F', '#7A3B2E', '#3E4C6E', '#5E6475',
 ];
