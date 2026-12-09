@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { CategoryColors } from '../constants/colors';
 import { useTheme } from '../context/ThemeContext';
 import { Activity } from '../types';
@@ -70,6 +71,15 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
 
         <Text style={[styles.title, { color: colors.text }]}>{activity.title}</Text>
 
+        {activity.location && (
+          <View style={styles.locationRow}>
+            <Ionicons name="location-outline" size={13} color={colors.subtext} />
+            <Text style={[styles.locationText, { color: colors.subtext }]} numberOfLines={1}>
+              {activity.location.name || activity.location.address || 'Pinned location'}
+            </Text>
+          </View>
+        )}
+
         <View style={styles.meta}>
           <View style={styles.metaItem}>
             <Text style={[styles.metaLabel, { color: colors.subtext }]}>Starts</Text>
@@ -114,6 +124,8 @@ const styles = StyleSheet.create({
   hostName: { fontWeight: '600', fontSize: 14 },
   hostLabel: { fontSize: 11 },
   title: { fontSize: 17, fontWeight: '700', marginBottom: 10 },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: -4, marginBottom: 10 },
+  locationText: { fontSize: 13, flexShrink: 1 },
   meta: { flexDirection: 'row', marginBottom: 12 },
   metaItem: { marginRight: 20 },
   metaLabel: { fontSize: 11, marginBottom: 2 },

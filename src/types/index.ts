@@ -46,6 +46,18 @@ export interface Activity {
   /** Creator's university — powers university-wide discovery. */
   university: string;
   autoApprove: boolean;
+  /** Where the activity happens, if the host added a place. */
+  location: ActivityLocation | null;
+}
+
+/** A pinned place for an activity. Coordinates are always set together. */
+export interface ActivityLocation {
+  /** What the host typed, e.g. "Mugar Library, 3rd floor". */
+  name: string;
+  /** Street address resolved from the pin, when available. */
+  address: string | null;
+  latitude: number;
+  longitude: number;
 }
 
 export interface Message {

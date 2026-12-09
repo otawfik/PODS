@@ -7,7 +7,21 @@ export default {
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/icon.png",
-    plugins: ["expo-status-bar"],
+    plugins: [
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          // Foreground only: used to show "you are here" next to an
+          // activity and to let hosts pin where they are. Never stored.
+          locationWhenInUsePermission:
+            "Pods uses your location to show how far you are from an activity and to let you pin where you're hosting.",
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
+          motionUsagePermission: false,
+        },
+      ],
+    ],
     userInterfaceStyle: "automatic",
     splash: {
       image: "./assets/splash-icon.png",

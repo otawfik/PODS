@@ -1,5 +1,5 @@
 import { supabase, check } from './supabase';
-import { Activity, ActivityCategory } from '../types';
+import { Activity, ActivityCategory, ActivityLocation } from '../types';
 
 // Writes run as Postgres functions (supabase/migrations) so capacity checks,
 // counters and permissions are enforced atomically on the server.
@@ -22,7 +22,21 @@ type ActivityRow = {
   visibility: 'pod' | 'university';
   university: string;
   auto_approve: boolean;
+  location_name: string | null;
+  location_address: string | null;
+  location_lat: number | null;
+  location_lng: number | null;
 };
+
+function toLocation(row: ActivityRow): ActivityLocation | null {
+  if (row.location_lat == null || row.location_lng == null) return null;
+  return {
+    name: row.location_name ?? '',
+    address: row.location_address,
+    latitude: row.location_lat,
+    longitude: row.location_lng,
+  };
+}
 
 function toActivity(row: ActivityRow): Activity {
   return {
@@ -43,6 +57,7 @@ function toActivity(row: ActivityRow): Activity {
     visibility: row.visibility,
     university: row.university,
     autoApprove: row.auto_approve,
+    location: toLocation(row),
   };
 }
 
@@ -67,6 +82,11 @@ export async function createActivity(
       p_max_participants: data.maxParticipants,
       p_visibility: data.visibility,
       p_auto_approve: data.autoApprove,
+      // Optional pin (needs migration 20261208000000_activity_location.sql).
+      p_location_name: data.location?.name ?? null,
+      p_location_address: data.location?.address ?? null,
+      p_location_lat: data.location?.latitude ?? null,
+      p_location_lng: data.location?.longitude ?? null,
     })
   );
   return id as string;

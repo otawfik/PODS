@@ -12,6 +12,7 @@ import { getActivity, requestJoinActivity, leaveActivity, deleteActivity } from 
 import { getUserProfile } from '../../services/auth';
 import CategoryChip from '../../components/CategoryChip';
 import AvatarInitials from '../../components/AvatarInitials';
+import ActivityMap from '../../components/ActivityMap';
 
 type AnyStackWithActivityDetail = {
   ActivityDetail: { activityId: string };
@@ -161,6 +162,13 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
             </View>
           ))}
         </View>
+
+        {activity.location && (
+          <View style={s.section}>
+            <Text style={s.sectionTitle}>Location</Text>
+            <ActivityMap location={activity.location} accentColor={accentColor} />
+          </View>
+        )}
 
         {activity.tags.length > 0 && (
           <View style={s.section}>

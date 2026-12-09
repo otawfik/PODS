@@ -7,12 +7,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityCategory } from '../../types';
+import { ActivityCategory, ActivityLocation } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
 import { ACTIVITY_CATEGORIES, PREDEFINED_TAGS } from '../../constants/categories';
 import { useAuth } from '../../context/AuthContext';
 import { createActivity } from '../../services/activities';
 import CategoryChip from '../../components/CategoryChip';
+import LocationPicker from '../../components/LocationPicker';
 
 type AnyStackWithCreateActivity = { CreateActivity: { podId?: string }; [key: string]: object | undefined };
 type Props = {
@@ -35,6 +36,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
   const [maxParticipants, setMaxParticipants] = useState(6);
   const [visibility, setVisibility] = useState<'pod' | 'university'>('pod');
   const [autoApprove, setAutoApprove] = useState(false);
+  const [location, setLocation] = useState<ActivityLocation | null>(null);
   const [loading, setLoading] = useState(false);
 
   const toggleTag = (tag: string) => setTags((p) => p.includes(tag) ? p.filter((t) => t !== tag) : [...p, tag]);
@@ -46,7 +48,10 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
     if (!userProfile) return;
     setLoading(true);
     try {
-      await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: addHours(startHours), expiresAt: addHours(startHours + durationHours), maxParticipants, visibility, autoApprove, hostId: userProfile.uid }, userProfile.uid);
+      const pinned = location
+        ? { ...location, name: location.name.trim() || location.address || 'Pinned location' }
+        : null;
+      await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: addHours(startHours), expiresAt: addHours(startHours + durationHours), maxParticipants, visibility, autoApprove, hostId: userProfile.uid, location: pinned }, userProfile.uid);
       navigation.goBack();
     } catch (err: any) { Alert.alert('Error', err.message); }
     finally { setLoading(false); }
@@ -65,7 +70,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
           </TouchableOpacity>
         </View>
 
-        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View style={s.field}>
             <Text style={s.label}>Activity Title *</Text>
             <TextInput style={s.input} placeholder="e.g. Study group for Organic Chem" placeholderTextColor={colors.subtext}
@@ -120,6 +125,12 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
           ))}
 
           <View style={s.field}>
+            <Text style={s.label}>Location</Text>
+            <Text style={s.fieldHint}>Optional — members see it on a map and can get directions.</Text>
+            <LocationPicker value={location} onChange={setLocation} />
+          </View>
+
+          <View style={s.field}>
             <Text style={s.label}>Visibility</Text>
             <View style={s.visibilityRow}>
               {(['pod', 'university'] as const).map((v) => (
@@ -153,6 +164,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   scroll: { padding: 20, paddingBottom: 60 },
   field: { marginBottom: 24 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 10 },
+  fieldHint: { fontSize: 12, color: c.subtext, marginTop: -6, marginBottom: 10 },
   input: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   tagChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1.5, borderColor: c.border, marginRight: 8, marginBottom: 8 },
