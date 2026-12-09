@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { FONTS } from '../constants/typography';
 import { Pod } from '../types';
@@ -10,10 +11,12 @@ interface Props {
   isMember?: boolean;
   onPress: () => void;
   onJoin?: () => void;
+  /** Why this pod was recommended (shown as a highlighted line). */
+  reason?: string;
 }
 
 /** Campus Paper pod listing: a colored rule, category kicker, serif name. */
-export default function PodCard({ pod, isMember = false, onPress, onJoin }: Props) {
+export default function PodCard({ pod, isMember = false, onPress, onJoin, reason }: Props) {
   const { colors } = useTheme();
   const s = makeStyles(colors);
 
@@ -26,6 +29,12 @@ export default function PodCard({ pod, isMember = false, onPress, onJoin }: Prop
         </Text>
         <Text style={s.name}>{pod.name}</Text>
         {!!pod.description && <Text style={s.description} numberOfLines={2}>{pod.description}</Text>}
+        {reason ? (
+          <View style={s.reasonBox}>
+            <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
+            <Text style={s.reasonText} numberOfLines={2}>{reason}</Text>
+          </View>
+        ) : null}
         <View style={s.footer}>
           <Text style={s.members}>{pod.memberCount} {pod.memberCount === 1 ? 'member' : 'members'}</Text>
           {!isMember && onJoin && (
@@ -56,6 +65,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   category: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: c.primary },
   name: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '600', color: c.text, marginTop: 2, marginBottom: 4 },
   description: { fontSize: 14, lineHeight: 20, color: c.subtext, marginBottom: 10 },
+  reasonBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, backgroundColor: c.mutedSurface, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 10 },
+  reasonText: { flex: 1, fontSize: 13, lineHeight: 18, color: c.text },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
   members: { fontSize: 13, color: c.subtext },
   joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 14, minHeight: 36, justifyContent: 'center' },

@@ -1,0 +1,104 @@
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import ActivityCard from '../src/components/ActivityCard';
+import { Activity } from '../src/types';
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
+const HOUR = 3600_000;
+const ME = 'me';
+
+const activity = (over: Partial<Activity> = {}): Activity => ({
+  activityId: 'a1',
+  podId: 'p1',
+  hostId: 'host',
+  hostName: 'Alice Host',
+  title: 'Library grind',
+  category: 'Study',
+  tags: [],
+  startTime: new Date(Date.now() + HOUR).toISOString(),
+  expiresAt: new Date(Date.now() + 3 * HOUR + 30_000).toISOString(),
+  maxParticipants: 5,
+  currentParticipants: 2,
+  participants: ['host', 'other'],
+  pendingRequests: [],
+  status: 'active',
+  visibility: 'pod',
+  university: 'Boston University',
+  autoApprove: false,
+  ...over,
+});
+
+const show = async (a: Activity) => {
+  const onPress = jest.fn();
+  const onRequestJoin = jest.fn();
+  await render(
+    <ActivityCard
+      activity={a}
+      currentUserId={ME}
+      onPress={onPress}
+      onRequestJoin={onRequestJoin}
+    />,
+  );
+  return { onPress, onRequestJoin };
+};
+
+describe('ActivityCard', () => {
+  it('shows the title, host, spots and time left', async () => {
+    await show(activity());
+    expect(screen.getByText('Library grind')).toBeTruthy();
+    expect(screen.getByText('Alice Host · 2/5 going · ends in 3h 0m')).toBeTruthy();
+  });
+
+  it('shows the pinned place when the activity has a location', async () => {
+    await show(
+      activity({
+        location: { name: 'Mugar Library', address: null, latitude: 42.351, longitude: -71.108 },
+      }),
+    );
+    expect(screen.getByText('Mugar Library')).toBeTruthy();
+  });
+
+  it('offers "Request to Join" to someone who is not in yet', async () => {
+    const { onRequestJoin, onPress } = await show(activity());
+    await fireEvent.press(screen.getByText('Request to join'));
+    expect(onRequestJoin).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByText('Library grind'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['a participant', { participants: ['host', ME] }, 'Going ✓'],
+    ['someone waiting for approval', { pendingRequests: [ME] }, 'Request pending'],
+    ['a full activity', { currentParticipants: 5 }, 'Full'],
+    ['an expired activity', { status: 'expired' as const }, 'Ended'],
+  ])('shows a status instead of the button for %s', async (_name, over, label) => {
+    await show(activity(over));
+    expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.queryByText('Request to join')).toBeNull();
+  });
+
+  it('treats an activity past its deadline as expired even if the server has not caught up', async () => {
+    await show(activity({ expiresAt: new Date(Date.now() - 60_000).toISOString() }));
+    // The status says it ended, and the details line drops the countdown.
+    expect(screen.getByText('Ended')).toBeTruthy();
+    expect(screen.queryByText(/ends in/)).toBeNull();
+    expect(screen.queryByText('Request to join')).toBeNull();
+  });
+
+  it('prefers "Going" over "Full" for a participant of a full activity', async () => {
+    await show(activity({ participants: ['host', ME], currentParticipants: 5 }));
+    expect(screen.getByText('Going ✓')).toBeTruthy();
+    expect(screen.queryByText('Full')).toBeNull();
+  });
+
+  it('shows the host a hosting note instead of a join button or status', async () => {
+    await show(activity({ hostId: ME, participants: [ME] }));
+    expect(screen.getByText('You’re hosting')).toBeTruthy();
+    for (const label of ['Request to join', 'Going ✓', 'Request pending', 'Full']) {
+      expect(screen.queryByText(label)).toBeNull();
+    }
+  });
+});

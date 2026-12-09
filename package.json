@@ -6,7 +6,14 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:db": "node --test supabase/tests/*.test.mjs",
+    "eval:recs": "tsx scripts/eval-recommendations.ts"
   },
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",
@@ -17,13 +24,19 @@
     "@react-navigation/native": "^7.2.0",
     "@react-navigation/native-stack": "^7.14.8",
     "@supabase/supabase-js": "^2.117.3",
+    "eslint-config-expo": "~58.0.4",
     "expo": "^58.0.0",
+    "expo-asset": "~58.0.21",
     "expo-constants": "~58.0.16",
+    "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-location": "~58.0.24",
+    "expo-modules-core": "~58.2.1",
+    "expo-notifications": "~58.1.11",
     "expo-status-bar": "~58.0.6",
+    "jest-expo": "~58.0.16",
     "react": "19.3.0",
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "react-native-maps": "1.29.11",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
@@ -31,7 +44,27 @@
   },
   "private": true,
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
+    "@electric-sql/pglite": "^0.5.16",
+    "@testing-library/react-native": "^14.1.0",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "jest": "^30.0.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/supabase/"
+    ],
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
+    ],
+    "testTimeout": 20000
   }
 }
