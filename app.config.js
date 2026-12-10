@@ -4,6 +4,8 @@ export default {
   expo: {
     name: "Pods",
     slug: "pods",
+    // EAS project @pods-team/pods (shared team account on expo.dev).
+    owner: "pods-team",
     // Deep links: pods://activity/<id>, pods://pod/<id>, pods://chat/<activityId>
     // (src/navigation/linking.ts). Takes effect in development/production builds.
     scheme: "pods",
@@ -54,6 +56,13 @@ export default {
     },
     web: {
       favicon: "./assets/favicon.png"
+    },
+    extra: {
+      eas: {
+        // Links builds to the EAS project; push notifications need it too
+        // (src/services/notifications.ts).
+        projectId: "a7e1475d-7719-4b15-ba48-6ce9ba76668b",
+      },
     },
   },
 };
