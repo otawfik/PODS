@@ -40,3 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Supabase CLI state (created by `supabase functions deploy`)
+supabase/.temp/

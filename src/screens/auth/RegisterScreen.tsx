@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform,
+  Linking,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../types';
@@ -10,6 +11,7 @@ import { registerUser } from '../../services/auth';
 import { isEduEmail, getUniversityFromEmail } from '../../constants/categories';
 import { Text, TextInput } from '../../components/Typography';
 import { FONTS } from '../../constants/typography';
+import { LINKS } from '../../constants/links';
 
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Register'> };
 
@@ -88,6 +90,19 @@ export default function RegisterScreen({ navigation }: Props) {
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Create Account</Text>}
           </TouchableOpacity>
 
+          {/* App Store guideline 1.2: users agree to the terms (zero tolerance for abuse). */}
+          <Text style={s.legalText}>
+            By creating an account, you agree to our{' '}
+            <Text style={s.legalLink} onPress={() => Linking.openURL(LINKS.terms)} accessibilityRole="link">
+              Terms of Use
+            </Text>{' '}
+            and{' '}
+            <Text style={s.legalLink} onPress={() => Linking.openURL(LINKS.privacy)} accessibilityRole="link">
+              Privacy Policy
+            </Text>
+            .
+          </Text>
+
           <TouchableOpacity onPress={() => navigation.navigate('Login')} style={s.loginLink}>
             <Text style={s.loginLinkText}>Already have an account? <Text style={s.loginLinkBold}>Log In</Text></Text>
           </TouchableOpacity>
@@ -114,6 +129,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   submitBtn: { backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },
   submitBtnDisabled: { opacity: 0.6 },
   submitBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 17 },
+  legalText: { color: c.subtext, fontSize: 13, lineHeight: 19, textAlign: 'center', marginTop: -6, marginBottom: 20 },
+  legalLink: { color: c.primary, fontWeight: '600', textDecorationLine: 'underline' },
   loginLink: { alignItems: 'center' },
   loginLinkText: { color: c.subtext, fontSize: 15 },
   loginLinkBold: { color: c.primary, fontWeight: '700' },

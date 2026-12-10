@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator,
+  View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import BlockedUsersSection from '../../components/BlockedUsersSection';
 import { INTEREST_SUGGESTIONS } from '../../constants/categories';
 import { Text, TextInput } from '../../components/Typography';
 import { FONTS } from '../../constants/typography';
+import { LINKS } from '../../constants/links';
 
 const MAX_INTERESTS = 20;
 
@@ -208,6 +209,28 @@ export default function ProfileScreen() {
         )}
 
         {!editing && (
+          <View style={s.section}>
+            <Text style={s.sectionTitle}>About Pods</Text>
+            {[
+              { label: 'Help & support', icon: 'help-circle-outline' as const, url: LINKS.support },
+              { label: 'Privacy Policy', icon: 'shield-checkmark-outline' as const, url: LINKS.privacy },
+              { label: 'Terms of Use', icon: 'document-text-outline' as const, url: LINKS.terms },
+            ].map((item) => (
+              <TouchableOpacity
+                key={item.label}
+                style={s.linkRow}
+                onPress={() => Linking.openURL(item.url)}
+                accessibilityRole="link"
+              >
+                <Ionicons name={item.icon} size={18} color={colors.subtext} />
+                <Text style={s.linkRowText}>{item.label}</Text>
+                <Ionicons name="open-outline" size={16} color={colors.subtext} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
+        {!editing && (
           <TouchableOpacity style={s.deleteBtn} onPress={() => setDeleteVisible(true)} testID="delete-account-open">
             <Ionicons name="trash-outline" size={16} color={colors.danger} />
             <Text style={s.deleteBtnText}>Delete account</Text>
@@ -258,6 +281,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   saveBtnText: { fontSize: 15, fontWeight: '700', color: c.onPrimary },
   editBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c.primary, borderRadius: 6, paddingVertical: 14, gap: 8, marginTop: 8 },
   editBtnText: { fontSize: 15, fontWeight: '600', color: c.primary },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  linkRowText: { flex: 1, fontSize: 15, color: c.text },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 14, gap: 8, marginTop: 24 },
   deleteBtnText: { fontSize: 14, fontWeight: '600', color: c.danger },
 });

@@ -2,8 +2,8 @@
 // .env (read directly in src/services/supabase.ts). Copy .env.example to .env.
 export default {
   expo: {
-    name: "PODS",
-    slug: "PODS",
+    name: "Pods",
+    slug: "pods",
     // Deep links: pods://activity/<id>, pods://pod/<id>, pods://chat/<activityId>
     // (src/navigation/linking.ts). Takes effect in development/production builds.
     scheme: "pods",
@@ -33,9 +33,18 @@ export default {
       backgroundColor: "#F6F1E7"
     },
     ios: {
-      supportsTablet: true
+      // Permanent once the first build is uploaded to App Store Connect.
+      bundleIdentifier: "app.podsapp.pods",
+      // Phone-only for v1: avoids iPad screenshots and iPad-specific review.
+      supportsTablet: false,
+      config: {
+        // Only standard HTTPS/TLS, which is exempt from export compliance.
+        usesNonExemptEncryption: false,
+      },
     },
     android: {
+      // Permanent once the first build is uploaded to Google Play.
+      package: "app.podsapp.pods",
       adaptiveIcon: {
         backgroundColor: "#E6F4FE",
         foregroundImage: "./assets/android-icon-foreground.png",
