@@ -53,6 +53,8 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [chatText, setChatText] = useState('');
   const [sending, setSending] = useState(false);
+  // Why the last chat send failed (e.g. the content filter); the text is kept.
+  const [sendError, setSendError] = useState<string | null>(null);
   const chatListRef = useRef<FlatList>(null);
 
   // Members state
@@ -239,8 +241,15 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   const handleSendMessage = async () => {
     if (!chatText.trim() || !userProfile) return;
     setSending(true);
-    try { await sendPodMessage(podId, uid, userProfile.displayName, chatText.trim()); setChatText(''); }
-    finally { setSending(false); }
+    setSendError(null);
+    try {
+      await sendPodMessage(podId, uid, userProfile.displayName, chatText.trim());
+      setChatText('');
+    } catch (err: unknown) {
+      setSendError(err instanceof Error ? err.message : 'Message not sent. Try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleMemberTap = (memberId: string) => {
@@ -340,6 +349,9 @@ export default function PodDetailScreen({ navigation, route }: Props) {
               </View>
             }
           />
+          {isMember && sendError ? (
+            <Text style={s.sendError} accessibilityLiveRegion="polite">{sendError}</Text>
+          ) : null}
           {isMember ? (
             <View style={s.inputBar}>
               <TextInput
@@ -347,7 +359,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
                 placeholder="Message the pod..."
                 placeholderTextColor={colors.subtext}
                 value={chatText}
-                onChangeText={setChatText}
+                onChangeText={(v) => { setChatText(v); if (sendError) setSendError(null); }}
                 multiline
                 maxLength={500}
               />
@@ -757,6 +769,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   chatEmpty: { alignItems: 'center', paddingTop: 60 },
   chatEmptyIcon: { fontSize: 40, marginBottom: 12 },
   chatEmptyText: { fontSize: 14, color: c.subtext, textAlign: 'center' },
+  sendError: { fontSize: 13, color: c.danger, backgroundColor: c.card, paddingHorizontal: 16, paddingTop: 8 },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card, gap: 10 },
   textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.border },
   sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },

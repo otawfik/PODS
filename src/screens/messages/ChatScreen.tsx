@@ -40,6 +40,8 @@ export default function ChatScreen({ navigation, route }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  // Why the last send failed (e.g. the content filter); the text is kept so it can be edited.
+  const [sendError, setSendError] = useState<string | null>(null);
   const flatListRef = useRef<FlatList>(null);
 
   // Opened from the Messages list, the title and expiry come with the route.
@@ -119,8 +121,15 @@ export default function ChatScreen({ navigation, route }: Props) {
   const handleSend = async () => {
     if (!text.trim() || !userProfile || isExpired) return;
     setSending(true);
-    try { await sendMessage(activityId, userProfile.uid, userProfile.displayName, text.trim()); setText(''); }
-    finally { setSending(false); }
+    setSendError(null);
+    try {
+      await sendMessage(activityId, userProfile.uid, userProfile.displayName, text.trim());
+      setText('');
+    } catch (err: unknown) {
+      setSendError(err instanceof Error ? err.message : 'Message not sent. Try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const s = makeStyles(colors);
@@ -193,15 +202,22 @@ export default function ChatScreen({ navigation, route }: Props) {
             <Text style={[s.expiredBarText, { color: colors.subtext }]}>This chat has expired and is now locked</Text>
           </View>
         ) : (
+          <>
+          {sendError ? (
+            <Text style={[s.sendError, { color: colors.danger, backgroundColor: colors.card }]} accessibilityLiveRegion="polite">
+              {sendError}
+            </Text>
+          ) : null}
           <View style={[s.inputBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
             <TextInput style={[s.textInput, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.text }]}
               placeholder="Message..." placeholderTextColor={colors.subtext}
-              value={text} onChangeText={setText} multiline maxLength={500} />
+              value={text} onChangeText={(v) => { setText(v); if (sendError) setSendError(null); }} multiline maxLength={500} />
             <TouchableOpacity style={[s.sendBtn, { backgroundColor: colors.primary }, (!text.trim() || sending) && s.sendBtnDisabled]}
               onPress={handleSend} disabled={!text.trim() || sending}>
               {sending ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Ionicons name="send" size={18} color={colors.onPrimary} />}
             </TouchableOpacity>
           </View>
+          </>
         )}
       </KeyboardAwareView>
 
@@ -231,6 +247,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   emptyChat: { alignItems: 'center', paddingTop: 60 },
   emptyChatIcon: { fontSize: 36, marginBottom: 12 },
   emptyChatText: { fontSize: 14 },
+  sendError: { fontSize: 13, paddingHorizontal: 16, paddingTop: 8 },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, gap: 8 },
   textInput: { flex: 1, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 16, maxHeight: 110, borderWidth: StyleSheet.hairlineWidth },
   sendBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
