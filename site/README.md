@@ -1,0 +1,23 @@
+# Pods public pages (podsapp.app)
+
+Static pages the app stores require. No build step: the `site/` folder is uploaded as-is to Cloudflare Pages (project `podsapp`, custom domain `podsapp.app`).
+
+| Page | URL | Needed for |
+|---|---|---|
+| `privacy/index.html` | https://podsapp.app/privacy | App Store Connect "Privacy Policy URL"; Google Play "Privacy policy"; linked in the app (Profile → About Pods) |
+| `terms/index.html` | https://podsapp.app/terms | Users agree to it at sign-up (App Store guideline 1.2); linked in the app |
+| `support/index.html` | https://podsapp.app/support | App Store Connect "Support URL"; linked in the app |
+| `delete-account/index.html` | https://podsapp.app/delete-account | Google Play "Delete account URL" (Data safety form) |
+| `index.html` | https://podsapp.app | Landing page |
+
+`_redirects` keeps the older `/privacy.html`-style addresses working.
+
+The app's links live in `src/constants/links.ts`.
+
+## Updating
+
+Edit the files, then in the Cloudflare dashboard: **Workers & Pages → podsapp → Create deployment** and upload the `site` folder again.
+
+If the app starts collecting anything new (analytics, crash reports, profile photo uploads, AI ranking with Anthropic), update `privacy/index.html` and make the App Store privacy label and Google Play Data safety answers match. Change the "Effective" date when the policy changes.
+
+**These pages were written from the codebase, not by a lawyer.** Have someone qualified read them before launch.

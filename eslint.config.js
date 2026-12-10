@@ -10,6 +10,11 @@ module.exports = defineConfig([
     ignores: ['dist/*', 'node_modules/*', '.expo/*', 'coverage/*'],
   },
   {
+    // Runs inside Jest before each test file, so the `jest` global exists.
+    files: ['jest.setup.js'],
+    languageOptions: { globals: { jest: 'readonly' } },
+  },
+  {
     // Deno Edge Functions: npm: specifiers and the Deno global.
     files: ['supabase/functions/**/*.ts'],
     languageOptions: { globals: { Deno: 'readonly' } },
