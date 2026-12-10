@@ -146,6 +146,8 @@ test('chat allows ordinary swearing but blocks severe terms', async () => {
   await send(ids.member, 'this problem set is fucking hard');
   await assert.rejects(send(ids.member, 'kill yourself'), BLOCKED);
   await assert.rejects(send(ids.member, 'n1gg@'), BLOCKED);
+  // Harassment terms are severe (migration 20261210000100), so chat blocks them too.
+  await assert.rejects(send(ids.member, 'what a slut'), BLOCKED);
   const { rows } = await t.db.query(`select message from public.messages where pod_id = $1`, [
     podId,
   ]);
