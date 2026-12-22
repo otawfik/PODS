@@ -36,6 +36,10 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
   const isExpired = activity.status === 'expired' || left === 'Expired';
   const { time, period } = timeParts(activity.startTime);
   const s = makeStyles(colors);
+  // VoiceOver reads the card as one element and can't reach the button
+  // inside it, so the same action is offered on the card (swipe up/down).
+  const canRequestJoin = !isHost && !isExpired && !isParticipant && !isPending && !isFull;
+  const joinAction = canRequestJoin ? [{ name: 'requestJoin', label: 'Request to join' }] : undefined;
 
   const renderStatus = () => {
     if (isHost) return <Text style={[s.status, { color: colors.subtext }]}>You’re hosting</Text>;
@@ -51,7 +55,15 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
   };
 
   return (
-    <PressableScale style={s.row} onPress={onPress} scaleTo={0.98}>
+    <PressableScale
+      style={s.row}
+      onPress={onPress}
+      scaleTo={0.98}
+      accessibilityActions={joinAction}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'requestJoin') onRequestJoin();
+      }}
+    >
       <View style={s.timeCol}>
         <Text style={s.time}>{time}</Text>
         {!!period && <Text style={s.period}>{period}</Text>}

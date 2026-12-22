@@ -61,6 +61,23 @@ describe('ActivityCard', () => {
     expect(screen.getByRole('button', { name: /Library grind.*Alice Host · 2\/5 going/ })).toBeTruthy();
   });
 
+  it('offers "Request to join" as a VoiceOver action on the card', async () => {
+    const { onRequestJoin, onPress } = await show(activity());
+    const card = screen.getByRole('button', { name: /Library grind/ });
+    expect(card.props.accessibilityActions).toEqual(
+      expect.arrayContaining([{ name: 'requestJoin', label: 'Request to join' }]),
+    );
+    await fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'requestJoin' } });
+    expect(onRequestJoin).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('offers no join action when the person is already going', async () => {
+    await show(activity({ participants: ['host', ME] }));
+    const card = screen.getByRole('button', { name: /Library grind/ });
+    expect(card.props.accessibilityActions ?? []).not.toContainEqual(expect.objectContaining({ name: 'requestJoin' }));
+  });
+
   it('gives the join button a 44-point target and a haptic tap', async () => {
     await show(activity());
     const join = screen.getByRole('button', { name: 'Request to join' });

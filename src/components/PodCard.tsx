@@ -20,9 +20,20 @@ interface Props {
 export default function PodCard({ pod, isMember = false, onPress, onJoin, reason }: Props) {
   const { colors } = useTheme();
   const s = makeStyles(colors);
+  // VoiceOver reads the card as one element and can't reach the button
+  // inside it, so the same action is offered on the card (swipe up/down).
+  const joinAction = !isMember && onJoin ? [{ name: 'join', label: 'Join pod' }] : undefined;
 
   return (
-    <PressableScale style={s.card} onPress={onPress} scaleTo={0.98}>
+    <PressableScale
+      style={s.card}
+      onPress={onPress}
+      scaleTo={0.98}
+      accessibilityActions={joinAction}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'join') onJoin?.();
+      }}
+    >
       <View style={[s.rule, { backgroundColor: pod.bannerColor }]} />
       <View style={s.content}>
         <Text style={s.category}>
