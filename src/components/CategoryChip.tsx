@@ -15,6 +15,9 @@ interface Props {
 export default function CategoryChip({ label, selected = false, onPress, small = false }: Props) {
   const { colors } = useTheme();
   const categoryColor = CategoryColors[label] ?? colors.primary;
+  // Category colors are all dark enough for white text; the accent fallback
+  // needs onPrimary, which turns dark in dark mode.
+  const selectedText = CategoryColors[label] ? colors.white : colors.onPrimary;
 
   return (
     <TouchableOpacity
@@ -29,7 +32,7 @@ export default function CategoryChip({ label, selected = false, onPress, small =
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityState={onPress ? { selected } : undefined}
     >
-      <Text style={[styles.text, { color: selected ? colors.white : colors.text }, small && styles.smallText]}>
+      <Text style={[styles.text, { color: selected ? selectedText : colors.text }, small && styles.smallText]}>
         {small ? label.toUpperCase() : label}
       </Text>
     </TouchableOpacity>

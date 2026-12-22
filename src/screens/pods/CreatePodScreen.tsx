@@ -113,7 +113,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   scroll: { padding: 20, paddingBottom: 60 },
   field: { marginBottom: 24 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 10 },
-  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
   textarea: { height: 90, textAlignVertical: 'top' },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   colorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

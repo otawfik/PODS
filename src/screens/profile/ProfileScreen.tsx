@@ -264,7 +264,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   sectionTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: c.subtext, marginBottom: 12 },
   bioText: { fontSize: 15, color: c.text, lineHeight: 22 },
   bioInput: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: c.text, borderWidth: 1.5, borderColor: c.primary, height: 90, textAlignVertical: 'top' },
-  textInput: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  textInput: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1.5, borderColor: c.border },
   chipOn: { backgroundColor: c.primaryGlow, borderColor: c.primary },

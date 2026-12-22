@@ -194,7 +194,7 @@ export default function LocationPicker({ value, onChange }: Props) {
 }
 
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
-  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBackground, borderRadius: 12, borderWidth: 1.5, borderColor: c.border, paddingLeft: 12 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBackground, borderRadius: 12, borderWidth: 1.5, borderColor: c.inputBorder, paddingLeft: 12 },
   searchIcon: { marginRight: 6 },
   searchInput: { flex: 1, paddingVertical: 13, fontSize: 16, color: c.text },
   searchBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

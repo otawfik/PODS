@@ -107,7 +107,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   title: { fontFamily: FONTS.display, fontSize: 26, fontWeight: '800', color: c.text, marginBottom: 12, textAlign: 'center' },
   subtitle: { fontSize: 15, color: c.subtext, textAlign: 'center', lineHeight: 22, marginBottom: 24 },
   email: { fontWeight: '700', color: c.text },
-  codeInput: { width: '100%', backgroundColor: c.inputBackground, borderRadius: 6, paddingVertical: 14, fontSize: 24, letterSpacing: 8, textAlign: 'center', color: c.text, borderWidth: 1.5, borderColor: c.border, marginBottom: 16 },
+  codeInput: { width: '100%', backgroundColor: c.inputBackground, borderRadius: 6, paddingVertical: 14, fontSize: 24, letterSpacing: 8, textAlign: 'center', color: c.text, borderWidth: 1.5, borderColor: c.inputBorder, marginBottom: 16 },
   primaryBtn: { width: '100%', backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginBottom: 12 },
   primaryBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 16 },
   secondaryBtn: { width: '100%', borderWidth: 1.5, borderColor: c.primary, borderRadius: 6, paddingVertical: 15, alignItems: 'center', marginBottom: 12 },

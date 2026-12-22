@@ -29,6 +29,8 @@ export interface ThemeColors {
   black: string;
   shadow: string;
   inputBackground: string;
+  /** Text field edge: 3:1 against the field and the page (WCAG 1.4.11). */
+  inputBorder: string;
   primaryGlow: string;
   tabBarBackground: string;
   tabBarInactive: string;
@@ -54,6 +56,7 @@ export const lightTheme: ThemeColors = {
   black: '#000000',
   shadow: 'rgba(31,42,68,0.08)',
   inputBackground: '#FFFDF8',
+  inputBorder: '#888A91',
   primaryGlow: 'rgba(176,68,37,0.10)',
   tabBarBackground: '#F6F1E7',
   tabBarInactive: '#666B7D',
@@ -79,6 +82,7 @@ export const darkTheme: ThemeColors = {
   black: '#000000',
   shadow: 'rgba(0,0,0,0.4)',
   inputBackground: '#1A2234',
+  inputBorder: '#666D82',
   primaryGlow: 'rgba(232,131,95,0.14)',
   tabBarBackground: '#121826',
   tabBarInactive: '#8C92A3',

@@ -206,7 +206,7 @@ export default function ChatScreen({ navigation, route }: Props) {
             </Text>
           ) : null}
           <View style={[s.inputBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
-            <TextInput style={[s.textInput, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.text }]}
+            <TextInput style={[s.textInput, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder, color: colors.text }]}
               placeholder="Message..." placeholderTextColor={colors.subtext}
               value={text} onChangeText={(v) => { setText(v); if (sendError) setSendError(null); }} multiline maxLength={500} />
             <TouchableOpacity style={[s.sendBtn, { backgroundColor: colors.primary }, (!text.trim() || sending) && s.sendBtnDisabled]}

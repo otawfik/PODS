@@ -121,7 +121,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   subtitle: { fontSize: 16, color: c.subtext, marginBottom: 32 },
   field: { marginBottom: 20 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 8 },
-  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
   inputError: { borderColor: c.danger },
   errorText: { color: c.danger, fontSize: 12, marginTop: 6 },
   universityDetected: { backgroundColor: c.primaryGlow, borderRadius: 4, padding: 10, marginTop: 8 },

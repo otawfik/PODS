@@ -699,7 +699,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
             <View style={s.editForm}>
               <Text style={s.editLabel}>Pod Name</Text>
               <TextInput
-                style={[s.editInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.inputBackground }]}
+                style={[s.editInput, { color: colors.text, borderColor: colors.inputBorder, backgroundColor: colors.inputBackground }]}
                 value={editName}
                 onChangeText={setEditName}
                 maxLength={50}
@@ -707,7 +707,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
               />
               <Text style={s.editLabel}>Description</Text>
               <TextInput
-                style={[s.editInput, s.editTextarea, { color: colors.text, borderColor: colors.border, backgroundColor: colors.inputBackground }]}
+                style={[s.editInput, s.editTextarea, { color: colors.text, borderColor: colors.inputBorder, backgroundColor: colors.inputBackground }]}
                 value={editDescription}
                 onChangeText={setEditDescription}
                 multiline
@@ -774,7 +774,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   chatEmptyText: { fontSize: 14, color: c.subtext, textAlign: 'center' },
   sendError: { fontSize: 13, color: c.danger, backgroundColor: c.card, paddingHorizontal: 16, paddingTop: 8 },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card, gap: 10 },
-  textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.border },
+  textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.inputBorder },
   sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
   sendBtnDisabled: { opacity: 0.4 },
   joinToChat: { padding: 16, alignItems: 'center', borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card },

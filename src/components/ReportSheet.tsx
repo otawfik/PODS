@@ -231,7 +231,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) =>
       marginTop: 10,
       minHeight: 72,
       borderWidth: 1.5,
-      borderColor: c.border,
+      borderColor: c.inputBorder,
       borderRadius: 6,
       backgroundColor: c.inputBackground,
       color: c.text,
