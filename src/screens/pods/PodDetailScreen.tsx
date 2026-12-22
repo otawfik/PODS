@@ -130,22 +130,26 @@ export default function PodDetailScreen({ navigation, route }: Props) {
     }, [podId, isMember, tab])
   );
 
-  // Fetch member profiles when pod data is available
+  // Fetch member profiles when pod data is available, and again when the
+  // member list changes.
+  const memberKey = pod?.members.join('|');
+  const loadedPodId = pod?.podId;
   useEffect(() => {
-    if (!pod) return;
+    if (memberKey === undefined || !loadedPodId) return;
+    const members = memberKey ? memberKey.split('|') : [];
     let cancelled = false;
     // One query for all members; on failure names fall back to "Member".
-    getUserProfiles(pod.members)
+    getUserProfiles(members)
       .then((profiles) => { if (!cancelled) setMemberProfiles(profiles); })
       .catch((err: unknown) => console.warn('Could not load member profiles', err));
     // Emails are only shared between members of the same pod.
-    if (pod.members.includes(uid)) {
-      getPodMemberEmails(pod.podId)
+    if (members.includes(uid)) {
+      getPodMemberEmails(loadedPodId)
         .then((emails) => { if (!cancelled) setMemberEmails(emails); })
         .catch((err: unknown) => console.warn('Could not load member emails', err));
     }
     return () => { cancelled = true; };
-  }, [pod?.members.length]);
+  }, [memberKey, loadedPodId, uid]);
 
   const s = makeStyles(colors);
 

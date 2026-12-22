@@ -43,7 +43,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
 
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const d = await getActivity(activityId);
       setActivity(d);
@@ -54,20 +54,24 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activityId]);
   // Reload whenever the screen comes back into view.
-  useFocusEffect(useCallback(() => { load(); }, [activityId]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   // Resolve participant uids to real profile names (like PodDetailScreen does).
+  // Keyed on the participant list itself, so a reload with the same people
+  // doesn't refetch their profiles.
+  const participantKey = activity?.participants.join('|');
   useEffect(() => {
-    if (!activity) return;
+    if (participantKey === undefined) return;
+    const participants = participantKey ? participantKey.split('|') : [];
     let cancelled = false;
     // One query for all participants; on failure names fall back to "Member".
-    getUserProfiles(activity.participants)
+    getUserProfiles(participants)
       .then((profiles) => { if (!cancelled) setParticipantProfiles(profiles); })
       .catch((err: unknown) => console.warn('Could not load participant profiles', err));
     return () => { cancelled = true; };
-  }, [activity?.participants.join('|')]);
+  }, [participantKey]);
 
   const s = makeStyles(colors);
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color={colors.primary} /></View>;

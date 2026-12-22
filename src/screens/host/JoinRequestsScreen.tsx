@@ -29,7 +29,7 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const act = await getActivity(activityId);
     setActivity(act);
     if (act) {
@@ -38,10 +38,10 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
       setRequesters(act.pendingRequests.map((uid) => byId[uid]).filter((u): u is User => !!u));
     }
     setLoading(false);
-  };
+  }, [activityId]);
 
   // Reload whenever the screen comes back into view.
-  useFocusEffect(useCallback(() => { load(); }, [activityId]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const handleApprove = async (userId: string) => {
     setProcessingId(userId);
