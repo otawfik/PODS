@@ -103,3 +103,17 @@ export const PodBannerColors = [
   '#1F2A44', '#B04425', '#4F6B47', '#2F5D8A', '#9A6416',
   '#6E4A7E', '#2C6E6F', '#7A3B2E', '#3E4C6E', '#5E6475',
 ];
+
+/** What VoiceOver says for each banner color in the color pickers. */
+export const PodBannerColorNames: Record<string, string> = {
+  '#1F2A44': 'Navy',
+  '#B04425': 'Brick',
+  '#4F6B47': 'Moss',
+  '#2F5D8A': 'Blue',
+  '#9A6416': 'Ochre',
+  '#6E4A7E': 'Plum',
+  '#2C6E6F': 'Teal',
+  '#7A3B2E': 'Rust',
+  '#3E4C6E': 'Slate',
+  '#5E6475': 'Gray',
+};

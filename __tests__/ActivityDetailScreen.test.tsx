@@ -13,6 +13,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('../src/utils/haptics', () => ({ tap: jest.fn(), success: jest.fn(), warn: jest.fn(), play: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: jest.requireActual('react-native').View,
 }));
@@ -106,11 +107,14 @@ describe('ActivityDetailScreen', () => {
     expect(await screen.findByText('Request Pending…')).toBeTruthy();
     expect(api.requestJoinActivity).toHaveBeenCalledWith('a1', ME);
     expect(screen.queryByText('Request to Join')).toBeNull();
+    // A light tap on the press, a success buzz once the request is in.
+    expect(jest.requireMock('../src/utils/haptics').tap).toHaveBeenCalledTimes(1);
+    expect(jest.requireMock('../src/utils/haptics').success).toHaveBeenCalledTimes(1);
   });
 
   it('shows the participant view once the host has approved', async () => {
     await open(activity({ participants: ['host', ME], currentParticipants: 2 }));
-    expect(screen.getByText('Leave activity')).toBeTruthy();
+    expect(screen.getByText('Leave Activity')).toBeTruthy();
     expect(screen.getByText('Me Myself (You)')).toBeTruthy();
   });
 
@@ -119,7 +123,7 @@ describe('ActivityDetailScreen', () => {
     api.leaveActivity.mockResolvedValue();
     api.getActivity.mockResolvedValue(activity());
 
-    await fireEvent.press(screen.getByText('Leave activity'));
+    await fireEvent.press(screen.getByText('Leave Activity'));
 
     expect(await screen.findByText('Request to Join')).toBeTruthy();
     expect(api.leaveActivity).toHaveBeenCalledWith('a1', ME);
@@ -153,7 +157,7 @@ describe('ActivityDetailScreen', () => {
   it('gives the host the request count and delete, not a join button', async () => {
     await open(activity({ hostId: ME, participants: [ME], pendingRequests: ['bob', 'carol'] }));
     expect(screen.queryByText('Request to Join')).toBeNull();
-    expect(screen.queryByText('Leave activity')).toBeNull();
+    expect(screen.queryByText('Leave Activity')).toBeNull();
 
     await fireEvent.press(screen.getByText('Manage Requests (2)'));
     expect(navigation.navigate).toHaveBeenCalledWith('JoinRequests', {

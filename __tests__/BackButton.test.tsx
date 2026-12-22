@@ -25,7 +25,3 @@ test('the tap target is at least 44 points', async () => {
   expect(screen.getByLabelText('Back')).toHaveStyle({ minWidth: 44, minHeight: 44 });
 });
 
-test('hugs the leading edge instead of stretching across a column', async () => {
-  await render(<BackButton onPress={() => {}} />);
-  expect(screen.getByLabelText('Back')).toHaveStyle({ alignSelf: 'flex-start' });
-});

@@ -17,7 +17,7 @@ import { getPodMemberEmails, getUserProfiles } from '../../services/auth';
 import { getActivitiesForPod, requestJoinActivity } from '../../services/activities';
 import { sendPodMessage, subscribeToPodMessages } from '../../services/chat';
 import { POD_CATEGORIES } from '../../constants/categories';
-import { PodBannerColors } from '../../constants/colors';
+import { PodBannerColors, PodBannerColorNames } from '../../constants/colors';
 import CategoryChip from '../../components/CategoryChip';
 import ActivityCard from '../../components/ActivityCard';
 import AvatarInitials from '../../components/AvatarInitials';
@@ -28,6 +28,8 @@ import KeyboardAwareView from '../../components/KeyboardAwareView';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { blockUser } from '../../services/moderation';
 import { Text, TextInput } from '../../components/Typography';
+import { success, tap } from '../../utils/haptics';
+import SendButton from '../../components/SendButton';
 import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
@@ -167,7 +169,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   }
 
   const handleJoin = async () => {
-    try { await joinPod(podId, uid); await refreshProfile(); await load(); }
+    try { void tap(); await joinPod(podId, uid); void success(); await refreshProfile(); await load(); }
     catch (err: any) { Alert.alert('Error', err.message); }
   };
 
@@ -239,7 +241,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   };
 
   const handleRequestJoin = async (activityId: string) => {
-    try { await requestJoinActivity(activityId, uid); await load(); }
+    try { await requestJoinActivity(activityId, uid); void success(); await load(); }
     catch (err: any) { Alert.alert('Error', err.message); }
   };
 
@@ -368,13 +370,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
                 multiline
                 maxLength={500}
               />
-              <TouchableOpacity
-                style={[s.sendBtn, (!chatText.trim() || sending) && s.sendBtnDisabled]}
-                onPress={handleSendMessage}
-                disabled={!chatText.trim() || sending}
-              >
-                {sending ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Ionicons name="send" size={18} color={colors.onPrimary} />}
-              </TouchableOpacity>
+              <SendButton onPress={handleSendMessage} disabled={!chatText.trim() || sending} sending={sending} />
             </View>
           ) : (
             <View style={s.joinToChat}>
@@ -727,6 +723,9 @@ export default function PodDetailScreen({ navigation, route }: Props) {
                   <TouchableOpacity
                     key={color}
                     style={[s.editColorSwatch, { backgroundColor: color }, editBannerColor === color && s.editColorSwatchSelected]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${PodBannerColorNames[color] ?? 'Custom'} banner`}
+                    accessibilityState={{ selected: editBannerColor === color }}
                     onPress={() => setEditBannerColor(color)}
                   >
                     {editBannerColor === color && <Ionicons name="checkmark" size={16} color={colors.white} />}
@@ -753,6 +752,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   retryBtn: { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 28, paddingVertical: 12 },
   retryBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
   banner: { height: 140, justifyContent: 'space-between' },
+  // marginLeft must be explicit: it outranks `margin` and BackButton sets -8.
   backBtn: { margin: 8, marginLeft: 8 },
   bannerContent: { paddingHorizontal: 20, paddingBottom: 16 },
   bannerLetter: { fontFamily: FONTS.display, fontSize: 40, fontWeight: '900', color: 'rgba(255,255,255,0.5)' },
@@ -775,8 +775,6 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   sendError: { fontSize: 13, color: c.danger, backgroundColor: c.card, paddingHorizontal: 16, paddingTop: 8 },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card, gap: 10 },
   textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.inputBorder },
-  sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
-  sendBtnDisabled: { opacity: 0.4 },
   joinToChat: { padding: 16, alignItems: 'center', borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card },
   joinToChatText: { color: c.subtext, fontSize: 14 },
   // Activities
@@ -845,7 +843,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   editTextarea: { height: 80, textAlignVertical: 'top' },
   editChipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   editColorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  editColorSwatch: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  editColorSwatch: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   editColorSwatchSelected: { borderWidth: 3, borderColor: c.white, shadowColor: c.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
   editSaveBtn: { marginTop: 24, backgroundColor: c.primary, borderRadius: 6, paddingVertical: 15, alignItems: 'center' },
   editSaveBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 16 },

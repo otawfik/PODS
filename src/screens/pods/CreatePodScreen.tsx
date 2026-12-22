@@ -6,13 +6,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { PodsStackParamList, PodCategory } from '../../types';
-import { PodBannerColors } from '../../constants/colors';
+import { PodBannerColors, PodBannerColorNames } from '../../constants/colors';
 import { useTheme } from '../../context/ThemeContext';
 import { POD_CATEGORIES } from '../../constants/categories';
 import { useAuth } from '../../context/AuthContext';
 import { createPod } from '../../services/pods';
 import CategoryChip from '../../components/CategoryChip';
 import { Text, TextInput } from '../../components/Typography';
+import { success } from '../../utils/haptics';
+import CloseButton from '../../components/CloseButton';
 import { FONTS } from '../../constants/typography';
 
 type Props = { navigation: NativeStackNavigationProp<PodsStackParamList, 'CreatePod'> };
@@ -34,6 +36,7 @@ export default function CreatePodScreen({ navigation }: Props) {
     setLoading(true);
     try {
       const podId = await createPod({ name: name.trim(), description: description.trim(), category, visibility: isPrivate ? 'private' : 'public', bannerColor, createdBy: userProfile.uid }, userProfile.uid);
+      void success();
       await refreshProfile();
       navigation.replace('PodDetail', { podId });
     } catch (err: any) { Alert.alert('Error', err.message); }
@@ -46,9 +49,9 @@ export default function CreatePodScreen({ navigation }: Props) {
     <SafeAreaView style={s.container} edges={['top']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <View style={s.navHeader}>
-          <TouchableOpacity onPress={() => navigation.goBack()}><Ionicons name="close" size={26} color={colors.text} /></TouchableOpacity>
+          <CloseButton onPress={() => navigation.goBack()} />
           <Text style={s.navTitle}>Create Pod</Text>
-          <TouchableOpacity onPress={handleCreate} disabled={loading}>
+          <TouchableOpacity onPress={handleCreate} disabled={loading} accessibilityRole="button" style={s.headerAction}>
             {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={s.createBtn}>Create</Text>}
           </TouchableOpacity>
         </View>
@@ -83,7 +86,7 @@ export default function CreatePodScreen({ navigation }: Props) {
             <Text style={s.label}>Banner Color</Text>
             <View style={s.colorRow}>
               {PodBannerColors.map((color) => (
-                <TouchableOpacity accessibilityRole="button" key={color} style={[s.colorSwatch, { backgroundColor: color }, bannerColor === color && s.colorSwatchSelected]} onPress={() => setBannerColor(color)} accessibilityLabel={`Banner color ${color}`} accessibilityState={{ selected: bannerColor === color }}>
+                <TouchableOpacity accessibilityRole="button" key={color} style={[s.colorSwatch, { backgroundColor: color }, bannerColor === color && s.colorSwatchSelected]} onPress={() => setBannerColor(color)} accessibilityLabel={`${PodBannerColorNames[color] ?? 'Custom'} banner`} accessibilityState={{ selected: bannerColor === color }}>
                   {bannerColor === color && <Ionicons name="checkmark" size={16} color={colors.white} />}
                 </TouchableOpacity>
               ))}
@@ -104,6 +107,7 @@ export default function CreatePodScreen({ navigation }: Props) {
 }
 
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
+  headerAction: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
   container: { flex: 1, backgroundColor: c.background },
   navHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.border },
   navTitle: { fontFamily: FONTS.display, fontSize: 17, fontWeight: '700', color: c.text },

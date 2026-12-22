@@ -34,3 +34,12 @@ describe.each([
     expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('banner colors', () => {
+  it('each has a spoken name, so VoiceOver does not read hex codes', () => {
+    const { PodBannerColors, PodBannerColorNames } = jest.requireActual('../src/constants/colors');
+    for (const color of PodBannerColors) {
+      expect(PodBannerColorNames[color]).toMatch(/^[A-Z][a-z]+$/);
+    }
+  });
+});

@@ -17,6 +17,7 @@ import AvatarInitials from '../../components/AvatarInitials';
 import ActivityMap from '../../components/ActivityMap';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { Text } from '../../components/Typography';
+import { success, tap } from '../../utils/haptics';
 import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
@@ -83,7 +84,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
           <Text style={[s.loadErrorBtnText, { color: colors.primary }]}>Retry</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.loadErrorBtn}>
-          <Text style={[s.loadErrorBtnText, { color: colors.subtext }]}>Go back</Text>
+          <Text style={[s.loadErrorBtnText, { color: colors.subtext }]}>Go Back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -101,7 +102,11 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     setActionLoading(true);
     try {
       if (isParticipant && !isHost) await leaveActivity(activityId, uid);
-      else if (!isParticipant && !isPending) await requestJoinActivity(activityId, uid);
+      else if (!isParticipant && !isPending) {
+        void tap();
+        await requestJoinActivity(activityId, uid);
+        void success();
+      }
       await load();
     } catch (err: any) { Alert.alert('Error', err.message); }
     finally { setActionLoading(false); }
@@ -143,7 +148,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     if (isExpired) return <Text style={[s.statusText, { color: colors.subtext }]}>This activity has expired</Text>;
     if (isParticipant) return (
       <TouchableOpacity style={[s.actionBtn, s.deleteBtn]} onPress={handleAction}>
-        {actionLoading ? <ActivityIndicator color={colors.danger} /> : <Text style={s.deleteBtnText}>Leave activity</Text>}
+        {actionLoading ? <ActivityIndicator color={colors.danger} /> : <Text style={s.deleteBtnText}>Leave Activity</Text>}
       </TouchableOpacity>
     );
     if (isPending) return <Text style={[s.statusText, { color: colors.warning }]}>Request Pending…</Text>;
@@ -257,6 +262,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   loadErrorBtn: { paddingHorizontal: 28, paddingVertical: 10 },
   loadErrorBtnText: { fontWeight: '700', fontSize: 15 },
   hero: { paddingBottom: 24, paddingTop: 8 },
+  // marginLeft must be explicit: it outranks `margin` and BackButton sets -8.
   backBtn: { margin: 8, marginLeft: 8 },
   heroContent: { paddingHorizontal: 20, gap: 10 },
   heroTitle: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.onInk, marginTop: 8, lineHeight: 36 },

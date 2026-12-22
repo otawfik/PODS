@@ -73,3 +73,8 @@ look lands on top of it.
 - Exact spring constants and which buttons get which haptic.
 - Test shape: unit tests for `PressableScale` (fires onPress, has role) and
   for each form's inline errors.
+
+## Later decision (2026-12-21, after the Expo animation skill)
+
+Press feedback moved from React Native's `Animated` to **Reanimated 4**: a CSS transition on `transform` (120 ms, cubic-bezier(0.23, 1, 0.32, 1)) on the UI thread, with Reduce Motion dimming instead of shrinking. This adds the native modules `react-native-reanimated` and `react-native-worklets` (and `expo-haptics`), so any existing EAS development build must be rebuilt; Expo Go SDK 58 already includes them.
+

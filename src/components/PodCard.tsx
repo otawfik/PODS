@@ -23,12 +23,25 @@ export default function PodCard({ pod, isMember = false, onPress, onJoin, reason
   // VoiceOver reads the card as one element and can't reach the button
   // inside it, so the same action is offered on the card (swipe up/down).
   const joinAction = !isMember && onJoin ? [{ name: 'join', label: 'Join Pod' }] : undefined;
+  // Spoken instead of the card's text, so VoiceOver doesn't read the join
+  // button's words on an element whose double-tap opens the pod.
+  const spokenLabel = [
+    pod.name,
+    pod.category,
+    pod.visibility === 'private' ? 'private' : null,
+    `${pod.memberCount} ${pod.memberCount === 1 ? 'member' : 'members'}`,
+    isMember ? 'you’re a member' : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <PressableScale
       style={s.card}
       onPress={onPress}
       scaleTo={0.98}
+      accessibilityLabel={spokenLabel}
+      accessibilityHint="Opens the pod"
       accessibilityActions={joinAction}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'join') onJoin?.();

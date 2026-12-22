@@ -14,6 +14,8 @@ import { createActivity } from '../../services/activities';
 import CategoryChip from '../../components/CategoryChip';
 import LocationPicker from '../../components/LocationPicker';
 import { Text, TextInput } from '../../components/Typography';
+import { success } from '../../utils/haptics';
+import CloseButton from '../../components/CloseButton';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithCreateActivity = { CreateActivity: { podId?: string }; [key: string]: object | undefined };
@@ -53,6 +55,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
         ? { ...location, name: location.name.trim() || location.address || 'Pinned location' }
         : null;
       await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: addHours(startHours), expiresAt: addHours(startHours + durationHours), maxParticipants, visibility, autoApprove, hostId: userProfile.uid, location: pinned }, userProfile.uid);
+      void success();
       navigation.goBack();
     } catch (err: any) { Alert.alert('Error', err.message); }
     finally { setLoading(false); }
@@ -64,9 +67,9 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
     <SafeAreaView style={s.container} edges={['top']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <View style={s.navHeader}>
-          <TouchableOpacity onPress={() => navigation.goBack()}><Ionicons name="close" size={26} color={colors.text} /></TouchableOpacity>
+          <CloseButton onPress={() => navigation.goBack()} />
           <Text style={s.navTitle}>Create Activity</Text>
-          <TouchableOpacity onPress={handleCreate} disabled={loading}>
+          <TouchableOpacity onPress={handleCreate} disabled={loading} accessibilityRole="button" style={s.headerAction}>
             {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={s.postBtn}>Post</Text>}
           </TouchableOpacity>
         </View>
@@ -160,6 +163,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
 }
 
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
+  headerAction: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
   container: { flex: 1, backgroundColor: c.background },
   navHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.border },
   navTitle: { fontFamily: FONTS.display, fontSize: 17, fontWeight: '700', color: c.text },

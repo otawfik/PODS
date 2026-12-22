@@ -22,5 +22,5 @@ export default function BackButton({ onPress, color, style }: Props) {
 }
 
 const styles = StyleSheet.create({
-  target: { minWidth: 44, minHeight: 44, alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center', marginLeft: -8 },
+  target: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -8 },
 });

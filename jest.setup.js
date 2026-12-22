@@ -19,6 +19,10 @@ jest.mock('react-native-maps', () => {
 // Reanimated 4 needs its native UI runtime, which doesn't exist under Jest, and
 // its bundled mock crashes under jest-expo's native resolver. Components only
 // use createAnimatedComponent + CSS transitions, so pass styles through as-is.
+// Covers only: default/Animated.{createAnimatedComponent, View, Text} and
+// cubicBezier. Tests see the CSS transition styles but cannot tell whether
+// Reanimated would run them. Before using any other Reanimated API (shared
+// values, withTiming, entering/exiting, useReducedMotion), extend this mock.
 jest.mock('react-native-reanimated', () => {
   const { View, Text } = require('react-native');
   const Animated = { createAnimatedComponent: (Component) => Component, View, Text };

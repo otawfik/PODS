@@ -40,6 +40,29 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
   // inside it, so the same action is offered on the card (swipe up/down).
   const canRequestJoin = !isHost && !isExpired && !isParticipant && !isPending && !isFull;
   const joinAction = canRequestJoin ? [{ name: 'requestJoin', label: 'Request to Join' }] : undefined;
+  const statusText = isHost
+    ? 'You’re hosting'
+    : isExpired
+      ? 'Ended'
+      : isParticipant
+        ? 'Going'
+        : isPending
+          ? 'Request pending'
+          : isFull
+            ? 'Full'
+            : null;
+  // Spoken instead of the card's text, so VoiceOver doesn't read the join
+  // button's words on an element whose double-tap opens the details.
+  const spokenLabel = [
+    activity.title,
+    `${dayLabel(activity.startTime)} ${time}${period ? ` ${period}` : ''}`,
+    `hosted by ${activity.hostName}`,
+    `${activity.currentParticipants} of ${activity.maxParticipants} going`,
+    !isExpired ? `ends in ${left}` : null,
+    statusText,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   const renderStatus = () => {
     if (isHost) return <Text style={[s.status, { color: colors.subtext }]}>You’re hosting</Text>;
@@ -59,6 +82,8 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
       style={s.row}
       onPress={onPress}
       scaleTo={0.98}
+      accessibilityLabel={spokenLabel}
+      accessibilityHint="Opens details"
       accessibilityActions={joinAction}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'requestJoin') onRequestJoin();

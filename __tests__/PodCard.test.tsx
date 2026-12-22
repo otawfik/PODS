@@ -33,16 +33,17 @@ const show = async (props: Partial<React.ComponentProps<typeof PodCard>> = {}) =
 };
 
 describe('PodCard', () => {
-  it('joining from the button does not open the pod', async () => {
+  it('joining from the Join Pod button does not open the pod', async () => {
     const { onPress, onJoin } = await show();
     await fireEvent.press(screen.getByRole('button', { name: 'Join Pickup Hoops' }));
     expect(onJoin).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('offers "Join pod" as a VoiceOver action on the card', async () => {
+  it('offers "Join Pod" as a VoiceOver action on the card', async () => {
     const { onPress, onJoin } = await show();
-    const card = screen.getByRole('button', { name: /Pickup Hoops.*12 members/ });
+    const card = screen.getByRole('button', { name: 'Pickup Hoops, Sports, 12 members' });
+    expect(card.props.accessibilityHint).toBe('Opens the pod');
     expect(card.props.accessibilityActions).toEqual(
       expect.arrayContaining([{ name: 'join', label: 'Join Pod' }]),
     );

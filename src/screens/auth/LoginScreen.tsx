@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View, StyleSheet, TouchableOpacity, SafeAreaView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
@@ -31,8 +31,15 @@ export default function LoginScreen({ navigation }: Props) {
   const [newPassword, setNewPassword] = useState('');
   const [resetting, setResetting] = useState(false);
 
+  // The button and the keyboard's "go" key can both fire before the
+  // loading state re-renders; the ref lets only the first one through.
+  const submitting = useRef(false);
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
   const handleLogin = async () => {
+    if (submitting.current) return;
     if (!email.trim() || !password) return Alert.alert('Error', 'Please fill in all fields');
+    submitting.current = true;
     setLoading(true);
     try {
       await loginUser(email.trim().toLowerCase(), password);
@@ -44,6 +51,7 @@ export default function LoginScreen({ navigation }: Props) {
         Alert.alert('Login Failed', err.message);
       }
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   };
@@ -87,9 +95,7 @@ export default function LoginScreen({ navigation }: Props) {
       <SafeAreaView style={s.container}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-            <TouchableOpacity onPress={() => setResetEmail(null)} style={s.backBtn}>
-              <Text style={s.backBtnText}>← Back to login</Text>
-            </TouchableOpacity>
+            <BackButton onPress={() => setResetEmail(null)} color={colors.primary} style={s.backBtn} />
             <Text style={s.title}>Reset Password</Text>
             <Text style={s.subtitle}>Enter the code we sent to {resetEmail} and choose a new password.</Text>
 
@@ -111,7 +117,7 @@ export default function LoginScreen({ navigation }: Props) {
               {resetting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Set New Password</Text>}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink}>
+            <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink} accessibilityRole="button">
               <Text style={s.forgotLinkText}>Resend code</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -132,18 +138,19 @@ export default function LoginScreen({ navigation }: Props) {
             <Text style={s.label}>Email</Text>
             <TextInput style={s.input} placeholder="you@university.edu" placeholderTextColor={colors.subtext}
               value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"
-              accessibilityLabel="Email" textContentType="username" autoComplete="email" returnKeyType="next" />
+              accessibilityLabel="Email" textContentType="username" autoComplete="email" returnKeyType="next"
+              submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
           </View>
 
           <View style={s.field}>
             <Text style={s.label}>Password</Text>
-            <TextInput style={s.input} placeholder="Your password" placeholderTextColor={colors.subtext}
+            <TextInput ref={passwordRef} style={s.input} placeholder="Your password" placeholderTextColor={colors.subtext}
               value={password} onChangeText={setPassword} secureTextEntry
               accessibilityLabel="Password" textContentType="password" autoComplete="current-password"
               returnKeyType="go" onSubmitEditing={handleLogin} />
           </View>
 
-          <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleLogin} disabled={loading}>
+          <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleLogin} disabled={loading} accessibilityRole="button">
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Log In</Text>}
           </TouchableOpacity>
 
@@ -151,7 +158,7 @@ export default function LoginScreen({ navigation }: Props) {
             <Text style={s.forgotLinkText}>Forgot Password?</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.registerLink} accessibilityRole="link">
+          <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.registerLink} accessibilityRole="button">
             <Text style={s.registerLinkText}>Don&apos;t have an account? <Text style={s.registerLinkBold}>Sign Up</Text></Text>
           </TouchableOpacity>
         </View>
@@ -163,8 +170,7 @@ export default function LoginScreen({ navigation }: Props) {
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.background },
   content: { flexGrow: 1, padding: 24 },
-  backBtn: { marginBottom: 32 },
-  backBtnText: { fontSize: 16, color: c.primary, fontWeight: '500' },
+  backBtn: { alignSelf: 'flex-start', marginBottom: 32 },
   title: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.text, marginBottom: 6 },
   subtitle: { fontSize: 16, color: c.subtext, marginBottom: 40 },
   field: { marginBottom: 20 },
@@ -173,9 +179,9 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   submitBtn: { backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },
   submitBtnDisabled: { opacity: 0.6 },
   submitBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 17 },
-  forgotLink: { alignItems: 'center', marginBottom: 20 },
+  forgotLink: { alignItems: 'center', justifyContent: 'center', minHeight: 44, marginBottom: 8 },
   forgotLinkText: { color: c.primary, fontSize: 14, fontWeight: '600' },
-  registerLink: { alignItems: 'center' },
+  registerLink: { alignItems: 'center', justifyContent: 'center', minHeight: 44 },
   registerLinkText: { color: c.subtext, fontSize: 15 },
   registerLinkBold: { color: c.primary, fontWeight: '700' },
 });

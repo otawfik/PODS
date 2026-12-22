@@ -14,6 +14,7 @@ import { getPodRecommendations, PodRecommendation } from '../../services/recomme
 import PodCard from '../../components/PodCard';
 import CategoryChip from '../../components/CategoryChip';
 import { Text, TextInput } from '../../components/Typography';
+import { success, tap } from '../../utils/haptics';
 import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
@@ -52,7 +53,7 @@ export default function PodDiscoveryScreen({ navigation }: Props) {
 
   const handleJoin = async (pod: Pod) => {
     if (!userProfile) return;
-    try { await joinPod(pod.podId, userProfile.uid); await refreshProfile(); navigation.navigate('PodDetail', { podId: pod.podId }); }
+    try { void tap(); await joinPod(pod.podId, userProfile.uid); void success(); await refreshProfile(); navigation.navigate('PodDetail', { podId: pod.podId }); }
     catch (err: any) { Alert.alert('Error', err.message); }
   };
 

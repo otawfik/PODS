@@ -56,9 +56,16 @@ describe('ActivityCard', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('lets VoiceOver read the host, spots and time, not only the title', async () => {
+  it('lets VoiceOver read the title, host, spots and time, but not the join button inside', async () => {
     await show(activity());
-    expect(screen.getByRole('button', { name: /Library grind.*Alice Host · 2\/5 going/ })).toBeTruthy();
+    const card = screen.getByRole('button', { name: /^Library grind, .*hosted by Alice Host, 2 of 5 going/ });
+    expect(card.props.accessibilityLabel).not.toMatch(/Request to Join/);
+    expect(card.props.accessibilityHint).toBe('Opens details');
+  });
+
+  it('says the status in the card label when there is no join button', async () => {
+    await show(activity({ participants: ['host', ME] }));
+    expect(screen.getByRole('button', { name: /^Library grind, .*Going/ })).toBeTruthy();
   });
 
   it('offers "Request to Join" as a VoiceOver action on the card', async () => {

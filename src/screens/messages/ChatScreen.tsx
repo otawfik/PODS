@@ -18,6 +18,7 @@ import { buildChatItems } from '../../utils/chatLayout';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import KeyboardAwareView from '../../components/KeyboardAwareView';
 import { Text, TextInput } from '../../components/Typography';
+import SendButton from '../../components/SendButton';
 import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
@@ -209,10 +210,7 @@ export default function ChatScreen({ navigation, route }: Props) {
             <TextInput style={[s.textInput, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder, color: colors.text }]}
               placeholder="Message..." placeholderTextColor={colors.subtext}
               value={text} onChangeText={(v) => { setText(v); if (sendError) setSendError(null); }} multiline maxLength={500} />
-            <TouchableOpacity style={[s.sendBtn, { backgroundColor: colors.primary }, (!text.trim() || sending) && s.sendBtnDisabled]}
-              onPress={handleSend} disabled={!text.trim() || sending}>
-              {sending ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Ionicons name="send" size={18} color={colors.onPrimary} />}
-            </TouchableOpacity>
+            <SendButton onPress={handleSend} disabled={!text.trim() || sending} sending={sending} />
           </View>
           </>
         )}
@@ -247,8 +245,6 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   sendError: { fontSize: 13, paddingHorizontal: 16, paddingTop: 8 },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, gap: 8 },
   textInput: { flex: 1, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 16, maxHeight: 110, borderWidth: StyleSheet.hairlineWidth },
-  sendBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  sendBtnDisabled: { opacity: 0.4 },
   expiredBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, borderTopWidth: 1, gap: 8 },
   expiredBarText: { fontSize: 14 },
 });

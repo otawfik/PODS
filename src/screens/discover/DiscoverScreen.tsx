@@ -19,6 +19,7 @@ import { FONTS } from '../../constants/typography';
 import { dayLabel, mastheadDate, timeParts } from '../../utils/dates';
 import ActivityCard from '../../components/ActivityCard';
 import { Text } from '../../components/Typography';
+import { success, tap } from '../../utils/haptics';
 
 type Props = { navigation: NativeStackNavigationProp<DiscoverStackParamList, 'DiscoverFeed'> };
 type Filter = 'All' | 'My Pods' | 'Campus';
@@ -72,6 +73,7 @@ export default function DiscoverScreen({ navigation }: Props) {
     if (!userProfile) return;
     try {
       await requestJoinActivity(activityId, userProfile.uid);
+      void success();
       await load();
     } catch (err: any) {
       Alert.alert('Could not join', err.message ?? 'Something went wrong');
@@ -82,7 +84,9 @@ export default function DiscoverScreen({ navigation }: Props) {
     if (!userProfile) return;
     setJoiningPodId(podId);
     try {
+      void tap();
       await joinPod(podId, userProfile.uid);
+      void success();
       await refreshProfile();
       await load();
     } catch (err: any) {
