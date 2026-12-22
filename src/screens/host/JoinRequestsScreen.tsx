@@ -85,10 +85,10 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
             </View>
             {processingId === item.uid ? <ActivityIndicator color={colors.primary} /> : (
               <View style={s.actions}>
-                <TouchableOpacity style={s.rejectBtn} onPress={() => handleReject(item.uid)} accessibilityLabel={`Decline ${item.displayName}`}>
+                <TouchableOpacity accessibilityRole="button" style={s.rejectBtn} onPress={() => handleReject(item.uid)} accessibilityLabel={`Decline ${item.displayName}`}>
                   <Ionicons name="close" size={20} color={colors.danger} />
                 </TouchableOpacity>
-                <TouchableOpacity style={[s.approveBtn, { backgroundColor: colors.success }]} onPress={() => handleApprove(item.uid)} accessibilityLabel={`Approve ${item.displayName}`}>
+                <TouchableOpacity accessibilityRole="button" style={[s.approveBtn, { backgroundColor: colors.success }]} onPress={() => handleApprove(item.uid)} accessibilityLabel={`Approve ${item.displayName}`}>
                   <Ionicons name="checkmark" size={20} color={colors.onStatus} />
                 </TouchableOpacity>
               </View>

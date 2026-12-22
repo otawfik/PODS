@@ -22,7 +22,7 @@ export default function PodCard({ pod, isMember = false, onPress, onJoin, reason
   const s = makeStyles(colors);
   // VoiceOver reads the card as one element and can't reach the button
   // inside it, so the same action is offered on the card (swipe up/down).
-  const joinAction = !isMember && onJoin ? [{ name: 'join', label: 'Join pod' }] : undefined;
+  const joinAction = !isMember && onJoin ? [{ name: 'join', label: 'Join Pod' }] : undefined;
 
   return (
     <PressableScale
@@ -51,7 +51,7 @@ export default function PodCard({ pod, isMember = false, onPress, onJoin, reason
           <Text style={s.members}>{pod.memberCount} {pod.memberCount === 1 ? 'member' : 'members'}</Text>
           {!isMember && onJoin && (
             <PressableScale style={s.joinBtn} onPress={onJoin} haptic="tap" accessibilityLabel={`Join ${pod.name}`}>
-              <Text style={s.joinBtnText}>Join pod</Text>
+              <Text style={s.joinBtnText}>Join Pod</Text>
             </PressableScale>
           )}
           {isMember && <Text style={s.memberText}>Member ✓</Text>}

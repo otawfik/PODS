@@ -111,7 +111,7 @@ export default function DiscoverScreen({ navigation }: Props) {
     if (a.currentParticipants >= a.maxParticipants) return <Text style={s.leadStatus}>Full</Text>;
     return (
       <TouchableOpacity style={s.primaryBtn} onPress={() => handleRequestJoin(a.activityId)} accessibilityRole="button">
-        <Text style={s.primaryBtnText}>Request to join</Text>
+        <Text style={s.primaryBtnText}>Request to Join</Text>
       </TouchableOpacity>
     );
   };
@@ -180,7 +180,7 @@ export default function DiscoverScreen({ navigation }: Props) {
                 >
                   {joiningPodId === pod.podId
                     ? <ActivityIndicator size="small" color={colors.primary} />
-                    : <Text style={s.podJoinBtnText}>Join pod</Text>}
+                    : <Text style={s.podJoinBtnText}>Join Pod</Text>}
                 </TouchableOpacity>
               </View>
             ))}

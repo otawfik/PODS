@@ -76,7 +76,7 @@ export default function MessagesScreen({ navigation }: Props) {
         ? 'Chat locked'
         : 'No messages yet. Say hi!';
     return (
-      <TouchableOpacity style={s.chatRow}
+      <TouchableOpacity accessibilityRole="button" style={s.chatRow}
         onPress={() => navigation.navigate('Chat', { activityId: c.activityId, activityTitle: c.title, expiresAt: c.expiresAt })}
         activeOpacity={0.7}
         accessibilityLabel={`${c.title}. ${previewText}`}

@@ -134,7 +134,7 @@ export default function LocationPicker({ value, onChange }: Props) {
           maxLength={120}
           accessibilityLabel="Activity location"
         />
-        <TouchableOpacity style={s.searchBtn} onPress={search} disabled={busy !== null} accessibilityLabel="Find on map">
+        <TouchableOpacity accessibilityRole="button" style={s.searchBtn} onPress={search} disabled={busy !== null} accessibilityLabel="Find on map">
           {busy === 'search' ? <ActivityIndicator size="small" color={colors.primary} /> : <Ionicons name="search" size={18} color={colors.primary} />}
         </TouchableOpacity>
       </View>
@@ -183,7 +183,7 @@ export default function LocationPicker({ value, onChange }: Props) {
               <Text style={s.previewAddress} numberOfLines={2}>{value.address ?? 'Finding address…'}</Text>
               <Text style={s.previewHint}>Drag the pin or tap the map to fine-tune.</Text>
             </View>
-            <TouchableOpacity onPress={clear} accessibilityLabel="Remove location" style={s.removeBtn}>
+            <TouchableOpacity accessibilityRole="button" onPress={clear} accessibilityLabel="Remove location" style={s.removeBtn}>
               <Text style={s.removeText}>Remove</Text>
             </TouchableOpacity>
           </View>

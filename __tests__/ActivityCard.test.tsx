@@ -51,7 +51,7 @@ describe('ActivityCard', () => {
   it('is one button that includes the activity title, and join does not open it', async () => {
     const { onPress, onRequestJoin } = await show(activity());
     expect(screen.getByRole('button', { name: /Library grind/ })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Request to join' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Request to Join' }));
     expect(onRequestJoin).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();
   });
@@ -61,11 +61,11 @@ describe('ActivityCard', () => {
     expect(screen.getByRole('button', { name: /Library grind.*Alice Host · 2\/5 going/ })).toBeTruthy();
   });
 
-  it('offers "Request to join" as a VoiceOver action on the card', async () => {
+  it('offers "Request to Join" as a VoiceOver action on the card', async () => {
     const { onRequestJoin, onPress } = await show(activity());
     const card = screen.getByRole('button', { name: /Library grind/ });
     expect(card.props.accessibilityActions).toEqual(
-      expect.arrayContaining([{ name: 'requestJoin', label: 'Request to join' }]),
+      expect.arrayContaining([{ name: 'requestJoin', label: 'Request to Join' }]),
     );
     await fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'requestJoin' } });
     expect(onRequestJoin).toHaveBeenCalledTimes(1);
@@ -80,7 +80,7 @@ describe('ActivityCard', () => {
 
   it('gives the join button a 44-point target and a haptic tap', async () => {
     await show(activity());
-    const join = screen.getByRole('button', { name: 'Request to join' });
+    const join = screen.getByRole('button', { name: 'Request to Join' });
     expect(join).toHaveStyle({ minHeight: 44 });
     await fireEvent.press(join);
     expect(jest.requireMock('../src/utils/haptics').play).toHaveBeenCalledWith('tap');
@@ -108,7 +108,7 @@ describe('ActivityCard', () => {
 
   it('offers "Request to Join" to someone who is not in yet', async () => {
     const { onRequestJoin, onPress } = await show(activity());
-    await fireEvent.press(screen.getByText('Request to join'));
+    await fireEvent.press(screen.getByText('Request to Join'));
     expect(onRequestJoin).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByText('Library grind'));
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -122,7 +122,7 @@ describe('ActivityCard', () => {
   ])('shows a status instead of the button for %s', async (_name, over, label) => {
     await show(activity(over));
     expect(screen.getByText(label)).toBeTruthy();
-    expect(screen.queryByText('Request to join')).toBeNull();
+    expect(screen.queryByText('Request to Join')).toBeNull();
   });
 
   it('treats an activity past its deadline as expired even if the server has not caught up', async () => {
@@ -130,7 +130,7 @@ describe('ActivityCard', () => {
     // The status says it ended, and the details line drops the countdown.
     expect(screen.getByText('Ended')).toBeTruthy();
     expect(screen.queryByText(/ends in/)).toBeNull();
-    expect(screen.queryByText('Request to join')).toBeNull();
+    expect(screen.queryByText('Request to Join')).toBeNull();
   });
 
   it('prefers "Going" over "Full" for a participant of a full activity', async () => {
@@ -142,7 +142,7 @@ describe('ActivityCard', () => {
   it('shows the host a hosting note instead of a join button or status', async () => {
     await show(activity({ hostId: ME, participants: [ME] }));
     expect(screen.getByText('You’re hosting')).toBeTruthy();
-    for (const label of ['Request to join', 'Going ✓', 'Request pending', 'Full']) {
+    for (const label of ['Request to Join', 'Going ✓', 'Request pending', 'Full']) {
       expect(screen.queryByText(label)).toBeNull();
     }
   });

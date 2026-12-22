@@ -101,11 +101,11 @@ describe('ActivityDetailScreen', () => {
     api.requestJoinActivity.mockResolvedValue();
     api.getActivity.mockResolvedValue(activity({ pendingRequests: [ME] }));
 
-    await fireEvent.press(screen.getByText('Request to join'));
+    await fireEvent.press(screen.getByText('Request to Join'));
 
     expect(await screen.findByText('Request Pending…')).toBeTruthy();
     expect(api.requestJoinActivity).toHaveBeenCalledWith('a1', ME);
-    expect(screen.queryByText('Request to join')).toBeNull();
+    expect(screen.queryByText('Request to Join')).toBeNull();
   });
 
   it('shows the participant view once the host has approved', async () => {
@@ -121,7 +121,7 @@ describe('ActivityDetailScreen', () => {
 
     await fireEvent.press(screen.getByText('Leave activity'));
 
-    expect(await screen.findByText('Request to join')).toBeTruthy();
+    expect(await screen.findByText('Request to Join')).toBeTruthy();
     expect(api.leaveActivity).toHaveBeenCalledWith('a1', ME);
     expect(api.requestJoinActivity).not.toHaveBeenCalled();
   });
@@ -130,10 +130,10 @@ describe('ActivityDetailScreen', () => {
     await open(activity());
     api.requestJoinActivity.mockRejectedValue(new Error('Activity is full'));
 
-    await fireEvent.press(screen.getByText('Request to join'));
+    await fireEvent.press(screen.getByText('Request to Join'));
 
     await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('Error', 'Activity is full'));
-    expect(screen.getByText('Request to join')).toBeTruthy();
+    expect(screen.getByText('Request to Join')).toBeTruthy();
   });
 
   it.each([
@@ -147,12 +147,12 @@ describe('ActivityDetailScreen', () => {
   ])('offers no join button when the activity is %s', async (_name, over, message) => {
     await open(activity(over));
     expect(screen.getByText(message)).toBeTruthy();
-    expect(screen.queryByText('Request to join')).toBeNull();
+    expect(screen.queryByText('Request to Join')).toBeNull();
   });
 
   it('gives the host the request count and delete, not a join button', async () => {
     await open(activity({ hostId: ME, participants: [ME], pendingRequests: ['bob', 'carol'] }));
-    expect(screen.queryByText('Request to join')).toBeNull();
+    expect(screen.queryByText('Request to Join')).toBeNull();
     expect(screen.queryByText('Leave activity')).toBeNull();
 
     await fireEvent.press(screen.getByText('Manage Requests (2)'));

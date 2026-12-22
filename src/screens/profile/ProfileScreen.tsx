@@ -64,7 +64,7 @@ export default function ProfileScreen() {
     finally { setSaving(false); }
   };
 
-  const handleLogout = () => Alert.alert('Log Out', 'Are you sure?', [
+  const handleLogout = () => Alert.alert('Log out of Pods?', 'You’ll need your college email and password to log back in.', [
   { text: 'Cancel', style: 'cancel' },
   { 
     text: 'Log Out', 
@@ -86,10 +86,10 @@ export default function ProfileScreen() {
       <View style={s.header}>
         <Text style={s.title}>Profile</Text>
         <View style={s.headerActions}>
-          <TouchableOpacity onPress={toggleTheme} style={s.iconBtn} accessibilityLabel={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
+          <TouchableOpacity accessibilityRole="button" onPress={toggleTheme} style={s.iconBtn} accessibilityLabel={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
             <Ionicons name={isDark ? 'sunny' : 'moon'} size={22} color={colors.primary} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleLogout} style={s.iconBtn} accessibilityLabel="Log out">
+          <TouchableOpacity accessibilityRole="button" onPress={handleLogout} style={s.iconBtn} accessibilityLabel="Log out">
             <Ionicons name="log-out-outline" size={24} color={colors.danger} />
           </TouchableOpacity>
         </View>

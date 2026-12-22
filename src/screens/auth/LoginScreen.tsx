@@ -24,7 +24,7 @@ export default function LoginScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  // Password reset: after "Forgot password?" the user enters the emailed code
+  // Password reset: after "Forgot Password?" the user enters the emailed code
   // and a new password on this same screen.
   const [resetEmail, setResetEmail] = useState<string | null>(null);
   const [resetCode, setResetCode] = useState('');
@@ -51,7 +51,7 @@ export default function LoginScreen({ navigation }: Props) {
   const handleForgotPassword = async () => {
     const target = email.trim().toLowerCase();
     if (!target) {
-      Alert.alert('Enter your email', 'Type your account email above, then tap "Forgot password?"');
+      Alert.alert('Enter your email', 'Type your account email above, then tap "Forgot Password?"');
       return;
     }
     try {
@@ -148,7 +148,7 @@ export default function LoginScreen({ navigation }: Props) {
           </TouchableOpacity>
 
           <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink} accessibilityRole="button">
-            <Text style={s.forgotLinkText}>Forgot password?</Text>
+            <Text style={s.forgotLinkText}>Forgot Password?</Text>
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.registerLink} accessibilityRole="link">

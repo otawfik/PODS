@@ -539,7 +539,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
       </View>
 
       {isMember && tab === 'Activities' && (
-        <TouchableOpacity style={s.fab} onPress={() => navigation.navigate('CreateActivity', { podId })} accessibilityLabel="New activity">
+        <TouchableOpacity accessibilityRole="button" style={s.fab} onPress={() => navigation.navigate('CreateActivity', { podId })} accessibilityLabel="New activity">
           <Ionicons name="add" size={28} color={colors.onPrimary} />
         </TouchableOpacity>
       )}
@@ -555,7 +555,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           <View style={[s.modalContent, { backgroundColor: colors.card }]}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: colors.text }]}>Member Profile</Text>
-              <TouchableOpacity onPress={() => setMemberModalVisible(false)} accessibilityLabel="Close">
+              <TouchableOpacity accessibilityRole="button" onPress={() => setMemberModalVisible(false)} accessibilityLabel="Close">
                 <Ionicons name="close" size={24} color={colors.subtext} />
               </TouchableOpacity>
             </View>
@@ -692,7 +692,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           <View style={[s.modalContent, { backgroundColor: colors.card }]}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: colors.text }]}>Edit Pod</Text>
-              <TouchableOpacity onPress={() => setEditModalVisible(false)} accessibilityLabel="Close">
+              <TouchableOpacity accessibilityRole="button" onPress={() => setEditModalVisible(false)} accessibilityLabel="Close">
                 <Ionicons name="close" size={24} color={colors.subtext} />
               </TouchableOpacity>
             </View>

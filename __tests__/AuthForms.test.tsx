@@ -39,9 +39,9 @@ describe('Log in form', () => {
     expect(navigation.goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('announces "Sign Up" and "Forgot password?" as tappable', () => {
+  it('announces "Sign Up" and "Forgot Password?" as tappable', () => {
     expect(screen.getByRole('link', { name: /Sign Up/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Forgot password?' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Forgot Password?' })).toBeTruthy();
   });
 });
 

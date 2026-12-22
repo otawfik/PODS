@@ -99,7 +99,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
             <View style={s.customTagRow}>
               <TextInput style={s.customTagInput} placeholder="Add custom tag..." placeholderTextColor={colors.subtext}
                 value={customTag} onChangeText={setCustomTag} onSubmitEditing={addCustomTag} />
-              <TouchableOpacity style={s.addTagBtn} onPress={addCustomTag} accessibilityLabel="Add tag">
+              <TouchableOpacity accessibilityRole="button" style={s.addTagBtn} onPress={addCustomTag} accessibilityLabel="Add tag">
                 <Ionicons name="add" size={20} color={colors.primary} />
               </TouchableOpacity>
             </View>
@@ -115,11 +115,11 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
             <View key={label} style={s.field}>
               <Text style={s.label}>{label}</Text>
               <View style={s.stepperRow}>
-                <TouchableOpacity style={s.stepBtn} onPress={() => set(Math.max(min, val - 1))} accessibilityLabel={`Decrease ${label}`}>
+                <TouchableOpacity accessibilityRole="button" style={s.stepBtn} onPress={() => set(Math.max(min, val - 1))} accessibilityLabel={`Decrease ${label}`}>
                   <Ionicons name="remove" size={20} color={colors.primary} />
                 </TouchableOpacity>
                 <Text style={s.stepValue}>{val}{label.includes('hours') || label.includes('Starts') ? 'h' : ''}</Text>
-                <TouchableOpacity style={s.stepBtn} onPress={() => set(max ? Math.min(max, val + 1) : val + 1)} accessibilityLabel={`Increase ${label}`}>
+                <TouchableOpacity accessibilityRole="button" style={s.stepBtn} onPress={() => set(max ? Math.min(max, val + 1) : val + 1)} accessibilityLabel={`Increase ${label}`}>
                   <Ionicons name="add" size={20} color={colors.primary} />
                 </TouchableOpacity>
                 {hint && <Text style={s.stepHint}>{hint}</Text>}

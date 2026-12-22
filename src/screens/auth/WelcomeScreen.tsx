@@ -46,7 +46,7 @@ export default function WelcomeScreen({ navigation }: Props) {
 
       <View style={s.buttons}>
         <TouchableOpacity style={s.primaryBtn} onPress={() => navigation.navigate('Register')} accessibilityRole="button">
-          <Text style={s.primaryBtnText}>Get started</Text>
+          <Text style={s.primaryBtnText}>Get Started</Text>
         </TouchableOpacity>
         <TouchableOpacity style={s.secondaryBtn} onPress={() => navigation.navigate('Login')} accessibilityRole="button">
           <Text style={s.secondaryBtnText}>I already have an account</Text>

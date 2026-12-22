@@ -150,7 +150,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     if (isFull) return <Text style={[s.statusText, { color: colors.subtext }]}>Activity is Full</Text>;
     return (
       <TouchableOpacity style={[s.actionBtn, { backgroundColor: colors.primary }]} onPress={handleAction}>
-        {actionLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.actionBtnText}>Request to join</Text>}
+        {actionLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.actionBtnText}>Request to Join</Text>}
       </TouchableOpacity>
     );
   };

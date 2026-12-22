@@ -83,7 +83,7 @@ export default function CreatePodScreen({ navigation }: Props) {
             <Text style={s.label}>Banner Color</Text>
             <View style={s.colorRow}>
               {PodBannerColors.map((color) => (
-                <TouchableOpacity key={color} style={[s.colorSwatch, { backgroundColor: color }, bannerColor === color && s.colorSwatchSelected]} onPress={() => setBannerColor(color)} accessibilityLabel={`Banner color ${color}`} accessibilityState={{ selected: bannerColor === color }}>
+                <TouchableOpacity accessibilityRole="button" key={color} style={[s.colorSwatch, { backgroundColor: color }, bannerColor === color && s.colorSwatchSelected]} onPress={() => setBannerColor(color)} accessibilityLabel={`Banner color ${color}`} accessibilityState={{ selected: bannerColor === color }}>
                   {bannerColor === color && <Ionicons name="checkmark" size={16} color={colors.white} />}
                 </TouchableOpacity>
               ))}

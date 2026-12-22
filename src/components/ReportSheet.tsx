@@ -117,7 +117,7 @@ export default function ReportSheet({ target, onClose, onBlocked }: Props) {
         <View style={s.sheet}>
           <View style={s.header}>
             <Text style={s.title}>{TITLES[target.type]}</Text>
-            <TouchableOpacity onPress={onClose} accessibilityLabel="Close">
+            <TouchableOpacity accessibilityRole="button" onPress={onClose} accessibilityLabel="Close">
               <Ionicons name="close" size={24} color={colors.subtext} />
             </TouchableOpacity>
           </View>

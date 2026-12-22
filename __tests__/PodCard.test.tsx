@@ -44,7 +44,7 @@ describe('PodCard', () => {
     const { onPress, onJoin } = await show();
     const card = screen.getByRole('button', { name: /Pickup Hoops.*12 members/ });
     expect(card.props.accessibilityActions).toEqual(
-      expect.arrayContaining([{ name: 'join', label: 'Join pod' }]),
+      expect.arrayContaining([{ name: 'join', label: 'Join Pod' }]),
     );
     await fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'join' } });
     expect(onJoin).toHaveBeenCalledTimes(1);

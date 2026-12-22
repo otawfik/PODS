@@ -39,7 +39,7 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
   // VoiceOver reads the card as one element and can't reach the button
   // inside it, so the same action is offered on the card (swipe up/down).
   const canRequestJoin = !isHost && !isExpired && !isParticipant && !isPending && !isFull;
-  const joinAction = canRequestJoin ? [{ name: 'requestJoin', label: 'Request to join' }] : undefined;
+  const joinAction = canRequestJoin ? [{ name: 'requestJoin', label: 'Request to Join' }] : undefined;
 
   const renderStatus = () => {
     if (isHost) return <Text style={[s.status, { color: colors.subtext }]}>You’re hosting</Text>;
@@ -48,8 +48,8 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
     if (isPending) return <Text style={[s.status, { color: colors.warning }]}>Request pending</Text>;
     if (isFull) return <Text style={[s.status, { color: colors.subtext }]}>Full</Text>;
     return (
-      <PressableScale style={s.joinBtn} onPress={onRequestJoin} haptic="tap" accessibilityLabel="Request to join">
-        <Text style={s.joinBtnText}>Request to join</Text>
+      <PressableScale style={s.joinBtn} onPress={onRequestJoin} haptic="tap" accessibilityLabel="Request to Join">
+        <Text style={s.joinBtnText}>Request to Join</Text>
       </PressableScale>
     );
   };

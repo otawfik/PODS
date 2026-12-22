@@ -51,10 +51,10 @@ export default function MyPodsScreen({ navigation }: Props) {
       <View style={s.header}>
         <Text style={s.title}>My Pods</Text>
         <View style={s.headerActions}>
-          <TouchableOpacity style={s.headerBtn} onPress={() => navigation.navigate('PodDiscovery')} accessibilityLabel="Find pods">
+          <TouchableOpacity accessibilityRole="button" style={s.headerBtn} onPress={() => navigation.navigate('PodDiscovery')} accessibilityLabel="Find pods">
             <Ionicons name="search" size={22} color={colors.primary} />
           </TouchableOpacity>
-          <TouchableOpacity style={s.headerBtn} onPress={() => navigation.navigate('CreatePod')} accessibilityLabel="Create pod">
+          <TouchableOpacity accessibilityRole="button" style={s.headerBtn} onPress={() => navigation.navigate('CreatePod')} accessibilityLabel="Create pod">
             <Ionicons name="add" size={26} color={colors.primary} />
           </TouchableOpacity>
         </View>
