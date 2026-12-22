@@ -1,14 +1,18 @@
 const DEFAULT_FALLBACK = 'Something went wrong. Try again.';
 
-// Supabase and fetch report errors in their own words; students see these.
+/** What students see in place of Supabase's and fetch's own wording. */
+export const FRIENDLY = {
+  wrongPassword: "That email and password don't match. Try again or reset your password.",
+  badCode: 'That code is wrong or has expired. Check the email or send a new code.',
+  tooManyTries: 'Too many tries. Wait a minute, then try again.',
+  offline: "You're offline. Check your connection and try again.",
+} as const;
+
 const RULES: [(m: string) => boolean, string][] = [
-  [(m) => m.includes('invalid login credentials'), "That email and password don't match. Try again or reset your password."],
-  [
-    (m) => m.includes('otp_expired') || ((m.includes('expired') || m.includes('invalid')) && /token|otp|code/.test(m)),
-    'That code is wrong or has expired. Check the email or send a new code.',
-  ],
-  [(m) => m.includes('rate limit') || m.includes('for security purposes'), 'Too many tries. Wait a minute, then try again.'],
-  [(m) => m.includes('network request failed') || m.includes('failed to fetch'), "You're offline. Check your connection and try again."],
+  [(m) => m.includes('invalid login credentials'), FRIENDLY.wrongPassword],
+  [(m) => m.includes('otp_expired') || ((m.includes('expired') || m.includes('invalid')) && /token|otp|code/.test(m)), FRIENDLY.badCode],
+  [(m) => m.includes('rate limit') || m.includes('for security purposes'), FRIENDLY.tooManyTries],
+  [(m) => m.includes('network request failed') || m.includes('failed to fetch'), FRIENDLY.offline],
 ];
 
 /** A short, plain-language message for anything a form's request threw. */
