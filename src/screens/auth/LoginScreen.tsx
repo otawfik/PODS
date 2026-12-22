@@ -13,6 +13,7 @@ import {
   resetPasswordWithCode,
 } from '../../services/auth';
 import { Text, TextInput } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'> };
@@ -102,7 +103,8 @@ export default function LoginScreen({ navigation }: Props) {
             <View style={s.field}>
               <Text style={s.label}>New password</Text>
               <TextInput style={s.input} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
-                value={newPassword} onChangeText={setNewPassword} secureTextEntry />
+                value={newPassword} onChangeText={setNewPassword} secureTextEntry
+              accessibilityLabel="New password" textContentType="newPassword" autoComplete="new-password" />
             </View>
 
             <TouchableOpacity style={[s.submitBtn, resetting && s.submitBtnDisabled]} onPress={handleResetPassword} disabled={resetting}>
@@ -122,33 +124,34 @@ export default function LoginScreen({ navigation }: Props) {
     <SafeAreaView style={s.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <View style={s.content}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-            <Text style={s.backBtnText}>← Back</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} color={colors.primary} style={s.backBtn} />
           <Text style={s.title}>Welcome Back</Text>
           <Text style={s.subtitle}>Sign in to your account</Text>
 
           <View style={s.field}>
             <Text style={s.label}>Email</Text>
             <TextInput style={s.input} placeholder="you@university.edu" placeholderTextColor={colors.subtext}
-              value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+              value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"
+              accessibilityLabel="Email" textContentType="username" autoComplete="email" returnKeyType="next" />
           </View>
 
           <View style={s.field}>
             <Text style={s.label}>Password</Text>
             <TextInput style={s.input} placeholder="Your password" placeholderTextColor={colors.subtext}
-              value={password} onChangeText={setPassword} secureTextEntry />
+              value={password} onChangeText={setPassword} secureTextEntry
+              accessibilityLabel="Password" textContentType="password" autoComplete="current-password"
+              returnKeyType="go" onSubmitEditing={handleLogin} />
           </View>
 
           <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleLogin} disabled={loading}>
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Log In</Text>}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink}>
+          <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink} accessibilityRole="button">
             <Text style={s.forgotLinkText}>Forgot password?</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.registerLink}>
+          <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.registerLink} accessibilityRole="link">
             <Text style={s.registerLinkText}>Don&apos;t have an account? <Text style={s.registerLinkBold}>Sign Up</Text></Text>
           </TouchableOpacity>
         </View>

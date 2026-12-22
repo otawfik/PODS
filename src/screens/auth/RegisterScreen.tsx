@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { registerUser } from '../../services/auth';
 import { isEduEmail, getUniversityFromEmail } from '../../constants/categories';
 import { Text, TextInput } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 import { LINKS } from '../../constants/links';
 
@@ -54,23 +55,23 @@ export default function RegisterScreen({ navigation }: Props) {
     <SafeAreaView style={s.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-          <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-            <Text style={s.backBtnText}>← Back</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} color={colors.primary} style={s.backBtn} />
           <Text style={s.title}>Create Account</Text>
           <Text style={s.subtitle}>Join your campus community</Text>
 
           <View style={s.field}>
             <Text style={s.label}>Display Name</Text>
             <TextInput style={s.input} placeholder="Your name" placeholderTextColor={colors.subtext}
-              value={displayName} onChangeText={setDisplayName} autoCapitalize="words" />
+              value={displayName} onChangeText={setDisplayName} autoCapitalize="words"
+              accessibilityLabel="Display Name" textContentType="name" autoComplete="name" returnKeyType="next" />
           </View>
 
           <View style={s.field}>
             <Text style={s.label}>College Email</Text>
             <TextInput style={[s.input, emailError ? s.inputError : null]} placeholder="you@university.edu"
               placeholderTextColor={colors.subtext} value={email} onChangeText={handleEmailChange}
-              keyboardType="email-address" autoCapitalize="none" />
+              keyboardType="email-address" autoCapitalize="none"
+              accessibilityLabel="College Email" textContentType="username" autoComplete="email" returnKeyType="next" />
             {emailError ? (
               <Text style={s.errorText}>{emailError}</Text>
             ) : detectedUniversity ? (
@@ -83,7 +84,9 @@ export default function RegisterScreen({ navigation }: Props) {
           <View style={s.field}>
             <Text style={s.label}>Password</Text>
             <TextInput style={s.input} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
-              value={password} onChangeText={setPassword} secureTextEntry />
+              value={password} onChangeText={setPassword} secureTextEntry
+              accessibilityLabel="Password" textContentType="newPassword" autoComplete="new-password"
+              returnKeyType="go" onSubmitEditing={handleRegister} />
           </View>
 
           <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleRegister} disabled={loading}>
@@ -103,7 +106,7 @@ export default function RegisterScreen({ navigation }: Props) {
             .
           </Text>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Login')} style={s.loginLink}>
+          <TouchableOpacity onPress={() => navigation.navigate('Login')} style={s.loginLink} accessibilityRole="link">
             <Text style={s.loginLinkText}>Already have an account? <Text style={s.loginLinkBold}>Log In</Text></Text>
           </TouchableOpacity>
         </ScrollView>
@@ -116,7 +119,6 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   container: { flex: 1, backgroundColor: c.background },
   scroll: { padding: 24 },
   backBtn: { marginBottom: 24 },
-  backBtnText: { fontSize: 16, color: c.primary, fontWeight: '500' },
   title: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.text, marginBottom: 6 },
   subtitle: { fontSize: 16, color: c.subtext, marginBottom: 32 },
   field: { marginBottom: 20 },
