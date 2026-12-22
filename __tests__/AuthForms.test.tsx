@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import LoginScreen from '../src/screens/auth/LoginScreen';
 import { loginUser, registerUser } from '../src/services/auth';
@@ -21,6 +22,7 @@ jest.mock('../src/context/AuthContext', () => ({ useAuth: () => ({}) }));
 jest.setTimeout(30_000);
 
 const navigation = { navigate: jest.fn(), goBack: jest.fn() };
+const alertSpy = jest.spyOn(Alert, 'alert');
 
 describe('Log in form', () => {
   beforeEach(async () => {
@@ -106,6 +108,32 @@ describe('Sign-up form', () => {
       finish();
     });
     expect(registerUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows every missing field under its field instead of a pop-up', async () => {
+    await fireEvent.press(screen.getByRole('button', { name: 'Create Account' }));
+    expect(screen.getByRole('alert', { name: 'Enter your name.' })).toBeTruthy();
+    expect(screen.getByRole('alert', { name: 'Use your .edu college email.' })).toBeTruthy();
+    expect(screen.getByRole('alert', { name: 'Use at least 6 characters.' })).toBeTruthy();
+    expect(registerUser).not.toHaveBeenCalled();
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it('clears a field’s error as soon as that field is edited', async () => {
+    await fireEvent.press(screen.getByRole('button', { name: 'Create Account' }));
+    await fireEvent.changeText(screen.getByLabelText('Display Name'), 'M');
+    expect(screen.queryByRole('alert', { name: 'Enter your name.' })).toBeNull();
+    expect(screen.getByRole('alert', { name: 'Use at least 6 characters.' })).toBeTruthy();
+  });
+
+  it('shows a server failure in plain words above the button', async () => {
+    jest.mocked(registerUser).mockRejectedValue(new Error('Email rate limit exceeded'));
+    await fireEvent.changeText(screen.getByLabelText('Display Name'), 'Me');
+    await fireEvent.changeText(screen.getByLabelText('College Email'), 'me@bu.edu');
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'secret123');
+    await fireEvent.press(screen.getByRole('button', { name: 'Create Account' }));
+    expect(await screen.findByRole('alert', { name: 'Too many tries. Wait a minute, then try again.' })).toBeTruthy();
+    expect(alertSpy).not.toHaveBeenCalled();
   });
 
   it('announces "Log In" as tappable, with a 44-point target', () => {
