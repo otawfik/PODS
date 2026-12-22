@@ -7,6 +7,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { verifyEmailCode, resendVerificationCode } from '../../services/auth';
 import { Text, TextInput } from '../../components/Typography';
+import { useSingleFlight } from '../../hooks/useSingleFlight';
 import FieldError from '../../components/FieldError';
 import FormMessage from '../../components/FormMessage';
 import { FRIENDLY, friendlyError } from '../../utils/friendlyError';
@@ -66,6 +67,10 @@ export default function VerifyEmailScreen() {
     }
   };
 
+  // One request at a time, however fast the buttons are tapped.
+  const verify = useSingleFlight(handleVerify);
+  const resend = useSingleFlight(handleResend);
+
   const s = makeStyles(colors);
 
   return (
@@ -102,13 +107,13 @@ export default function VerifyEmailScreen() {
             <FieldError message={codeError} />
           </View>
 
-          <TouchableOpacity style={s.primaryBtn} onPress={handleVerify} disabled={checking} accessibilityRole="button">
+          <TouchableOpacity style={s.primaryBtn} onPress={verify} disabled={checking} accessibilityRole="button">
             {checking
               ? <ActivityIndicator color={colors.onPrimary} />
               : <Text style={s.primaryBtnText}>Verify and continue</Text>}
           </TouchableOpacity>
 
-          <TouchableOpacity style={s.secondaryBtn} onPress={handleResend} disabled={resending} accessibilityRole="button">
+          <TouchableOpacity style={s.secondaryBtn} onPress={resend} disabled={resending} accessibilityRole="button">
             {resending
               ? <ActivityIndicator color={colors.primary} />
               : <Text style={s.secondaryBtnText}>Resend code</Text>}

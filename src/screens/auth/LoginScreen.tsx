@@ -13,6 +13,7 @@ import {
   resetPasswordWithCode,
 } from '../../services/auth';
 import { Text, TextInput } from '../../components/Typography';
+import { useSingleFlight } from '../../hooks/useSingleFlight';
 import FieldError from '../../components/FieldError';
 import FormMessage from '../../components/FormMessage';
 import { FRIENDLY, friendlyError } from '../../utils/friendlyError';
@@ -65,13 +66,9 @@ export default function LoginScreen({ navigation }: Props) {
     setResetErrors((e) => ({ ...e, [field]: undefined }));
   };
 
-  // The button and the keyboard's "go" key can both fire before the
-  // loading state re-renders; the ref lets only the first one through.
-  const submitting = useRef(false);
   const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handleLogin = async () => {
-    if (submitting.current) return;
     const found: LoginErrors = {
       email: email.trim() ? undefined : COPY.emailRequired,
       password: password ? undefined : COPY.passwordRequired,
@@ -79,7 +76,6 @@ export default function LoginScreen({ navigation }: Props) {
     setErrors(found);
     setFormError('');
     if (found.email || found.password) return;
-    submitting.current = true;
     setLoading(true);
     try {
       await loginUser(email.trim().toLowerCase(), password);
@@ -91,7 +87,6 @@ export default function LoginScreen({ navigation }: Props) {
         setFormError(friendlyError(err));
       }
     } finally {
-      submitting.current = false;
       setLoading(false);
     }
   };
@@ -152,6 +147,11 @@ export default function LoginScreen({ navigation }: Props) {
     }
   };
 
+  // One request at a time, whatever the button and keyboard do.
+  const logIn = useSingleFlight(handleLogin);
+  const sendResetCode = useSingleFlight(handleForgotPassword);
+  const submitNewPassword = useSingleFlight(handleResetPassword);
+
   const s = makeStyles(colors);
 
   if (resetEmail) {
@@ -177,17 +177,18 @@ export default function LoginScreen({ navigation }: Props) {
               <Text style={s.label}>New password</Text>
               <TextInput style={[s.input, resetErrors.password ? s.inputError : null]} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
                 value={newPassword} onChangeText={editReset('password', setNewPassword)} secureTextEntry
-                accessibilityLabel="New password" textContentType="newPassword" autoComplete="new-password" />
+                accessibilityLabel="New password" textContentType="newPassword" autoComplete="new-password"
+                returnKeyType="go" onSubmitEditing={submitNewPassword} />
               <FieldError message={resetErrors.password} />
             </View>
 
             <FormMessage message={resetFormError} tone="error" />
 
-            <TouchableOpacity style={[s.submitBtn, resetting && s.submitBtnDisabled]} onPress={handleResetPassword} disabled={resetting} accessibilityRole="button">
+            <TouchableOpacity style={[s.submitBtn, resetting && s.submitBtnDisabled]} onPress={submitNewPassword} disabled={resetting} accessibilityRole="button">
               {resetting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Set New Password</Text>}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink} accessibilityRole="button">
+            <TouchableOpacity onPress={sendResetCode} style={s.forgotLink} accessibilityRole="button">
               <Text style={s.forgotLinkText}>Resend code</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -218,17 +219,17 @@ export default function LoginScreen({ navigation }: Props) {
             <TextInput ref={passwordRef} style={[s.input, errors.password ? s.inputError : null]} placeholder="Your password" placeholderTextColor={colors.subtext}
               value={password} onChangeText={editLogin('password', setPassword)} secureTextEntry
               accessibilityLabel="Password" textContentType="password" autoComplete="current-password"
-              returnKeyType="go" onSubmitEditing={handleLogin} />
+              returnKeyType="go" onSubmitEditing={logIn} />
             <FieldError message={errors.password} />
           </View>
 
           <FormMessage message={formError} tone="error" />
 
-          <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleLogin} disabled={loading} accessibilityRole="button">
+          <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={logIn} disabled={loading} accessibilityRole="button">
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Log In</Text>}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink} accessibilityRole="button">
+          <TouchableOpacity onPress={sendResetCode} style={s.forgotLink} accessibilityRole="button">
             <Text style={s.forgotLinkText}>Forgot Password?</Text>
           </TouchableOpacity>
 

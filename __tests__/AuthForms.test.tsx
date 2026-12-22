@@ -158,6 +158,24 @@ describe('Log in form', () => {
     expect(screen.queryByRole('alert', { name: badCode })).toBeNull();
   });
 
+  it('sets the new password once even if "go" is pressed twice', async () => {
+    jest.mocked(sendPasswordResetCode).mockResolvedValue(undefined);
+    let finish = () => {};
+    jest.mocked(resetPasswordWithCode).mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'me@bu.edu');
+    await fireEvent.press(screen.getByRole('button', { name: 'Forgot Password?' }));
+    await screen.findByText('We sent a code to me@bu.edu.');
+    await fireEvent.changeText(screen.getByLabelText('Reset code'), '123456');
+    await fireEvent.changeText(screen.getByLabelText('New password'), 'newsecret');
+    const submit = screen.getByLabelText('New password').props.onSubmitEditing;
+    await act(async () => {
+      submit();
+      submit();
+      finish();
+    });
+    expect(resetPasswordWithCode).toHaveBeenCalledTimes(1);
+  });
+
   it('announces "Sign Up" and "Forgot Password?" as tappable, with 44-point targets', () => {
     expect(screen.getByRole('button', { name: /Sign Up/ })).toHaveStyle({ minHeight: 44 });
     expect(screen.getByRole('button', { name: 'Forgot Password?' })).toHaveStyle({ minHeight: 44 });
