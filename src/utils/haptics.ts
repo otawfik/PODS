@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 /**
@@ -9,7 +8,7 @@ import * as Haptics from 'expo-haptics';
 export type HapticKind = 'tap' | 'success' | 'warn';
 
 async function safely(run: () => Promise<void>): Promise<void> {
-  if (Platform.OS === 'web') return;
+  if (process.env.EXPO_OS === 'web') return;
   try {
     await run();
   } catch {

@@ -85,7 +85,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   body: { flex: 1 },
   kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: c.primary },
   title: { fontFamily: FONTS.display, fontSize: 19, fontWeight: '600', color: c.text, marginTop: 2, marginBottom: 4, lineHeight: 24 },
-  meta: { fontSize: 13, color: c.subtext, flexShrink: 1 },
+  meta: { fontSize: 13, color: c.subtext, flexShrink: 1, fontVariant: ['tabular-nums'] },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   footer: { marginTop: 10, alignItems: 'flex-start' },
   joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },

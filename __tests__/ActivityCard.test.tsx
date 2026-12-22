@@ -75,6 +75,11 @@ describe('ActivityCard', () => {
     expect(screen.getByText('Alice Host · 2/5 going · ends in 3h 0m')).toBeTruthy();
   });
 
+  it('uses fixed-width digits for the spots and time, so they do not jitter', async () => {
+    await show(activity());
+    expect(screen.getByText('Alice Host · 2/5 going · ends in 3h 0m')).toHaveStyle({ fontVariant: ['tabular-nums'] });
+  });
+
   it('shows the pinned place when the activity has a location', async () => {
     await show(
       activity({
