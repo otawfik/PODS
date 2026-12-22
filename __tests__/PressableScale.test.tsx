@@ -70,3 +70,13 @@ test('passes accessibilityLabel through', async () => {
   await renderButton({ accessibilityLabel: 'Join Library grind' });
   expect(screen.getByLabelText('Join Library grind')).toBeTruthy();
 });
+
+test('still works when the platform gives no Reduce Motion answer', async () => {
+  // jest.resetAllMocks() in a screen test leaves the RN mock returning undefined.
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockReturnValue(undefined as never);
+  jest.spyOn(AccessibilityInfo, 'addEventListener').mockReturnValue(undefined as never);
+  const onPress = await renderButton();
+  await fireEvent.press(screen.getByRole('button'));
+  expect(onPress).toHaveBeenCalledTimes(1);
+  await screen.unmount();
+});
