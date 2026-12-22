@@ -200,7 +200,7 @@ export default function LoginScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={s.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <View style={s.content}>
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           <BackButton onPress={() => navigation.goBack()} color={colors.primary} style={s.backBtn} />
           <Text style={s.title}>Welcome Back</Text>
           <Text style={s.subtitle}>Sign in to your account</Text>
@@ -236,7 +236,7 @@ export default function LoginScreen({ navigation }: Props) {
           <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.registerLink} accessibilityRole="button">
             <Text style={s.registerLinkText}>Don&apos;t have an account? <Text style={s.registerLinkBold}>Sign Up</Text></Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

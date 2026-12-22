@@ -23,6 +23,14 @@ jest.setTimeout(30_000);
 
 const navigation = { navigate: jest.fn(), goBack: jest.fn() };
 const alertSpy = jest.spyOn(Alert, 'alert');
+/** Whether an element sits inside a scroll view (so a small screen can reach it). */
+const insideScrollView = (el: { parent: unknown }) => {
+  for (let node = el.parent as { type?: unknown; parent: unknown; props?: Record<string, unknown> } | null; node; node = node.parent as typeof node) {
+    if (node.type === 'RCTScrollView') return node.props ?? {};
+  }
+  return null;
+};
+
 
 describe('Log in form', () => {
   beforeEach(async () => {
@@ -174,6 +182,12 @@ describe('Log in form', () => {
       finish();
     });
     expect(resetPasswordWithCode).toHaveBeenCalledTimes(1);
+  });
+
+  it('scrolls, so the links stay reachable on a small phone with the keyboard up', () => {
+    const scroller = insideScrollView(screen.getByRole('button', { name: /Sign Up/ }));
+    expect(scroller).not.toBeNull();
+    expect(scroller).toMatchObject({ keyboardShouldPersistTaps: 'handled' });
   });
 
   it('announces "Sign Up" and "Forgot Password?" as tappable, with 44-point targets', () => {

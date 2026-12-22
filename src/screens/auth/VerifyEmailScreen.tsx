@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, StyleSheet, TouchableOpacity, SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Platform,
+  View, StyleSheet, TouchableOpacity, SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
@@ -76,7 +76,7 @@ export default function VerifyEmailScreen() {
   return (
     <SafeAreaView style={s.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <View style={s.content}>
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           <View style={[s.iconCircle, { backgroundColor: colors.primaryGlow }]}>
             <Ionicons name="mail-unread-outline" size={44} color={colors.primary} />
           </View>
@@ -126,7 +126,7 @@ export default function VerifyEmailScreen() {
           <TouchableOpacity style={s.logoutBtn} onPress={cancelVerification} accessibilityRole="button">
             <Text style={s.logoutBtnText}>Use a different account</Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -134,7 +134,8 @@ export default function VerifyEmailScreen() {
 
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.background },
-  content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
+  // flexGrow keeps it centred on tall screens and scrollable on short ones.
+  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingVertical: 24 },
   iconCircle: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
   title: { fontFamily: FONTS.display, fontSize: 26, fontWeight: '800', color: c.text, marginBottom: 12, textAlign: 'center' },
   subtitle: { fontSize: 15, color: c.subtext, textAlign: 'center', lineHeight: 22, marginBottom: 24 },
