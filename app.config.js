@@ -43,6 +43,10 @@ export default {
         // Only standard HTTPS/TLS, which is exempt from export compliance.
         usesNonExemptEncryption: false,
       },
+      infoPlist: {
+        // Lets animations run at 120 fps on ProMotion iPhones instead of 60.
+        CADisableMinimumFrameDurationOnPhone: true,
+      },
     },
     android: {
       // Permanent once the first build is uploaded to Google Play.

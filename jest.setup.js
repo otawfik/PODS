@@ -15,3 +15,17 @@ jest.mock('react-native-maps', () => {
   const Marker = (props) => React.createElement(View, { testID: 'map-marker', ...props });
   return { __esModule: true, default: MapView, Marker };
 });
+
+// Reanimated 4 needs its native UI runtime, which doesn't exist under Jest, and
+// its bundled mock crashes under jest-expo's native resolver. Components only
+// use createAnimatedComponent + CSS transitions, so pass styles through as-is.
+jest.mock('react-native-reanimated', () => {
+  const { View, Text } = require('react-native');
+  const Animated = { createAnimatedComponent: (Component) => Component, View, Text };
+  return {
+    __esModule: true,
+    default: Animated,
+    ...Animated,
+    cubicBezier: (x1, y1, x2, y2) => `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`,
+  };
+});

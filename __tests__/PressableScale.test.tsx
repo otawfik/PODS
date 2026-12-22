@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, Animated } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import PressableScale from '../src/components/PressableScale';
 import { Text } from '../src/components/Typography';
@@ -22,6 +22,8 @@ async function renderButton(props: Partial<React.ComponentProps<typeof Pressable
   await act(async () => {}); // let the Reduce Motion check settle
   return onPress;
 }
+
+const styleOf = () => StyleSheet.flatten(screen.getByRole('button').props.style);
 
 test('pressing calls onPress', async () => {
   const onPress = await renderButton();
@@ -48,22 +50,23 @@ test('disabled does nothing', async () => {
   expect(play).not.toHaveBeenCalled();
 });
 
-test('reduce motion skips the spring but still presses', async () => {
-  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
-  const spring = jest.spyOn(Animated, 'spring');
-  const onPress = await renderButton();
-  const button = screen.getByRole('button');
-  await fireEvent(button, 'pressIn');
-  await fireEvent.press(button);
-  expect(spring).not.toHaveBeenCalled();
-  expect(onPress).toHaveBeenCalledTimes(1);
+test('shrinks to 0.97 while held, with a 120 ms ease-out transition', async () => {
+  await renderButton();
+  expect(styleOf()).toMatchObject({ transitionProperty: 'transform', transitionDuration: '120ms' });
+  await fireEvent(screen.getByRole('button'), 'pressIn');
+  expect(styleOf().transform).toEqual([{ scale: 0.97 }]);
+  await fireEvent(screen.getByRole('button'), 'pressOut');
+  expect(styleOf().transform).toEqual([{ scale: 1 }]);
 });
 
-test('springs on press in when motion is allowed', async () => {
-  const spring = jest.spyOn(Animated, 'spring');
-  await renderButton();
+test('reduce motion dims instead of shrinking, and still presses', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  const onPress = await renderButton();
   await fireEvent(screen.getByRole('button'), 'pressIn');
-  expect(spring).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ toValue: 0.97, useNativeDriver: true }));
+  expect(styleOf().transform).toEqual([{ scale: 1 }]);
+  expect(styleOf().opacity).toBeLessThan(1);
+  await fireEvent.press(screen.getByRole('button'));
+  expect(onPress).toHaveBeenCalledTimes(1);
 });
 
 test('passes accessibilityLabel through', async () => {
