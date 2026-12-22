@@ -22,7 +22,7 @@ export default function PodCard({ pod, isMember = false, onPress, onJoin, reason
   const s = makeStyles(colors);
 
   return (
-    <PressableScale style={s.card} onPress={onPress} scaleTo={0.98} accessibilityLabel={pod.name}>
+    <PressableScale style={s.card} onPress={onPress} scaleTo={0.98}>
       <View style={[s.rule, { backgroundColor: pod.bannerColor }]} />
       <View style={s.content}>
         <Text style={s.category}>

@@ -48,12 +48,17 @@ const show = async (a: Activity) => {
 };
 
 describe('ActivityCard', () => {
-  it('is one button named after the activity, and join does not open it', async () => {
+  it('is one button that includes the activity title, and join does not open it', async () => {
     const { onPress, onRequestJoin } = await show(activity());
-    expect(screen.getByRole('button', { name: 'Library grind' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Library grind/ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Request to join' }));
     expect(onRequestJoin).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('lets VoiceOver read the host, spots and time, not only the title', async () => {
+    await show(activity());
+    expect(screen.getByRole('button', { name: /Library grind.*Alice Host · 2\/5 going/ })).toBeTruthy();
   });
 
   it('gives the join button a 44-point target and a haptic tap', async () => {

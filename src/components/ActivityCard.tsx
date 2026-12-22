@@ -51,7 +51,7 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
   };
 
   return (
-    <PressableScale style={s.row} onPress={onPress} scaleTo={0.98} accessibilityLabel={activity.title}>
+    <PressableScale style={s.row} onPress={onPress} scaleTo={0.98}>
       <View style={s.timeCol}>
         <Text style={s.time}>{time}</Text>
         {!!period && <Text style={s.period}>{period}</Text>}
