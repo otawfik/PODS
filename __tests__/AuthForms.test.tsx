@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { AccessibilityInfo, Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import LoginScreen from '../src/screens/auth/LoginScreen';
 import { loginUser, registerUser, resetPasswordWithCode, sendPasswordResetCode } from '../src/services/auth';
@@ -113,6 +113,49 @@ describe('Log in form', () => {
       await screen.findByRole('alert', { name: 'That code is wrong or has expired. Check the email or send a new code.' }),
     ).toBeTruthy();
     expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  it('clears an old log-in error when the student goes to reset and comes back', async () => {
+    jest.mocked(loginUser).mockRejectedValue(new Error('Invalid login credentials'));
+    jest.mocked(sendPasswordResetCode).mockResolvedValue(undefined);
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'me@bu.edu');
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'wrong');
+    await fireEvent.press(screen.getByRole('button', { name: 'Log In' }));
+    const message = "That email and password don't match. Try again or reset your password.";
+    await screen.findByRole('alert', { name: message });
+    await fireEvent.press(screen.getByRole('button', { name: 'Forgot Password?' }));
+    await screen.findByText('We sent a code to me@bu.edu.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.queryByRole('alert', { name: message })).toBeNull();
+  });
+
+  it('on the reset step, every resend shows and reads the note again', async () => {
+    const spoken = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
+    jest.mocked(sendPasswordResetCode).mockResolvedValue(undefined);
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'me@bu.edu');
+    await fireEvent.press(screen.getByRole('button', { name: 'Forgot Password?' }));
+    await screen.findByText('We sent a code to me@bu.edu.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
+    const notes = spoken.mock.calls.filter(([m]) => m === 'We sent a code to me@bu.edu.');
+    expect(notes).toHaveLength(3);
+    spoken.mockRestore();
+  });
+
+  it('on the reset step, a new code clears a wrong-code error', async () => {
+    jest.mocked(sendPasswordResetCode).mockResolvedValue(undefined);
+    jest.mocked(resetPasswordWithCode).mockRejectedValue(new Error('Token has expired or is invalid'));
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'me@bu.edu');
+    await fireEvent.press(screen.getByRole('button', { name: 'Forgot Password?' }));
+    await screen.findByText('We sent a code to me@bu.edu.');
+    await fireEvent.changeText(screen.getByLabelText('Reset code'), '123456');
+    await fireEvent.changeText(screen.getByLabelText('New password'), 'newsecret');
+    await fireEvent.press(screen.getByRole('button', { name: 'Set New Password' }));
+    const badCode = 'That code is wrong or has expired. Check the email or send a new code.';
+    await screen.findByRole('alert', { name: badCode });
+    await fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
+    await screen.findByText('We sent a code to me@bu.edu.');
+    expect(screen.queryByRole('alert', { name: badCode })).toBeNull();
   });
 
   it('announces "Sign Up" and "Forgot Password?" as tappable, with 44-point targets', () => {

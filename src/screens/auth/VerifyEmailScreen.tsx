@@ -28,6 +28,8 @@ export default function VerifyEmailScreen() {
   const [checking, setChecking] = useState(false);
   const [codeError, setCodeError] = useState('');
   const [resendNote, setResendNote] = useState('');
+  // Bumped on every sent code: remounts the note so a repeat is read out again.
+  const [resendNoteKey, setResendNoteKey] = useState(0);
   const [resendError, setResendError] = useState('');
 
   const email = pendingVerificationEmail ?? '';
@@ -39,6 +41,8 @@ export default function VerifyEmailScreen() {
     try {
       await resendVerificationCode(email);
       setResendNote(`New code sent to ${email}.`);
+      setResendNoteKey((k) => k + 1);
+      setCodeError('');
     } catch (err: unknown) {
       setResendError(friendlyError(err, SEND_FAILED));
     } finally {
@@ -110,7 +114,7 @@ export default function VerifyEmailScreen() {
               : <Text style={s.secondaryBtnText}>Resend code</Text>}
           </TouchableOpacity>
           <View style={s.feedback}>
-            <FormMessage message={resendNote} tone="success" />
+            <FormMessage key={resendNoteKey} message={resendNote} tone="success" />
             <FormMessage message={resendError} tone="error" />
           </View>
 

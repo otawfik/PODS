@@ -50,6 +50,8 @@ export default function LoginScreen({ navigation }: Props) {
   const [resetErrors, setResetErrors] = useState<ResetErrors>({});
   const [resetFormError, setResetFormError] = useState('');
   const [resetNote, setResetNote] = useState('');
+  // Bumped on every sent code: remounts the note so a repeat is read out again.
+  const [resetNoteKey, setResetNoteKey] = useState(0);
 
   // Editing a field clears its own error and the form's server error.
   const editLogin = (field: keyof LoginErrors, set: (v: string) => void) => (val: string) => {
@@ -101,16 +103,21 @@ export default function LoginScreen({ navigation }: Props) {
       return;
     }
     const onResetStep = resetEmail !== null;
+    // Cleared first so a second resend shows (and announces) the note again.
+    setResetNote('');
     try {
       await sendPasswordResetCode(target);
       setResetEmail(target);
+      setFormError('');
       if (!onResetStep) {
         setResetCode('');
         setNewPassword('');
         setResetErrors({});
       }
       setResetFormError('');
+      setResetErrors((e) => ({ ...e, code: undefined }));
       setResetNote(`We sent a code to ${target}.`);
+      setResetNoteKey((k) => k + 1);
     } catch (err: unknown) {
       const message = friendlyError(err, COPY.sendFailed);
       if (onResetStep) {
@@ -155,7 +162,7 @@ export default function LoginScreen({ navigation }: Props) {
             <BackButton onPress={() => setResetEmail(null)} color={colors.primary} style={s.backBtn} />
             <Text style={s.title}>Reset Password</Text>
             <Text style={s.subtitle}>Enter the code we sent to {resetEmail} and choose a new password.</Text>
-            <FormMessage message={resetNote} tone="success" />
+            <FormMessage key={resetNoteKey} message={resetNote} tone="success" />
 
             <View style={s.field}>
               <Text style={s.label}>Reset code</Text>

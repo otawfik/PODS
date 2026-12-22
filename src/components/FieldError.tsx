@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { announce } from '../utils/announce';
 import { useTheme } from '../context/ThemeContext';
 import { Text } from './Typography';
 
@@ -12,7 +13,7 @@ export default function FieldError({ message }: Props) {
   const { colors } = useTheme();
 
   useEffect(() => {
-    if (message) AccessibilityInfo.announceForAccessibility(message);
+    if (message) announce(message);
   }, [message]);
 
   if (!message) return null;

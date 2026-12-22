@@ -58,3 +58,14 @@ it('says when the code could not be resent', async () => {
   expect(await screen.findByRole('alert', { name: "You're offline. Check your connection and try again." })).toBeTruthy();
   expect(alertSpy).not.toHaveBeenCalled();
 });
+
+it('clears a wrong-code error once a new code is sent', async () => {
+  jest.mocked(verifyEmailCode).mockRejectedValue(new Error('Token has expired or is invalid'));
+  jest.mocked(resendVerificationCode).mockResolvedValue(undefined);
+  await fireEvent.changeText(screen.getByLabelText('Verification code'), '123456');
+  await fireEvent.press(screen.getByRole('button', { name: 'Verify and continue' }));
+  await screen.findByRole('alert', { name: BAD_CODE });
+  await fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
+  await screen.findByText('New code sent to me@bu.edu.');
+  expect(screen.queryByRole('alert', { name: BAD_CODE })).toBeNull();
+});
