@@ -12,6 +12,7 @@ import { getUserProfiles } from '../../services/auth';
 import { User, Activity } from '../../types';
 import AvatarInitials from '../../components/AvatarInitials';
 import { Text } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithJoinRequests = { JoinRequests: { activityId: string; activityTitle: string }; [key: string]: object | undefined };
@@ -61,9 +62,7 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <View style={s.headerInfo}>
           <Text style={s.title}>Join Requests</Text>
           <Text style={s.subtitle} numberOfLines={1}>{activityTitle}</Text>

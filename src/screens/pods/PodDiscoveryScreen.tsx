@@ -14,6 +14,7 @@ import { getPodRecommendations, PodRecommendation } from '../../services/recomme
 import PodCard from '../../components/PodCard';
 import CategoryChip from '../../components/CategoryChip';
 import { Text, TextInput } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithPodDiscovery = { PodDiscovery: undefined; PodDetail: { podId: string }; [key: string]: object | undefined };
@@ -113,9 +114,7 @@ export default function PodDiscoveryScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={s.title}>Discover Pods</Text>
         <View style={{ width: 24 }} />
       </View>

@@ -11,6 +11,8 @@ export type PressableScaleProps = Omit<PressableProps, 'style'> & {
   scaleTo?: number;
 };
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 const SPRING = { speed: 40, bounciness: 6, useNativeDriver: true } as const;
 
 /**
@@ -43,7 +45,7 @@ export default function PressableScale({
   };
 
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole={accessibilityRole}
       disabled={disabled}
       onPressIn={(e) => {
@@ -55,13 +57,10 @@ export default function PressableScale({
         onPressOut?.(e);
       }}
       onPress={handlePress}
+      style={[style, { transform: [{ scale }] }]}
       {...rest}
     >
-      {(state) => (
-        <Animated.View style={[style, { transform: [{ scale }] }]}>
-          {typeof children === 'function' ? children(state) : children}
-        </Animated.View>
-      )}
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }

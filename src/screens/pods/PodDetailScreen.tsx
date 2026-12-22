@@ -28,6 +28,7 @@ import KeyboardAwareView from '../../components/KeyboardAwareView';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { blockUser } from '../../services/moderation';
 import { Text, TextInput } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type Props = {
@@ -503,9 +504,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={[s.banner, { backgroundColor: pod.bannerColor }]}>
-        <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-        </TouchableOpacity>
+        <BackButton style={s.backBtn} onPress={() => navigation.goBack()} color={colors.white} />
         <View style={s.bannerContent}>
           <Text style={s.bannerLetter}>{pod.name[0]}</Text>
         </View>
@@ -750,7 +749,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   retryBtn: { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 28, paddingVertical: 12 },
   retryBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
   banner: { height: 140, justifyContent: 'space-between' },
-  backBtn: { padding: 16 },
+  backBtn: { margin: 8, marginLeft: 8 },
   bannerContent: { paddingHorizontal: 20, paddingBottom: 16 },
   bannerLetter: { fontFamily: FONTS.display, fontSize: 40, fontWeight: '900', color: 'rgba(255,255,255,0.5)' },
   podHeader: { flexDirection: 'row', alignItems: 'center', padding: 20 },

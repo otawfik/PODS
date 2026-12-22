@@ -17,6 +17,7 @@ import AvatarInitials from '../../components/AvatarInitials';
 import ActivityMap from '../../components/ActivityMap';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { Text } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithActivityDetail = {
@@ -153,9 +154,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={[s.hero, { backgroundColor: colors.ink }]}>
-        <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()} accessibilityLabel="Back">
-          <Ionicons name="arrow-back" size={24} color={colors.onInk} />
-        </TouchableOpacity>
+        <BackButton style={s.backBtn} onPress={() => navigation.goBack()} color={colors.onInk} />
         <View style={s.heroContent}>
           <CategoryChip label={activity.category} selected small />
           <Text style={s.heroTitle}>{activity.title}</Text>
@@ -254,7 +253,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   loadErrorBtn: { paddingHorizontal: 28, paddingVertical: 10 },
   loadErrorBtnText: { fontWeight: '700', fontSize: 15 },
   hero: { paddingBottom: 24, paddingTop: 8 },
-  backBtn: { padding: 16 },
+  backBtn: { margin: 8, marginLeft: 8 },
   heroContent: { paddingHorizontal: 20, gap: 10 },
   heroTitle: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.onInk, marginTop: 8, lineHeight: 36 },
   scroll: { padding: 20, paddingBottom: 40 },

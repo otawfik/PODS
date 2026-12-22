@@ -18,6 +18,7 @@ import { buildChatItems } from '../../utils/chatLayout';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import KeyboardAwareView from '../../components/KeyboardAwareView';
 import { Text, TextInput } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type Props = {
@@ -138,9 +139,7 @@ export default function ChatScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={s.container} edges={['top']}>
         <View style={s.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn} accessibilityLabel="Back">
-            <Ionicons name="arrow-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} style={s.backBtn} />
         </View>
         <View style={s.loadState}>
           {loadError ? (
@@ -161,9 +160,7 @@ export default function ChatScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} style={s.backBtn} />
         <View style={[s.headerAvatar, { backgroundColor: colors.ink }]}>
           <Text style={s.headerAvatarText}>{activityTitle.trim().charAt(0).toUpperCase() || '#'}</Text>
         </View>
@@ -233,7 +230,7 @@ export default function ChatScreen({ navigation, route }: Props) {
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.background },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border, backgroundColor: c.card },
-  backBtn: { marginRight: 8, padding: 4 },
+  backBtn: { marginRight: 4 },
   headerAvatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
   headerAvatarText: { color: c.onInk, fontSize: 15, fontWeight: '700' },
   loadState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
