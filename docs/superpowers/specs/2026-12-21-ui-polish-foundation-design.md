@@ -36,8 +36,8 @@ look lands on top of it.
 ## Constraints
 
 - Expo SDK 58, React Native 0.88, React Navigation 7 native stack.
-- Runs in Expo Go and the EAS dev client. `react-native-reanimated` and
-  `expo-haptics` are both in Expo Go, so no native rebuild is needed to try it.
+- Runs in Expo Go and the EAS dev client. `expo-haptics` is in Expo Go, so
+  no native rebuild is needed to try it.
 - CLAUDE.md rules: no `any` in new code, no raw hex outside the colors file,
   `Text` from `components/Typography`, PRs under ~400 lines.
 - No simulator or web build on this Mac: verification is lint, typecheck,
@@ -56,8 +56,9 @@ look lands on top of it.
 
 ## Decided
 
-- Motion: Reanimated spring to scale 0.97 on press in; off when Reduce
-  Motion is on. Haptics: light impact on join/request/send/create, success
+- Motion: a spring to scale 0.97 on press in, built on React Native's own
+  `Animated` with the native driver (builder's call: no new animation
+  library until the chosen look needs gestures); off when Reduce Motion is on. Haptics: light impact on join/request/send/create, success
   notification when an action completes, through one helper so it can be
   muted in one place.
 - Validation: an inline `FieldError` under the field, cleared on edit.
@@ -70,7 +71,5 @@ look lands on top of it.
 ## Left to the builder
 
 - Exact spring constants and which buttons get which haptic.
-- Whether `PressableScale` wraps `Pressable` directly or via Reanimated's
-  `createAnimatedComponent`.
 - Test shape: unit tests for `PressableScale` (fires onPress, has role) and
   for each form's inline errors.
