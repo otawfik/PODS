@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { Activity } from '../types';
 import { FONTS } from '../constants/typography';
 import { countdown, dayLabel, timeParts } from '../utils/dates';
 import { Text } from './Typography';
+import PressableScale from './PressableScale';
 
 interface Props {
   activity: Activity;
@@ -43,14 +44,14 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
     if (isPending) return <Text style={[s.status, { color: colors.warning }]}>Request pending</Text>;
     if (isFull) return <Text style={[s.status, { color: colors.subtext }]}>Full</Text>;
     return (
-      <TouchableOpacity style={s.joinBtn} onPress={onRequestJoin} accessibilityRole="button">
+      <PressableScale style={s.joinBtn} onPress={onRequestJoin} haptic="tap" accessibilityLabel="Request to join">
         <Text style={s.joinBtnText}>Request to join</Text>
-      </TouchableOpacity>
+      </PressableScale>
     );
   };
 
   return (
-    <TouchableOpacity style={s.row} onPress={onPress} activeOpacity={0.7}>
+    <PressableScale style={s.row} onPress={onPress} scaleTo={0.98} accessibilityLabel={activity.title}>
       <View style={s.timeCol}>
         <Text style={s.time}>{time}</Text>
         {!!period && <Text style={s.period}>{period}</Text>}
@@ -72,7 +73,7 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
         )}
         <View style={s.footer}>{renderStatus()}</View>
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
@@ -87,7 +88,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   meta: { fontSize: 13, color: c.subtext, flexShrink: 1 },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   footer: { marginTop: 10, alignItems: 'flex-start' },
-  joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 12, paddingVertical: 7, minHeight: 36, justifyContent: 'center' },
+  joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
   joinBtnText: { color: c.primary, fontWeight: '700', fontSize: 13 },
   status: { fontWeight: '600', fontSize: 13 },
 });

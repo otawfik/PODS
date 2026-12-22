@@ -116,7 +116,7 @@ export default function PodDiscoveryScreen({ navigation }: Props) {
       <View style={s.header}>
         <BackButton onPress={() => navigation.goBack()} />
         <Text style={s.title}>Discover Pods</Text>
-        <View style={{ width: 24 }} />
+        <View style={{ width: 44 }} />
       </View>
 
       <View style={s.inviteRow}>

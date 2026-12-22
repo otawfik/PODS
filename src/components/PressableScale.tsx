@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import { Animated, GestureResponderEvent, Pressable, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { HapticKind, play } from '../utils/haptics';
@@ -31,7 +31,7 @@ export default function PressableScale({
   children,
   ...rest
 }: PressableScaleProps) {
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
   const reduceMotion = useReduceMotion();
 
   const springTo = (toValue: number) => {

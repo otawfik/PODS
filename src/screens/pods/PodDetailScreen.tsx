@@ -535,7 +535,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
       </View>
 
       {isMember && tab === 'Activities' && (
-        <TouchableOpacity style={s.fab} onPress={() => navigation.navigate('CreateActivity', { podId })}>
+        <TouchableOpacity style={s.fab} onPress={() => navigation.navigate('CreateActivity', { podId })} accessibilityLabel="New activity">
           <Ionicons name="add" size={28} color={colors.onPrimary} />
         </TouchableOpacity>
       )}
@@ -551,7 +551,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           <View style={[s.modalContent, { backgroundColor: colors.card }]}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: colors.text }]}>Member Profile</Text>
-              <TouchableOpacity onPress={() => setMemberModalVisible(false)}>
+              <TouchableOpacity onPress={() => setMemberModalVisible(false)} accessibilityLabel="Close">
                 <Ionicons name="close" size={24} color={colors.subtext} />
               </TouchableOpacity>
             </View>
@@ -688,7 +688,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           <View style={[s.modalContent, { backgroundColor: colors.card }]}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: colors.text }]}>Edit Pod</Text>
-              <TouchableOpacity onPress={() => setEditModalVisible(false)}>
+              <TouchableOpacity onPress={() => setEditModalVisible(false)} accessibilityLabel="Close">
                 <Ionicons name="close" size={24} color={colors.subtext} />
               </TouchableOpacity>
             </View>
@@ -725,7 +725,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
                     style={[s.editColorSwatch, { backgroundColor: color }, editBannerColor === color && s.editColorSwatchSelected]}
                     onPress={() => setEditBannerColor(color)}
                   >
-                    {editBannerColor === color && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
+                    {editBannerColor === color && <Ionicons name="checkmark" size={16} color={colors.white} />}
                   </TouchableOpacity>
                 ))}
               </View>
@@ -842,7 +842,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   editChipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   editColorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   editColorSwatch: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  editColorSwatchSelected: { borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
+  editColorSwatchSelected: { borderWidth: 3, borderColor: c.white, shadowColor: c.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
   editSaveBtn: { marginTop: 24, backgroundColor: c.primary, borderRadius: 6, paddingVertical: 15, alignItems: 'center' },
   editSaveBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 16 },
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', shadowColor: c.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },

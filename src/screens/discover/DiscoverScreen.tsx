@@ -256,7 +256,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   ruleThick: { height: 2, backgroundColor: c.text },
   ruleThin: { height: 1, backgroundColor: c.text, marginTop: 2 },
   segment: { flexDirection: 'row', backgroundColor: c.mutedSurface, borderRadius: 6, padding: 3, marginTop: 14, marginBottom: 6 },
-  segmentBtn: { flex: 1, minHeight: 36, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  segmentBtn: { flex: 1, minHeight: 44, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   segmentBtnOn: { backgroundColor: c.ink },
   segmentText: { fontSize: 14, fontWeight: '700', color: c.subtext },
   segmentTextOn: { color: c.onInk },
@@ -277,7 +277,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   // Pods shelf
   shelf: { paddingTop: 22, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
   shelfHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, marginBottom: 12 },
-  seeAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32 },
+  seeAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44 },
   seeAllText: { fontSize: 14, color: c.primary, fontWeight: '600' },
   shelfScroll: { paddingHorizontal: 20, gap: 12 },
   podCard: { width: 160, backgroundColor: c.card, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border, padding: 12, overflow: 'hidden' },
@@ -285,7 +285,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   podCardCategory: { fontSize: 10, fontWeight: '700', letterSpacing: 0.8, color: c.primary, marginTop: 4 },
   podCardName: { fontFamily: FONTS.display, fontSize: 17, fontWeight: '600', color: c.text, marginTop: 2, minHeight: 44 },
   podCardMembers: { fontSize: 12, color: c.subtext, marginTop: 2, marginBottom: 10 },
-  podJoinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
+  podJoinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   podJoinBtnText: { color: c.primary, fontWeight: '700', fontSize: 13 },
   // Empty
   empty: { paddingTop: 40, paddingHorizontal: 32, alignItems: 'center' },

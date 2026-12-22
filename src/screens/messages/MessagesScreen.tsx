@@ -134,7 +134,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   title: { fontFamily: FONTS.display, fontSize: 28, fontWeight: '800', color: c.text },
   chatRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
   chatIcon: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  chatInitial: { color: '#FFFFFF', fontSize: 20, fontWeight: '700' },
+  chatInitial: { color: c.white, fontSize: 20, fontWeight: '700' },
   chatInfo: { flex: 1 },
   chatTopLine: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   chatBottomLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 3 },

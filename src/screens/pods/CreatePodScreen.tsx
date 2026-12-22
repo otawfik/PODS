@@ -83,8 +83,8 @@ export default function CreatePodScreen({ navigation }: Props) {
             <Text style={s.label}>Banner Color</Text>
             <View style={s.colorRow}>
               {PodBannerColors.map((color) => (
-                <TouchableOpacity key={color} style={[s.colorSwatch, { backgroundColor: color }, bannerColor === color && s.colorSwatchSelected]} onPress={() => setBannerColor(color)}>
-                  {bannerColor === color && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
+                <TouchableOpacity key={color} style={[s.colorSwatch, { backgroundColor: color }, bannerColor === color && s.colorSwatchSelected]} onPress={() => setBannerColor(color)} accessibilityLabel={`Banner color ${color}`} accessibilityState={{ selected: bannerColor === color }}>
+                  {bannerColor === color && <Ionicons name="checkmark" size={16} color={colors.white} />}
                 </TouchableOpacity>
               ))}
             </View>
@@ -95,7 +95,7 @@ export default function CreatePodScreen({ navigation }: Props) {
               <Text style={s.switchLabel}>Private Pod</Text>
               <Text style={s.switchSub}>Only joinable by invite link</Text>
             </View>
-            <Switch value={isPrivate} onValueChange={setIsPrivate} trackColor={{ true: colors.primary }} thumbColor="#FFFFFF" />
+            <Switch value={isPrivate} onValueChange={setIsPrivate} trackColor={{ true: colors.primary }} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -118,7 +118,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   colorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   colorSwatch: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  colorSwatchSelected: { borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
+  colorSwatchSelected: { borderWidth: 3, borderColor: c.white, shadowColor: c.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
   switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 6, padding: 16 },
   switchInfo: { flex: 1 },
   switchLabel: { fontSize: 15, fontWeight: '600', color: c.text },

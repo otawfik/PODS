@@ -86,10 +86,10 @@ export default function ProfileScreen() {
       <View style={s.header}>
         <Text style={s.title}>Profile</Text>
         <View style={s.headerActions}>
-          <TouchableOpacity onPress={toggleTheme} style={s.iconBtn}>
+          <TouchableOpacity onPress={toggleTheme} style={s.iconBtn} accessibilityLabel={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
             <Ionicons name={isDark ? 'sunny' : 'moon'} size={22} color={colors.primary} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleLogout} style={s.iconBtn}>
+          <TouchableOpacity onPress={handleLogout} style={s.iconBtn} accessibilityLabel="Log out">
             <Ionicons name="log-out-outline" size={24} color={colors.danger} />
           </TouchableOpacity>
         </View>

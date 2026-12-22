@@ -199,7 +199,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   searchInput: { flex: 1, paddingVertical: 13, fontSize: 16, color: c.text },
   searchBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   optionsRow: { flexDirection: 'row', gap: 16, marginTop: 10 },
-  optionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, minHeight: 32 },
+  optionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, minHeight: 44 },
   optionText: { fontSize: 14, fontWeight: '600', color: c.primary },
   notice: { fontSize: 13, color: c.subtext, marginTop: 8, lineHeight: 18 },
   link: { color: c.primary, fontWeight: '600' },

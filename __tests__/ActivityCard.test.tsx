@@ -7,6 +7,8 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+jest.mock('../src/utils/haptics', () => ({ play: jest.fn() }));
+
 const HOUR = 3600_000;
 const ME = 'me';
 
@@ -46,6 +48,22 @@ const show = async (a: Activity) => {
 };
 
 describe('ActivityCard', () => {
+  it('is one button named after the activity, and join does not open it', async () => {
+    const { onPress, onRequestJoin } = await show(activity());
+    expect(screen.getByRole('button', { name: 'Library grind' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Request to join' }));
+    expect(onRequestJoin).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('gives the join button a 44-point target and a haptic tap', async () => {
+    await show(activity());
+    const join = screen.getByRole('button', { name: 'Request to join' });
+    expect(join).toHaveStyle({ minHeight: 44 });
+    await fireEvent.press(join);
+    expect(jest.requireMock('../src/utils/haptics').play).toHaveBeenCalledWith('tap');
+  });
+
   it('shows the title, host, spots and time left', async () => {
     await show(activity());
     expect(screen.getByText('Library grind')).toBeTruthy();
