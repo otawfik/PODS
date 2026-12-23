@@ -35,6 +35,13 @@ export default {
       backgroundColor: "#F6F1E7"
     },
     ios: {
+      // "P." mark in the Campus Paper colours. Dark and tinted versions are
+      // used by iOS 18+ when the person picks those home screen styles.
+      icon: {
+        light: "./assets/icon.png",
+        dark: "./assets/icon-dark.png",
+        tinted: "./assets/icon-tinted.png",
+      },
       // Permanent once the first build is uploaded to App Store Connect.
       bundleIdentifier: "app.podsapp.pods",
       // Phone-only for v1: avoids iPad screenshots and iPad-specific review.
@@ -48,7 +55,7 @@ export default {
       // Permanent once the first build is uploaded to Google Play.
       package: "app.podsapp.pods",
       adaptiveIcon: {
-        backgroundColor: "#E6F4FE",
+        backgroundColor: "#F6F1E7",
         foregroundImage: "./assets/android-icon-foreground.png",
         backgroundImage: "./assets/android-icon-background.png",
         monochromeImage: "./assets/android-icon-monochrome.png"
