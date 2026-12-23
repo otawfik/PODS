@@ -28,7 +28,7 @@
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(function (entries) {
       if (entries[0].isIntersecting) { io.disconnect(); play(); }
-    }, { threshold: 0.5 });
+    }, { threshold: 0.25 });
     io.observe(phone);
   } else {
     play();

@@ -20,9 +20,9 @@ The site is the first thing a Boston University student (and App Review) sees. I
 
 ## Tokens
 - Paper #F6F1E7, card #FFFDF8, ink #1F2A44, terracotta #B04425, sub #5E6475, rule #E2DACB; category inks from the app (Study #2F5D8A, Sports #9A6416, Social #4F6B47, Gym #6E4A7E, Gaming #2C6E6F). Night edition from `darkTheme`.
-- Fraunces 600/800/900 for display, Inter 400/600/700 for text, latin subsets self-hosted as woff2.
+- Fraunces 600, 600 italic and 900 for display, Inter 400/600/700 for text, Latin subsets self-hosted as woff2.
 - Labels in Fraunces italic sentence case, not tracked caps.
 
 ## Builder's calls
-- The "P." mark lives in one file (`site/assets/mark.svg`); favicon PNGs and the OG image are regenerated from it by `scripts/site-brand.py`.
-- Motion runs once (about 5 s), has a Replay button, and shows the end state under `prefers-reduced-motion`.
+- The "P." mark comes only from exact copies of the app icon files from PR #16 in `site/brand/`; `scripts/site-brand.py` resizes them into the favicon, header logo and OG image.
+- Motion runs once (about 7 s) when the phone scrolls into view, then offers "Play again"; under `prefers-reduced-motion` it shows the end state.

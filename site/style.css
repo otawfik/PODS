@@ -337,9 +337,9 @@ a:hover { text-decoration-thickness: 2px; }
 .site-footer { padding: 0 0 48px; font-size: 15px; color: var(--sub); }
 .site-footer .page { padding-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: baseline; justify-content: space-between; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.site-footer a { color: var(--sub); padding: 8px 0; display: inline-block; }
+.site-footer a { color: var(--sub); padding: 12px 0; display: inline-block; }
 .site-footer a:hover { color: var(--accent); }
-.site-footer .wordmark { display: inline-flex; gap: 10px; font-size: 24px; color: var(--text); padding: 6px 0; }
+.site-footer .wordmark { display: inline-flex; gap: 10px; font-size: 24px; color: var(--text); padding: 6px 0; min-height: 44px; }
 .site-footer .wordmark img { width: 32px; height: 32px; border-radius: 7px; }
 
 /* ---------- Policy pages ---------- */
@@ -388,7 +388,7 @@ th { font-size: 14px; font-weight: 700; color: var(--sub); border-bottom: 2px so
 @media (min-width: 960px) {
   .hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr); gap: 48px; padding: 40px 0 88px; }
   .hero h1 { font-size: clamp(56px, 6.4vw, 84px); }
-  .phone { width: 320px; height: 660px; }
+  .phone { width: min(320px, 100% - 12px); height: 660px; }
   .section { padding-block: 112px; }
   .section-head { grid-template-columns: 1fr; margin-bottom: 64px; }
   .steps { grid-template-columns: repeat(3, 1fr); column-gap: 40px; }
