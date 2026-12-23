@@ -99,13 +99,10 @@ a:hover { text-decoration-thickness: 2px; }
 .wordmark {
   font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1;
   color: var(--text); text-decoration: none; letter-spacing: -0.01em;
-  display: inline-flex; align-items: baseline; padding: 4px 0;
+  display: inline-flex; align-items: center; gap: 12px; padding: 2px 0;
 }
-/* The full stop from the app icon ("P."). */
-.wordmark::after {
-  content: ''; width: 0.2em; height: 0.2em; margin-left: 0.06em;
-  border-radius: 50%; background: var(--accent);
-}
+/* The app icon (site/brand/, PR #16), resized by scripts/site-brand.py. */
+.wordmark img { width: 40px; height: 40px; border-radius: 9px; box-shadow: 0 0 0 1px var(--rule); }
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; font-weight: 600; }
 .site-nav a { color: var(--text); text-decoration: none; padding: 10px 0; }
 .site-nav a:hover, .site-nav a[aria-current='page'] { color: var(--accent); }
@@ -214,7 +211,7 @@ a:hover { text-decoration-thickness: 2px; }
   opacity: 0; transform: translateY(-140%);
   transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15), opacity 0.3s ease;
 }
-.push .app-icon { width: 30px; height: 30px; flex: none; border-radius: 7px; background: #f6f1e7 url('/favicon.svg') center / cover; }
+.push .app-icon { width: 30px; height: 30px; flex: none; border-radius: 7px; background: url('/assets/logo.png') center / cover; }
 .push b { display: block; font-size: 12px; }
 .push p { margin: 1px 0 0; font-size: 11.5px; line-height: 1.35; }
 .push small { margin-left: auto; font-size: 10px; color: var(--sub); }
@@ -342,7 +339,8 @@ a:hover { text-decoration-thickness: 2px; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .site-footer a { color: var(--sub); padding: 8px 0; display: inline-block; }
 .site-footer a:hover { color: var(--accent); }
-.site-footer .wordmark { display: inline-flex; font-size: 26px; color: var(--text); padding: 9px 0; }
+.site-footer .wordmark { display: inline-flex; gap: 10px; font-size: 24px; color: var(--text); padding: 6px 0; }
+.site-footer .wordmark img { width: 32px; height: 32px; border-radius: 7px; }
 
 /* ---------- Policy pages ---------- */
 .doc { display: grid; gap: 32px; padding: 40px 0 72px; }

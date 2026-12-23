@@ -3,11 +3,11 @@
 // "Play again" button appears after the first run and then stays, so
 // keyboard focus is never pulled out from under it.
 (function () {
-  var phone = document.querySelector('.phone');
-  var replay = document.querySelector('.replay');
+  const phone = document.querySelector('.phone');
+  const replay = document.querySelector('.replay');
   if (!phone || !replay) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var timers = [];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timers = [];
 
   function set(state) { phone.setAttribute('data-state', state); }
   function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
@@ -26,7 +26,7 @@
 
   // Start when the phone is on screen, once.
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
+    const io = new IntersectionObserver(function (entries) {
       if (entries[0].isIntersecting) { io.disconnect(); play(); }
     }, { threshold: 0.5 });
     io.observe(phone);

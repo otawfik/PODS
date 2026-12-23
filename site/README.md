@@ -18,7 +18,7 @@ Other files:
 - `fonts/`: Fraunces and Inter, self-hosted (SIL Open Font License, texts alongside). Nothing is loaded from Google or any other domain, which keeps the privacy policy's "no third-party analytics or tracking" true for the website too.
 - `assets/home.js` plays the phone mockup on the home page once (it skips to the end with reduced motion). `assets/toc.js` opens the policy pages' contents list on wide screens.
 - `_headers`: security headers for Cloudflare Pages, including a Content-Security-Policy that only allows this site's own files. Adding an outside script, font or analytics breaks under it on purpose: update the CSP and the privacy policy together.
-- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` and `assets/og.png` (the link preview) are generated from the "P." mark by `scripts/site-brand.py` (needs fontTools and Pillow, and `node_modules` for the font files). If the app icon changes, edit the script and rerun it. The header wordmark's full stop is `.wordmark::after` in `style.css`.
+- `brand/` holds exact copies of the app icon files from PR #16 (`icon.png`, `icon-dark.png`, `splash-icon.png`, `favicon.png`). They're the one place the mark comes from. `scripts/site-brand.py` (needs Pillow, and `node_modules` for the preview's fonts) resizes them into `favicon.ico`, `apple-touch-icon.png`, `assets/logo.png`, `assets/logo-dark.png` and `assets/og.png` (the link preview). If the app icon changes, copy the new files into `brand/` and rerun the script.
 
 The app's links live in `src/constants/links.ts`.
 
