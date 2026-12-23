@@ -3,48 +3,253 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pods · Do what you want to do, with good company</title>
-<meta name="description" content="Pods is a campus app for college students: join pods for your classes, clubs and interests, and find people for study sessions, pickup games and late-night food.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;700&display=swap">
+<title>Pods: College Meetups · Campus study groups &amp; hangouts</title>
+<meta name="description" content="Pods is for college students who want to do things together. Join a pod, find a plan with open spots, and request to join. Starting at Boston University, coming soon to the App Store.">
+<link rel="canonical" href="https://podsapp.app/">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121826" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pods">
+<meta property="og:title" content="Pods: College Meetups">
+<meta property="og:description" content="Find your people on campus, then actually meet up. Starting at Boston University.">
+<meta property="og:url" content="https://podsapp.app/">
+<meta property="og:image" content="https://podsapp.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pods. Campus study groups and hangouts. Starting at Boston University. Coming soon to the App Store.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/fraunces-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
+<script src="/assets/home.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<header class="masthead">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead page">
   <div class="masthead-row">
-    <a class="logo" href="/">Pods</a>
-    <nav aria-label="Site">
+    <a class="wordmark" href="/" aria-label="Pods home">Pods</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="#how">How it works</a>
+      <a href="#safety">Safety</a>
       <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms</a>
       <a href="/support">Support</a>
     </nav>
   </div>
+  <hr class="rule-double">
+  <p class="edition"><span>Boston University edition</span><strong>Coming soon to the App Store</strong></p>
 </header>
 
-<main>
-<p class="kicker">For college students</p>
-<h1>Do what you want to do, with good company.</h1>
-<p class="dek">Pods connects you with students at your school for the things you were going to do anyway: a problem-set session at the library, a pickup game, dumplings at midnight.</p>
+<main id="main">
+<div class="page">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">Find your people on campus. Then actually meet&nbsp;up.</h1>
+      <p class="dek">Pods is for college students who want to do things together: a library session before the midterm, pickup basketball after class, dumplings at midnight. Join a pod, see what’s happening today, and grab a spot.</p>
+      <div class="cta">
+        <p class="soon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>
+          <span>For iPhone<strong>Coming soon to the App Store</strong></span>
+        </p>
+        <a class="cta-link" href="#how">See how it works</a>
+      </div>
+      <p class="fineprint">Sign-up needs your .edu email. Starting at Boston University.</p>
+    </div>
 
-<h2>How it works</h2>
-<ul>
-  <li><strong>Join pods</strong> for your classes, clubs and interests.</li>
-  <li><strong>Post an activity</strong> with a time, a place and a number of spots, or request a spot in someone else's.</li>
-  <li><strong>See where it is</strong> on a map, and chat with the group until it's over.</li>
-</ul>
-<p>Sign-up needs a school (.edu) email, so everyone you meet is a fellow student.</p>
+    <figure class="stage">
+      <div class="phone" data-state="idle" aria-hidden="true">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><i></i></div>
 
-<p class="meta" style="margin-top: 32px">Coming soon to the App Store. Questions? <a href="mailto:support@podsapp.app">support@podsapp.app</a></p>
+          <div class="push">
+            <span class="app-icon"></span>
+            <div><b>You’re in!</b><p>Your request to join Library grind was approved</p></div>
+            <small>now</small>
+          </div>
+
+          <div class="app-mast">
+            <div class="app-mast-row"><b>The Pods Daily</b><small>TUE · SEP 8</small></div>
+            <div class="app-rule"></div>
+            <div class="app-seg"><span>All</span><span>My Pods</span><span>Campus</span></div>
+          </div>
+
+          <div class="lead">
+            <span class="k">TONIGHT · 7:00 PM · STUDY</span>
+            <h3>Library grind</h3>
+            <p>Maya is hosting at Mugar Memorial Library. <span class="taken"><span class="n-old">3</span><span class="n-new">4</span> of 5</span> spots taken.</p>
+            <div class="mini-map"><span class="map-water"></span><span class="map-road h1"></span><span class="map-road h2"></span><span class="map-road v1"></span><span class="map-road v2"></span><span class="pin"></span></div>
+            <div class="lead-foot">
+              <div class="state">
+                <span class="btn-fill s-request">Request to join</span>
+                <span class="st st-pending s-pending">Request pending</span>
+                <span class="st st-going s-going">You’re going ✓</span>
+                <span class="tap"></span>
+              </div>
+              <span class="more">Details →</span>
+            </div>
+          </div>
+
+          <div class="app-label">ALSO ON THE CALENDAR</div>
+          <div class="row">
+            <div class="t">6:30<small>PM</small></div>
+            <div>
+              <span class="k">TONIGHT · SPORTS</span>
+              <h4>Pickup run at FitRec</h4>
+              <p>Jordan · 8/10 going · ends in 3h</p>
+              <span class="btn-line">Request to join</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="t">11:30<small>PM</small></div>
+            <div>
+              <span class="k">TONIGHT · FOOD</span>
+              <h4>Late-night dumplings</h4>
+              <p>Priya · 2/4 going · ends in 7h</p>
+            </div>
+          </div>
+
+          <div class="tabbar">
+            <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2h-1z"/></svg>Home</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>My Pods</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h12v9H8l-4 3zM18 9h2v10l-3-2h-7v-2"/></svg>Messages</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</span>
+          </div>
+        </div>
+      </div>
+      <figcaption>An example from the app: you ask for a spot at tonight’s study session, and the host lets you in.</figcaption>
+      <button class="replay" type="button" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>
+        Play again
+      </button>
+    </figure>
+  </section>
+</div>
+
+<section class="section page" id="how" aria-labelledby="how-title">
+  <div class="section-head">
+    <h2 id="how-title">From “anyone down?” to actually going.</h2>
+    <p>Every plan on Pods has a time, a place and a set number of spots. Here’s how you get one.</p>
+  </div>
+  <ol class="steps">
+    <li class="step">
+      <h3>Join a pod</h3>
+      <p>A pod is a group around something you’re into: a class, a sport, a club, a food spot. Public pods take one tap. Private ones need an invite code.</p>
+      <div class="frag frag-pod" aria-hidden="true">
+        <span class="k">SPORTS</span>
+        <b>Pickup basketball</b>
+        <span class="btn-line">Join pod</span>
+      </div>
+    </li>
+    <li class="step">
+      <h3>Find a plan, or post one</h3>
+      <p>Activities are plans like “Library grind, 7 to 10 pm, 5 spots.” Share one with your pod, or with everyone at your school.</p>
+      <div class="frag frag-row" aria-hidden="true">
+        <div class="t">7:00<small>PM</small></div>
+        <div><span class="k">TONIGHT · STUDY</span><b>Library grind</b><span class="m">Maya · 3/5 going</span></div>
+      </div>
+    </li>
+    <li class="step">
+      <h3>Request a spot</h3>
+      <p>Tap <em>Request to join</em>. Your request waits with the host until they decide.</p>
+      <div class="frag frag-states" aria-hidden="true">
+        <span class="btn-fill">Request to join</span>
+        <span class="arrow">→</span>
+        <span class="st st-pending">Request pending</span>
+      </div>
+    </li>
+    <li class="step">
+      <h3>The host lets you in</h3>
+      <p>Hosts approve each request, or turn on auto-approve so anyone can join until the spots run out. You get a notification when you’re in.</p>
+      <div class="frag frag-req" aria-hidden="true">
+        <div class="cap">3/5 spots filled</div>
+        <div class="who">
+          <span class="avatar">AK</span>
+          <div><b>Alex Kim</b><small>Boston University</small></div>
+          <div class="acts"><i class="no">✕</i><i class="yes">✓</i></div>
+        </div>
+      </div>
+    </li>
+    <li class="step">
+      <h3>Chat with the group</h3>
+      <p>Everyone going gets a group chat for that plan. It’s temporary: the chat is cleared after the activity ends.</p>
+      <div class="frag frag-chat" aria-hidden="true">
+        <div class="head"><i>L</i><div><b>Library grind</b><small>Temporary chat · 2h 40m</small></div></div>
+        <div class="bubble"><small>Maya</small>Got the big table on the 3rd floor</div>
+        <div class="bubble own">On my way</div>
+      </div>
+    </li>
+    <li class="step">
+      <h3>Meet at the pin</h3>
+      <p>Hosts can drop a pin so everyone finds the same door. Your own location stays on your phone.</p>
+      <div class="frag frag-map" aria-hidden="true">
+        <div class="mini-map"><span class="map-water"></span><span class="map-road h1"></span><span class="map-road h2"></span><span class="map-road v1"></span><span class="map-road v2"></span><span class="pin"></span></div>
+        <div class="place"><b>Mugar Memorial Library</b>771 Commonwealth Ave</div>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section class="section safety" id="safety" aria-labelledby="safety-title">
+  <div class="page">
+    <div class="section-head">
+      <h2 id="safety-title">Students only. No ads. No tracking.</h2>
+      <p>Pods is built for meeting people from your own school, so it’s strict about who gets in and careful with what it keeps.</p>
+    </div>
+    <dl class="facts">
+      <div class="fact">
+        <dt>Only .edu emails</dt>
+        <dd>You sign up with your school email and a 6-digit code. Your university comes from that email, so campus-wide plans are only shown to students at your school.</dd>
+      </div>
+      <div class="fact">
+        <dt>Report or block anyone</dt>
+        <dd>From any profile, pod, activity or message. We aim to act on reports within 24 hours.</dd>
+      </div>
+      <div class="fact">
+        <dt>Your location stays on your phone</dt>
+        <dd>Unless you choose to pin a place on an activity you host. Pods never collects your location in the background.</dd>
+      </div>
+      <div class="fact">
+        <dt>Chats that don’t stick around</dt>
+        <dd>Activity chats are deleted automatically when the activity ends.</dd>
+      </div>
+      <div class="fact">
+        <dt>No ads, no tracking</dt>
+        <dd>We don’t sell your data, show ads, or track you across other apps. This site doesn’t track you either.</dd>
+      </div>
+      <div class="fact">
+        <dt>Leave whenever you want</dt>
+        <dd>Delete your account and your data from inside the app, any time. Pods is for students 18 and older.</dd>
+      </div>
+    </dl>
+    <p class="more-link"><a href="/privacy">Read the privacy policy</a></p>
+  </div>
+</section>
+
+<section class="launch page" aria-labelledby="launch-title">
+  <h2 id="launch-title">Starting at Boston University.</h2>
+  <p>Pods is coming soon to the App Store. Questions in the meantime? Email <a href="mailto:support@podsapp.app">support@podsapp.app</a> and one of us will write back.</p>
+  <p class="soon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>
+    <span>For iPhone<strong>Coming soon to the App Store</strong></span>
+  </p>
+</section>
 </main>
 
-<footer>
-  <span>© 2026 Pods</span>
-  <a href="/privacy">Privacy</a>
-  <a href="/terms">Terms</a>
-  <a href="/support">Support</a>
-  <a href="/delete-account">Delete account</a>
+<footer class="site-footer">
+  <div class="page">
+    <a class="wordmark" href="/" aria-label="Pods home">Pods</a>
+    <nav aria-label="Footer">
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/support">Support</a>
+      <a href="/delete-account">Delete account</a>
+    </nav>
+    <span>© 2026 Pods</span>
+  </div>
 </footer>
-</div>
 </body>
 </html>
