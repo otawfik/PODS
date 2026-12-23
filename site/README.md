@@ -12,11 +12,23 @@ Static pages the app stores require. No build step: the `site/` folder is upload
 
 `_redirects` keeps the older `/privacy.html`-style addresses working.
 
+Other files:
+
+- `style.css`: the whole design ("Campus Paper", same colors as `src/constants/colors.ts`), light and dark.
+- `fonts/`: Fraunces and Inter, self-hosted (SIL Open Font License, texts alongside). Nothing is loaded from Google or any other domain, which keeps the privacy policy's "no third-party analytics or tracking" true for the website too.
+- `assets/home.js` plays the phone mockup on the home page once (it skips to the end with reduced motion). `assets/toc.js` opens the policy pages' contents list on wide screens.
+- `_headers`: security headers for Cloudflare Pages, including a Content-Security-Policy that only allows this site's own files. Adding an outside script, font or analytics breaks under it on purpose: update the CSP and the privacy policy together.
+- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` and `assets/og.png` (the link preview) are generated from the "P." mark by `scripts/site-brand.py` (needs fontTools and Pillow, and `node_modules` for the font files). If the app icon changes, edit the script and rerun it. The header wordmark's full stop is `.wordmark::after` in `style.css`.
+
 The app's links live in `src/constants/links.ts`.
 
 ## Updating
 
 Edit the files, then in the Cloudflare dashboard: **Workers & Pages → podsapp → Create deployment** and upload the `site` folder again.
+
+Preview locally with `python3 -m http.server 8137 --directory site` and open http://127.0.0.1:8137 (Python doesn't apply `_headers`; Cloudflare does).
+
+Leave Cloudflare Web Analytics off for this project: turning it on adds a third-party script that the privacy policy says the site doesn't have.
 
 If the app starts collecting anything new (analytics, crash reports, profile photo uploads, AI ranking with Anthropic), update `privacy/index.html` and make the App Store privacy label and Google Play Data safety answers match. Change the "Effective" date when the policy changes.
 
