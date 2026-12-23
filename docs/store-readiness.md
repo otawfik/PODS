@@ -26,7 +26,7 @@
 - Run the content-filter migration on the Supabase project (confirm in SQL Editor).
 - Deploy `site/` to Cloudflare Pages and attach `podsapp.app`; App Store Connect needs the Privacy Policy and Support URLs live.
 - Apple Developer Program enrollment ($99/yr, individual) confirmed active.
-- App icon: `assets/icon.png`, splash and Android adaptive icons are still the Expo template defaults (1024×1024, no transparency for iOS).
+- App icon and splash: done ("P." mark, PR #16). Check them on the first EAS build: Expo Go shows its own icon.
 - First `eas build -p ios --profile production` (let EAS create the distribution certificate, provisioning profile and push key); then deploy `send-push` with `EXPO_ACCESS_TOKEN` and test push on TestFlight.
 - Reviewer demo account: allowlist the email, sign it up, verify it, and make sure the review environment has visible pods, activities and chat (seed production demo content).
 - App Store Connect record and metadata: name, subtitle, description, keywords, category, privacy policy and support URLs, age rating questionnaire (user-generated content + messaging), App Privacy labels, screenshots (6.9" iPhone set), review notes with demo credentials.

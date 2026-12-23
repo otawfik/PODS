@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import appConfig from '../app.config';
-import { darkTheme, lightTheme } from '../src/constants/colors';
+import { lightTheme } from '../src/constants/colors';
 
 const root = path.join(__dirname, '..');
 const { expo } = appConfig;
@@ -22,7 +22,7 @@ type SplashOptions = {
   image: string;
   imageWidth: number;
   backgroundColor: string;
-  dark: { image: string; backgroundColor: string };
+  dark?: unknown;
 };
 
 function splashPlugin(): SplashOptions {
@@ -56,15 +56,16 @@ describe('splash screen', () => {
     expect(splashPlugin().image).toBeTruthy();
   });
 
-  it('matches the app background in light and dark mode', () => {
+  // The app opens light whatever the phone's setting (ThemeContext is
+  // light-first), so a dark splash would flash navy, then paper. Add a dark
+  // variant only if the app starts following the system appearance.
+  it('matches the light-first app background, with no dark variant', () => {
     const splash = splashPlugin();
     expect(splash.backgroundColor).toBe(lightTheme.background);
-    expect(splash.dark.backgroundColor).toBe(darkTheme.background);
+    expect(splash).not.toHaveProperty('dark');
   });
 
-  it('uses transparent 1024 px marks so the background colour shows through', () => {
-    const splash = splashPlugin();
-    expect(png(splash.image)).toEqual({ width: 1024, height: 1024, hasAlpha: true });
-    expect(png(splash.dark.image)).toEqual({ width: 1024, height: 1024, hasAlpha: true });
+  it('uses a transparent 1024 px mark so the background colour shows through', () => {
+    expect(png(splashPlugin().image)).toEqual({ width: 1024, height: 1024, hasAlpha: true });
   });
 });

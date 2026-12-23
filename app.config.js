@@ -17,15 +17,12 @@ export default {
       [
         "expo-splash-screen",
         {
-          // Backgrounds match lightTheme/darkTheme.background in
-          // src/constants/colors.ts (__tests__/appIcon.test.ts checks it).
+          // Matches lightTheme.background in src/constants/colors.ts
+          // (__tests__/appIcon.test.ts checks it). No dark variant: the app
+          // opens light whatever the phone's appearance setting.
           image: "./assets/splash-icon.png",
           imageWidth: 160,
           backgroundColor: "#F6F1E7",
-          dark: {
-            image: "./assets/splash-icon-dark.png",
-            backgroundColor: "#121826",
-          },
         },
       ],
       "expo-notifications",
