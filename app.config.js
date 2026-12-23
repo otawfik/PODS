@@ -2,7 +2,10 @@
 // .env (read directly in src/services/supabase.ts). Copy .env.example to .env.
 export default {
   expo: {
-    name: "Pods",
+    // Not "Pods": Expo names the Xcode project after this, and ios/Pods/ is
+    // CocoaPods' own folder, so prebuild could not find AppDelegate.swift.
+    // The home screen still shows "Pods" (CFBundleDisplayName below).
+    name: "Pods App",
     slug: "pods",
     // EAS project @pods-team/pods (shared team account on expo.dev).
     owner: "pods-team",
@@ -57,6 +60,7 @@ export default {
         usesNonExemptEncryption: false,
       },
       infoPlist: {
+        CFBundleDisplayName: "Pods",
         // Lets animations run at 120 fps on ProMotion iPhones instead of 60.
         CADisableMinimumFrameDurationOnPhone: true,
       },
