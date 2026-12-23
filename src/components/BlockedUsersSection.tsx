@@ -77,7 +77,7 @@ export default function BlockedUsersSection() {
           {unblockingId === u.uid ? (
             <ActivityIndicator color={colors.primary} />
           ) : (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={s.unblockBtn}
               onPress={() => unblock(u.uid)}
               accessibilityLabel={`Unblock ${u.displayName}`}

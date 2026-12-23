@@ -14,6 +14,8 @@ import { getPodRecommendations, PodRecommendation } from '../../services/recomme
 import PodCard from '../../components/PodCard';
 import CategoryChip from '../../components/CategoryChip';
 import { Text, TextInput } from '../../components/Typography';
+import { success, tap } from '../../utils/haptics';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithPodDiscovery = { PodDiscovery: undefined; PodDetail: { podId: string }; [key: string]: object | undefined };
@@ -51,7 +53,7 @@ export default function PodDiscoveryScreen({ navigation }: Props) {
 
   const handleJoin = async (pod: Pod) => {
     if (!userProfile) return;
-    try { await joinPod(pod.podId, userProfile.uid); await refreshProfile(); navigation.navigate('PodDetail', { podId: pod.podId }); }
+    try { void tap(); await joinPod(pod.podId, userProfile.uid); void success(); await refreshProfile(); navigation.navigate('PodDetail', { podId: pod.podId }); }
     catch (err: any) { Alert.alert('Error', err.message); }
   };
 
@@ -113,11 +115,9 @@ export default function PodDiscoveryScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={s.title}>Discover Pods</Text>
-        <View style={{ width: 24 }} />
+        <View style={{ width: 44 }} />
       </View>
 
       <View style={s.inviteRow}>
@@ -186,7 +186,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 },
   title: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '700', color: c.text },
-  searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBackground, borderRadius: 6, marginHorizontal: 16, marginBottom: 12, paddingHorizontal: 14, borderWidth: 1.5, borderColor: c.border },
+  searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBackground, borderRadius: 6, marginHorizontal: 16, marginBottom: 12, paddingHorizontal: 14, borderWidth: 1.5, borderColor: c.inputBorder },
   searchIcon: { marginRight: 8 },
   searchInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: c.text },
   inviteRow: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginBottom: 12, gap: 10 },

@@ -17,7 +17,7 @@ import { getPodMemberEmails, getUserProfiles } from '../../services/auth';
 import { getActivitiesForPod, requestJoinActivity } from '../../services/activities';
 import { sendPodMessage, subscribeToPodMessages } from '../../services/chat';
 import { POD_CATEGORIES } from '../../constants/categories';
-import { PodBannerColors } from '../../constants/colors';
+import { PodBannerColors, PodBannerColorNames } from '../../constants/colors';
 import CategoryChip from '../../components/CategoryChip';
 import ActivityCard from '../../components/ActivityCard';
 import AvatarInitials from '../../components/AvatarInitials';
@@ -28,6 +28,9 @@ import KeyboardAwareView from '../../components/KeyboardAwareView';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { blockUser } from '../../services/moderation';
 import { Text, TextInput } from '../../components/Typography';
+import { success, tap } from '../../utils/haptics';
+import SendButton from '../../components/SendButton';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type Props = {
@@ -129,22 +132,26 @@ export default function PodDetailScreen({ navigation, route }: Props) {
     }, [podId, isMember, tab])
   );
 
-  // Fetch member profiles when pod data is available
+  // Fetch member profiles when pod data is available, and again when the
+  // member list changes.
+  const memberKey = pod?.members.join('|');
+  const loadedPodId = pod?.podId;
   useEffect(() => {
-    if (!pod) return;
+    if (memberKey === undefined || !loadedPodId) return;
+    const members = memberKey ? memberKey.split('|') : [];
     let cancelled = false;
     // One query for all members; on failure names fall back to "Member".
-    getUserProfiles(pod.members)
+    getUserProfiles(members)
       .then((profiles) => { if (!cancelled) setMemberProfiles(profiles); })
       .catch((err: unknown) => console.warn('Could not load member profiles', err));
     // Emails are only shared between members of the same pod.
-    if (pod.members.includes(uid)) {
-      getPodMemberEmails(pod.podId)
+    if (members.includes(uid)) {
+      getPodMemberEmails(loadedPodId)
         .then((emails) => { if (!cancelled) setMemberEmails(emails); })
         .catch((err: unknown) => console.warn('Could not load member emails', err));
     }
     return () => { cancelled = true; };
-  }, [pod?.members.length]);
+  }, [memberKey, loadedPodId, uid]);
 
   const s = makeStyles(colors);
 
@@ -162,7 +169,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   }
 
   const handleJoin = async () => {
-    try { await joinPod(podId, uid); await refreshProfile(); await load(); }
+    try { void tap(); await joinPod(podId, uid); void success(); await refreshProfile(); await load(); }
     catch (err: any) { Alert.alert('Error', err.message); }
   };
 
@@ -234,7 +241,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   };
 
   const handleRequestJoin = async (activityId: string) => {
-    try { await requestJoinActivity(activityId, uid); await load(); }
+    try { await requestJoinActivity(activityId, uid); void success(); await load(); }
     catch (err: any) { Alert.alert('Error', err.message); }
   };
 
@@ -363,13 +370,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
                 multiline
                 maxLength={500}
               />
-              <TouchableOpacity
-                style={[s.sendBtn, (!chatText.trim() || sending) && s.sendBtnDisabled]}
-                onPress={handleSendMessage}
-                disabled={!chatText.trim() || sending}
-              >
-                {sending ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Ionicons name="send" size={18} color={colors.onPrimary} />}
-              </TouchableOpacity>
+              <SendButton onPress={handleSendMessage} disabled={!chatText.trim() || sending} sending={sending} />
             </View>
           ) : (
             <View style={s.joinToChat}>
@@ -503,9 +504,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={[s.banner, { backgroundColor: pod.bannerColor }]}>
-        <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-        </TouchableOpacity>
+        <BackButton style={s.backBtn} onPress={() => navigation.goBack()} color={colors.white} />
         <View style={s.bannerContent}>
           <Text style={s.bannerLetter}>{pod.name[0]}</Text>
         </View>
@@ -536,7 +535,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
       </View>
 
       {isMember && tab === 'Activities' && (
-        <TouchableOpacity style={s.fab} onPress={() => navigation.navigate('CreateActivity', { podId })}>
+        <TouchableOpacity accessibilityRole="button" style={s.fab} onPress={() => navigation.navigate('CreateActivity', { podId })} accessibilityLabel="New activity">
           <Ionicons name="add" size={28} color={colors.onPrimary} />
         </TouchableOpacity>
       )}
@@ -552,7 +551,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           <View style={[s.modalContent, { backgroundColor: colors.card }]}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: colors.text }]}>Member Profile</Text>
-              <TouchableOpacity onPress={() => setMemberModalVisible(false)}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setMemberModalVisible(false)} accessibilityLabel="Close">
                 <Ionicons name="close" size={24} color={colors.subtext} />
               </TouchableOpacity>
             </View>
@@ -689,14 +688,14 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           <View style={[s.modalContent, { backgroundColor: colors.card }]}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: colors.text }]}>Edit Pod</Text>
-              <TouchableOpacity onPress={() => setEditModalVisible(false)}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setEditModalVisible(false)} accessibilityLabel="Close">
                 <Ionicons name="close" size={24} color={colors.subtext} />
               </TouchableOpacity>
             </View>
             <View style={s.editForm}>
               <Text style={s.editLabel}>Pod Name</Text>
               <TextInput
-                style={[s.editInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.inputBackground }]}
+                style={[s.editInput, { color: colors.text, borderColor: colors.inputBorder, backgroundColor: colors.inputBackground }]}
                 value={editName}
                 onChangeText={setEditName}
                 maxLength={50}
@@ -704,7 +703,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
               />
               <Text style={s.editLabel}>Description</Text>
               <TextInput
-                style={[s.editInput, s.editTextarea, { color: colors.text, borderColor: colors.border, backgroundColor: colors.inputBackground }]}
+                style={[s.editInput, s.editTextarea, { color: colors.text, borderColor: colors.inputBorder, backgroundColor: colors.inputBackground }]}
                 value={editDescription}
                 onChangeText={setEditDescription}
                 multiline
@@ -724,9 +723,12 @@ export default function PodDetailScreen({ navigation, route }: Props) {
                   <TouchableOpacity
                     key={color}
                     style={[s.editColorSwatch, { backgroundColor: color }, editBannerColor === color && s.editColorSwatchSelected]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${PodBannerColorNames[color] ?? 'Custom'} banner`}
+                    accessibilityState={{ selected: editBannerColor === color }}
                     onPress={() => setEditBannerColor(color)}
                   >
-                    {editBannerColor === color && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
+                    {editBannerColor === color && <Ionicons name="checkmark" size={16} color={colors.white} />}
                   </TouchableOpacity>
                 ))}
               </View>
@@ -750,7 +752,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   retryBtn: { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 28, paddingVertical: 12 },
   retryBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
   banner: { height: 140, justifyContent: 'space-between' },
-  backBtn: { padding: 16 },
+  // marginLeft must be explicit: it outranks `margin` and BackButton sets -8.
+  backBtn: { margin: 8, marginLeft: 8 },
   bannerContent: { paddingHorizontal: 20, paddingBottom: 16 },
   bannerLetter: { fontFamily: FONTS.display, fontSize: 40, fontWeight: '900', color: 'rgba(255,255,255,0.5)' },
   podHeader: { flexDirection: 'row', alignItems: 'center', padding: 20 },
@@ -771,9 +774,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   chatEmptyText: { fontSize: 14, color: c.subtext, textAlign: 'center' },
   sendError: { fontSize: 13, color: c.danger, backgroundColor: c.card, paddingHorizontal: 16, paddingTop: 8 },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card, gap: 10 },
-  textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.border },
-  sendBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
-  sendBtnDisabled: { opacity: 0.4 },
+  textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.inputBorder },
   joinToChat: { padding: 16, alignItems: 'center', borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card },
   joinToChatText: { color: c.subtext, fontSize: 14 },
   // Activities
@@ -842,8 +843,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   editTextarea: { height: 80, textAlignVertical: 'top' },
   editChipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   editColorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  editColorSwatch: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  editColorSwatchSelected: { borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
+  editColorSwatch: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  editColorSwatchSelected: { borderWidth: 3, borderColor: c.white, shadowColor: c.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
   editSaveBtn: { marginTop: 24, backgroundColor: c.primary, borderRadius: 6, paddingVertical: 15, alignItems: 'center' },
   editSaveBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 16 },
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', shadowColor: c.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },

@@ -17,6 +17,8 @@ import AvatarInitials from '../../components/AvatarInitials';
 import ActivityMap from '../../components/ActivityMap';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { Text } from '../../components/Typography';
+import { success, tap } from '../../utils/haptics';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithActivityDetail = {
@@ -42,7 +44,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
 
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const d = await getActivity(activityId);
       setActivity(d);
@@ -53,20 +55,24 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activityId]);
   // Reload whenever the screen comes back into view.
-  useFocusEffect(useCallback(() => { load(); }, [activityId]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   // Resolve participant uids to real profile names (like PodDetailScreen does).
+  // Keyed on the participant list itself, so a reload with the same people
+  // doesn't refetch their profiles.
+  const participantKey = activity?.participants.join('|');
   useEffect(() => {
-    if (!activity) return;
+    if (participantKey === undefined) return;
+    const participants = participantKey ? participantKey.split('|') : [];
     let cancelled = false;
     // One query for all participants; on failure names fall back to "Member".
-    getUserProfiles(activity.participants)
+    getUserProfiles(participants)
       .then((profiles) => { if (!cancelled) setParticipantProfiles(profiles); })
       .catch((err: unknown) => console.warn('Could not load participant profiles', err));
     return () => { cancelled = true; };
-  }, [activity?.participants.join('|')]);
+  }, [participantKey]);
 
   const s = makeStyles(colors);
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
@@ -78,7 +84,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
           <Text style={[s.loadErrorBtnText, { color: colors.primary }]}>Retry</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.loadErrorBtn}>
-          <Text style={[s.loadErrorBtnText, { color: colors.subtext }]}>Go back</Text>
+          <Text style={[s.loadErrorBtnText, { color: colors.subtext }]}>Go Back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -96,7 +102,11 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     setActionLoading(true);
     try {
       if (isParticipant && !isHost) await leaveActivity(activityId, uid);
-      else if (!isParticipant && !isPending) await requestJoinActivity(activityId, uid);
+      else if (!isParticipant && !isPending) {
+        void tap();
+        await requestJoinActivity(activityId, uid);
+        void success();
+      }
       await load();
     } catch (err: any) { Alert.alert('Error', err.message); }
     finally { setActionLoading(false); }
@@ -138,14 +148,14 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     if (isExpired) return <Text style={[s.statusText, { color: colors.subtext }]}>This activity has expired</Text>;
     if (isParticipant) return (
       <TouchableOpacity style={[s.actionBtn, s.deleteBtn]} onPress={handleAction}>
-        {actionLoading ? <ActivityIndicator color={colors.danger} /> : <Text style={s.deleteBtnText}>Leave activity</Text>}
+        {actionLoading ? <ActivityIndicator color={colors.danger} /> : <Text style={s.deleteBtnText}>Leave Activity</Text>}
       </TouchableOpacity>
     );
     if (isPending) return <Text style={[s.statusText, { color: colors.warning }]}>Request Pending…</Text>;
     if (isFull) return <Text style={[s.statusText, { color: colors.subtext }]}>Activity is Full</Text>;
     return (
       <TouchableOpacity style={[s.actionBtn, { backgroundColor: colors.primary }]} onPress={handleAction}>
-        {actionLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.actionBtnText}>Request to join</Text>}
+        {actionLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.actionBtnText}>Request to Join</Text>}
       </TouchableOpacity>
     );
   };
@@ -153,9 +163,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={[s.hero, { backgroundColor: colors.ink }]}>
-        <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()} accessibilityLabel="Back">
-          <Ionicons name="arrow-back" size={24} color={colors.onInk} />
-        </TouchableOpacity>
+        <BackButton style={s.backBtn} onPress={() => navigation.goBack()} color={colors.onInk} />
         <View style={s.heroContent}>
           <CategoryChip label={activity.category} selected small />
           <Text style={s.heroTitle}>{activity.title}</Text>
@@ -254,7 +262,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   loadErrorBtn: { paddingHorizontal: 28, paddingVertical: 10 },
   loadErrorBtnText: { fontWeight: '700', fontSize: 15 },
   hero: { paddingBottom: 24, paddingTop: 8 },
-  backBtn: { padding: 16 },
+  // marginLeft must be explicit: it outranks `margin` and BackButton sets -8.
+  backBtn: { margin: 8, marginLeft: 8 },
   heroContent: { paddingHorizontal: 20, gap: 10 },
   heroTitle: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.onInk, marginTop: 8, lineHeight: 36 },
   scroll: { padding: 20, paddingBottom: 40 },

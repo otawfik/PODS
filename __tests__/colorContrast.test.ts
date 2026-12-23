@@ -1,0 +1,45 @@
+import { darkTheme, lightTheme, ThemeColors } from '../src/constants/colors';
+
+// WCAG 2.1 relative luminance and contrast ratio.
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+describe.each([
+  ['light', lightTheme],
+  ['dark', darkTheme],
+] as [string, ThemeColors][])('%s theme', (_name, c) => {
+  it('text field edges reach 3:1 against the field and the page (WCAG 1.4.11)', () => {
+    expect(contrast(c.inputBorder, c.inputBackground)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.inputBorder, c.background)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each([
+    ['text', 'background'],
+    ['subtext', 'background'],
+    ['subtext', 'card'],
+    ['onPrimary', 'primary'],
+    ['onInk', 'ink'],
+    ['onStatus', 'danger'],
+    ['onStatus', 'success'],
+    ['tabBarInactive', 'tabBarBackground'],
+  ] as [keyof ThemeColors, keyof ThemeColors][])('%s on %s reaches 4.5:1', (fg, bg) => {
+    expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('banner colors', () => {
+  it('each has a spoken name, so VoiceOver does not read hex codes', () => {
+    const { PodBannerColors, PodBannerColorNames } = jest.requireActual('../src/constants/colors');
+    for (const color of PodBannerColors) {
+      expect(PodBannerColorNames[color]).toMatch(/^[A-Z][a-z]+$/);
+    }
+  });
+});

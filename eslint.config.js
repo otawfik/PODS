@@ -15,6 +15,11 @@ module.exports = defineConfig([
     languageOptions: { globals: { jest: 'readonly' } },
   },
   {
+    // jest.mock() factories are hoisted above imports, so they must use require().
+    files: ['__tests__/**'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     // Deno Edge Functions: npm: specifiers and the Deno global.
     files: ['supabase/functions/**/*.ts'],
     languageOptions: { globals: { Deno: 'readonly' } },

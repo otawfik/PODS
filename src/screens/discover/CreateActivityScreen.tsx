@@ -14,6 +14,8 @@ import { createActivity } from '../../services/activities';
 import CategoryChip from '../../components/CategoryChip';
 import LocationPicker from '../../components/LocationPicker';
 import { Text, TextInput } from '../../components/Typography';
+import { success } from '../../utils/haptics';
+import CloseButton from '../../components/CloseButton';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithCreateActivity = { CreateActivity: { podId?: string }; [key: string]: object | undefined };
@@ -53,6 +55,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
         ? { ...location, name: location.name.trim() || location.address || 'Pinned location' }
         : null;
       await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: addHours(startHours), expiresAt: addHours(startHours + durationHours), maxParticipants, visibility, autoApprove, hostId: userProfile.uid, location: pinned }, userProfile.uid);
+      void success();
       navigation.goBack();
     } catch (err: any) { Alert.alert('Error', err.message); }
     finally { setLoading(false); }
@@ -64,9 +67,9 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
     <SafeAreaView style={s.container} edges={['top']}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <View style={s.navHeader}>
-          <TouchableOpacity onPress={() => navigation.goBack()}><Ionicons name="close" size={26} color={colors.text} /></TouchableOpacity>
+          <CloseButton onPress={() => navigation.goBack()} />
           <Text style={s.navTitle}>Create Activity</Text>
-          <TouchableOpacity onPress={handleCreate} disabled={loading}>
+          <TouchableOpacity onPress={handleCreate} disabled={loading} accessibilityRole="button" style={s.headerAction}>
             {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={s.postBtn}>Post</Text>}
           </TouchableOpacity>
         </View>
@@ -99,7 +102,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
             <View style={s.customTagRow}>
               <TextInput style={s.customTagInput} placeholder="Add custom tag..." placeholderTextColor={colors.subtext}
                 value={customTag} onChangeText={setCustomTag} onSubmitEditing={addCustomTag} />
-              <TouchableOpacity style={s.addTagBtn} onPress={addCustomTag}>
+              <TouchableOpacity accessibilityRole="button" style={s.addTagBtn} onPress={addCustomTag} accessibilityLabel="Add tag">
                 <Ionicons name="add" size={20} color={colors.primary} />
               </TouchableOpacity>
             </View>
@@ -115,11 +118,11 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
             <View key={label} style={s.field}>
               <Text style={s.label}>{label}</Text>
               <View style={s.stepperRow}>
-                <TouchableOpacity style={s.stepBtn} onPress={() => set(Math.max(min, val - 1))}>
+                <TouchableOpacity accessibilityRole="button" style={s.stepBtn} onPress={() => set(Math.max(min, val - 1))} accessibilityLabel={`Decrease ${label}`}>
                   <Ionicons name="remove" size={20} color={colors.primary} />
                 </TouchableOpacity>
                 <Text style={s.stepValue}>{val}{label.includes('hours') || label.includes('Starts') ? 'h' : ''}</Text>
-                <TouchableOpacity style={s.stepBtn} onPress={() => set(max ? Math.min(max, val + 1) : val + 1)}>
+                <TouchableOpacity accessibilityRole="button" style={s.stepBtn} onPress={() => set(max ? Math.min(max, val + 1) : val + 1)} accessibilityLabel={`Increase ${label}`}>
                   <Ionicons name="add" size={20} color={colors.primary} />
                 </TouchableOpacity>
                 {hint && <Text style={s.stepHint}>{hint}</Text>}
@@ -151,7 +154,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
               <Text style={s.switchLabel}>Auto-Approve</Text>
               <Text style={s.switchSub}>Skip join requests for pod members</Text>
             </View>
-            <Switch value={autoApprove} onValueChange={setAutoApprove} trackColor={{ true: colors.primary }} thumbColor="#FFFFFF" />
+            <Switch value={autoApprove} onValueChange={setAutoApprove} trackColor={{ true: colors.primary }} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -160,6 +163,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
 }
 
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
+  headerAction: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
   container: { flex: 1, backgroundColor: c.background },
   navHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.border },
   navTitle: { fontFamily: FONTS.display, fontSize: 17, fontWeight: '700', color: c.text },
@@ -168,14 +172,14 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   field: { marginBottom: 24 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 10 },
   fieldHint: { fontSize: 12, color: c.subtext, marginTop: -6, marginBottom: 10 },
-  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   tagChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 4, borderWidth: 1.5, borderColor: c.border, marginRight: 8, marginBottom: 8 },
   tagChipSelected: { backgroundColor: c.primary, borderColor: c.primary },
   tagChipText: { fontSize: 12, color: c.subtext, fontWeight: '500' },
   tagChipTextSelected: { color: c.onPrimary },
   customTagRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
-  customTagInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: c.text, borderWidth: 1.5, borderColor: c.border, marginRight: 8 },
+  customTagInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder, marginRight: 8 },
   addTagBtn: { width: 40, height: 40, borderRadius: 6, backgroundColor: c.primaryGlow, alignItems: 'center', justifyContent: 'center' },
   stepperRow: { flexDirection: 'row', alignItems: 'center' },
   stepBtn: { width: 40, height: 40, borderRadius: 6, backgroundColor: c.primaryGlow, alignItems: 'center', justifyContent: 'center' },

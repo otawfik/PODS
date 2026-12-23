@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View, StyleSheet, TouchableOpacity, SafeAreaView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
@@ -13,6 +13,7 @@ import {
   resetPasswordWithCode,
 } from '../../services/auth';
 import { Text, TextInput } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'> };
@@ -23,15 +24,22 @@ export default function LoginScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  // Password reset: after "Forgot password?" the user enters the emailed code
+  // Password reset: after "Forgot Password?" the user enters the emailed code
   // and a new password on this same screen.
   const [resetEmail, setResetEmail] = useState<string | null>(null);
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [resetting, setResetting] = useState(false);
 
+  // The button and the keyboard's "go" key can both fire before the
+  // loading state re-renders; the ref lets only the first one through.
+  const submitting = useRef(false);
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
   const handleLogin = async () => {
+    if (submitting.current) return;
     if (!email.trim() || !password) return Alert.alert('Error', 'Please fill in all fields');
+    submitting.current = true;
     setLoading(true);
     try {
       await loginUser(email.trim().toLowerCase(), password);
@@ -43,6 +51,7 @@ export default function LoginScreen({ navigation }: Props) {
         Alert.alert('Login Failed', err.message);
       }
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   };
@@ -50,7 +59,7 @@ export default function LoginScreen({ navigation }: Props) {
   const handleForgotPassword = async () => {
     const target = email.trim().toLowerCase();
     if (!target) {
-      Alert.alert('Enter your email', 'Type your account email above, then tap "Forgot password?"');
+      Alert.alert('Enter your email', 'Type your account email above, then tap "Forgot Password?"');
       return;
     }
     try {
@@ -86,9 +95,7 @@ export default function LoginScreen({ navigation }: Props) {
       <SafeAreaView style={s.container}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-            <TouchableOpacity onPress={() => setResetEmail(null)} style={s.backBtn}>
-              <Text style={s.backBtnText}>← Back to login</Text>
-            </TouchableOpacity>
+            <BackButton onPress={() => setResetEmail(null)} color={colors.primary} style={s.backBtn} />
             <Text style={s.title}>Reset Password</Text>
             <Text style={s.subtitle}>Enter the code we sent to {resetEmail} and choose a new password.</Text>
 
@@ -102,14 +109,15 @@ export default function LoginScreen({ navigation }: Props) {
             <View style={s.field}>
               <Text style={s.label}>New password</Text>
               <TextInput style={s.input} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
-                value={newPassword} onChangeText={setNewPassword} secureTextEntry />
+                value={newPassword} onChangeText={setNewPassword} secureTextEntry
+              accessibilityLabel="New password" textContentType="newPassword" autoComplete="new-password" />
             </View>
 
             <TouchableOpacity style={[s.submitBtn, resetting && s.submitBtnDisabled]} onPress={handleResetPassword} disabled={resetting}>
               {resetting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Set New Password</Text>}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink}>
+            <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink} accessibilityRole="button">
               <Text style={s.forgotLinkText}>Resend code</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -122,33 +130,35 @@ export default function LoginScreen({ navigation }: Props) {
     <SafeAreaView style={s.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <View style={s.content}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-            <Text style={s.backBtnText}>← Back</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} color={colors.primary} style={s.backBtn} />
           <Text style={s.title}>Welcome Back</Text>
           <Text style={s.subtitle}>Sign in to your account</Text>
 
           <View style={s.field}>
             <Text style={s.label}>Email</Text>
             <TextInput style={s.input} placeholder="you@university.edu" placeholderTextColor={colors.subtext}
-              value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+              value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"
+              accessibilityLabel="Email" textContentType="username" autoComplete="email" returnKeyType="next"
+              submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
           </View>
 
           <View style={s.field}>
             <Text style={s.label}>Password</Text>
-            <TextInput style={s.input} placeholder="Your password" placeholderTextColor={colors.subtext}
-              value={password} onChangeText={setPassword} secureTextEntry />
+            <TextInput ref={passwordRef} style={s.input} placeholder="Your password" placeholderTextColor={colors.subtext}
+              value={password} onChangeText={setPassword} secureTextEntry
+              accessibilityLabel="Password" textContentType="password" autoComplete="current-password"
+              returnKeyType="go" onSubmitEditing={handleLogin} />
           </View>
 
-          <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleLogin} disabled={loading}>
+          <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleLogin} disabled={loading} accessibilityRole="button">
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Log In</Text>}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink}>
-            <Text style={s.forgotLinkText}>Forgot password?</Text>
+          <TouchableOpacity onPress={handleForgotPassword} style={s.forgotLink} accessibilityRole="button">
+            <Text style={s.forgotLinkText}>Forgot Password?</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.registerLink}>
+          <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.registerLink} accessibilityRole="button">
             <Text style={s.registerLinkText}>Don&apos;t have an account? <Text style={s.registerLinkBold}>Sign Up</Text></Text>
           </TouchableOpacity>
         </View>
@@ -160,19 +170,18 @@ export default function LoginScreen({ navigation }: Props) {
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.background },
   content: { flexGrow: 1, padding: 24 },
-  backBtn: { marginBottom: 32 },
-  backBtnText: { fontSize: 16, color: c.primary, fontWeight: '500' },
+  backBtn: { alignSelf: 'flex-start', marginBottom: 32 },
   title: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.text, marginBottom: 6 },
   subtitle: { fontSize: 16, color: c.subtext, marginBottom: 40 },
   field: { marginBottom: 20 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 8 },
-  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
   submitBtn: { backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },
   submitBtnDisabled: { opacity: 0.6 },
   submitBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 17 },
-  forgotLink: { alignItems: 'center', marginBottom: 20 },
+  forgotLink: { alignItems: 'center', justifyContent: 'center', minHeight: 44, marginBottom: 8 },
   forgotLinkText: { color: c.primary, fontSize: 14, fontWeight: '600' },
-  registerLink: { alignItems: 'center' },
+  registerLink: { alignItems: 'center', justifyContent: 'center', minHeight: 44 },
   registerLinkText: { color: c.subtext, fontSize: 15 },
   registerLinkBold: { color: c.primary, fontWeight: '700' },
 });

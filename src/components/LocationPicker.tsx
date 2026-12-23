@@ -134,7 +134,7 @@ export default function LocationPicker({ value, onChange }: Props) {
           maxLength={120}
           accessibilityLabel="Activity location"
         />
-        <TouchableOpacity style={s.searchBtn} onPress={search} disabled={busy !== null} accessibilityLabel="Find on map">
+        <TouchableOpacity accessibilityRole="button" style={s.searchBtn} onPress={search} disabled={busy !== null} accessibilityLabel="Find on map">
           {busy === 'search' ? <ActivityIndicator size="small" color={colors.primary} /> : <Ionicons name="search" size={18} color={colors.primary} />}
         </TouchableOpacity>
       </View>
@@ -183,7 +183,7 @@ export default function LocationPicker({ value, onChange }: Props) {
               <Text style={s.previewAddress} numberOfLines={2}>{value.address ?? 'Finding address…'}</Text>
               <Text style={s.previewHint}>Drag the pin or tap the map to fine-tune.</Text>
             </View>
-            <TouchableOpacity onPress={clear} accessibilityLabel="Remove location" style={s.removeBtn}>
+            <TouchableOpacity accessibilityRole="button" onPress={clear} accessibilityLabel="Remove location" style={s.removeBtn}>
               <Text style={s.removeText}>Remove</Text>
             </TouchableOpacity>
           </View>
@@ -194,12 +194,12 @@ export default function LocationPicker({ value, onChange }: Props) {
 }
 
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
-  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBackground, borderRadius: 12, borderWidth: 1.5, borderColor: c.border, paddingLeft: 12 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBackground, borderRadius: 12, borderWidth: 1.5, borderColor: c.inputBorder, paddingLeft: 12 },
   searchIcon: { marginRight: 6 },
   searchInput: { flex: 1, paddingVertical: 13, fontSize: 16, color: c.text },
   searchBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   optionsRow: { flexDirection: 'row', gap: 16, marginTop: 10 },
-  optionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, minHeight: 32 },
+  optionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, minHeight: 44 },
   optionText: { fontSize: 14, fontWeight: '600', color: c.primary },
   notice: { fontSize: 13, color: c.subtext, marginTop: 8, lineHeight: 18 },
   link: { color: c.primary, fontWeight: '600' },

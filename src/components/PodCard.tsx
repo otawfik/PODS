@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { FONTS } from '../constants/typography';
 import { Pod } from '../types';
 import { Text } from './Typography';
+import PressableScale from './PressableScale';
 
 interface Props {
   pod: Pod;
@@ -19,9 +20,33 @@ interface Props {
 export default function PodCard({ pod, isMember = false, onPress, onJoin, reason }: Props) {
   const { colors } = useTheme();
   const s = makeStyles(colors);
+  // VoiceOver reads the card as one element and can't reach the button
+  // inside it, so the same action is offered on the card (swipe up/down).
+  const joinAction = !isMember && onJoin ? [{ name: 'join', label: 'Join Pod' }] : undefined;
+  // Spoken instead of the card's text, so VoiceOver doesn't read the join
+  // button's words on an element whose double-tap opens the pod.
+  const spokenLabel = [
+    pod.name,
+    pod.category,
+    pod.visibility === 'private' ? 'private' : null,
+    `${pod.memberCount} ${pod.memberCount === 1 ? 'member' : 'members'}`,
+    isMember ? 'you’re a member' : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <TouchableOpacity style={s.card} onPress={onPress} activeOpacity={0.8}>
+    <PressableScale
+      style={s.card}
+      onPress={onPress}
+      scaleTo={0.98}
+      accessibilityLabel={spokenLabel}
+      accessibilityHint="Opens the pod"
+      accessibilityActions={joinAction}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'join') onJoin?.();
+      }}
+    >
       <View style={[s.rule, { backgroundColor: pod.bannerColor }]} />
       <View style={s.content}>
         <Text style={s.category}>
@@ -38,14 +63,14 @@ export default function PodCard({ pod, isMember = false, onPress, onJoin, reason
         <View style={s.footer}>
           <Text style={s.members}>{pod.memberCount} {pod.memberCount === 1 ? 'member' : 'members'}</Text>
           {!isMember && onJoin && (
-            <TouchableOpacity style={s.joinBtn} onPress={onJoin} accessibilityRole="button">
-              <Text style={s.joinBtnText}>Join pod</Text>
-            </TouchableOpacity>
+            <PressableScale style={s.joinBtn} onPress={onJoin} haptic="tap" accessibilityLabel={`Join ${pod.name}`}>
+              <Text style={s.joinBtnText}>Join Pod</Text>
+            </PressableScale>
           )}
           {isMember && <Text style={s.memberText}>Member ✓</Text>}
         </View>
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
@@ -69,7 +94,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   reasonText: { flex: 1, fontSize: 13, lineHeight: 18, color: c.text },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
   members: { fontSize: 13, color: c.subtext },
-  joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 14, minHeight: 36, justifyContent: 'center' },
+  joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   joinBtnText: { color: c.primary, fontWeight: '700', fontSize: 13 },
   memberText: { fontWeight: '700', fontSize: 13, color: c.success },
 });
