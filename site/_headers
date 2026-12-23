@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers. The site loads nothing from other
+# Response headers for the podsapp Workers static-assets project. The site loads nothing from other
 # domains, so the CSP allows only this origin. If you ever add an outside
 # script, font or analytics, the CSP and the privacy policy both need updating.
 /*
