@@ -12,6 +12,7 @@ import { getUserProfiles } from '../../services/auth';
 import { User, Activity } from '../../types';
 import AvatarInitials from '../../components/AvatarInitials';
 import { Text } from '../../components/Typography';
+import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithJoinRequests = { JoinRequests: { activityId: string; activityTitle: string }; [key: string]: object | undefined };
@@ -28,7 +29,7 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const act = await getActivity(activityId);
     setActivity(act);
     if (act) {
@@ -37,10 +38,10 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
       setRequesters(act.pendingRequests.map((uid) => byId[uid]).filter((u): u is User => !!u));
     }
     setLoading(false);
-  };
+  }, [activityId]);
 
   // Reload whenever the screen comes back into view.
-  useFocusEffect(useCallback(() => { load(); }, [activityId]));
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const handleApprove = async (userId: string) => {
     setProcessingId(userId);
@@ -61,9 +62,7 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={s.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <View style={s.headerInfo}>
           <Text style={s.title}>Join Requests</Text>
           <Text style={s.subtitle} numberOfLines={1}>{activityTitle}</Text>
@@ -86,10 +85,10 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
             </View>
             {processingId === item.uid ? <ActivityIndicator color={colors.primary} /> : (
               <View style={s.actions}>
-                <TouchableOpacity style={s.rejectBtn} onPress={() => handleReject(item.uid)}>
+                <TouchableOpacity accessibilityRole="button" style={s.rejectBtn} onPress={() => handleReject(item.uid)} accessibilityLabel={`Decline ${item.displayName}`}>
                   <Ionicons name="close" size={20} color={colors.danger} />
                 </TouchableOpacity>
-                <TouchableOpacity style={[s.approveBtn, { backgroundColor: colors.success }]} onPress={() => handleApprove(item.uid)}>
+                <TouchableOpacity accessibilityRole="button" style={[s.approveBtn, { backgroundColor: colors.success }]} onPress={() => handleApprove(item.uid)} accessibilityLabel={`Approve ${item.displayName}`}>
                   <Ionicons name="checkmark" size={20} color={colors.onStatus} />
                 </TouchableOpacity>
               </View>

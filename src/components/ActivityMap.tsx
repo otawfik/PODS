@@ -76,7 +76,7 @@ export default function ActivityMap({ location, accentColor }: Props) {
     <View>
       <View style={s.placeRow}>
         <View style={[s.pinBadge, { backgroundColor: accentColor }]}>
-          <Ionicons name="location" size={18} color="#FFFFFF" />
+          <Ionicons name="location" size={18} color={colors.white} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.placeName}>{title}</Text>

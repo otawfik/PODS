@@ -15,7 +15,7 @@ export default function AvatarInitials({ name, size = 40, backgroundColor }: Pro
   const { colors } = useTheme();
   // Default to navy ink; callers pass a category/banner color for variety.
   const bg = backgroundColor ?? colors.ink;
-  const fg = backgroundColor ? '#FFFFFF' : colors.onInk;
+  const fg = backgroundColor ? colors.white : colors.onInk;
   const initials = name
     .split(' ')
     .map((w) => w[0])

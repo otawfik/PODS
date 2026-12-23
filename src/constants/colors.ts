@@ -29,6 +29,8 @@ export interface ThemeColors {
   black: string;
   shadow: string;
   inputBackground: string;
+  /** Text field edge: 3:1 against the field and the page (WCAG 1.4.11). */
+  inputBorder: string;
   primaryGlow: string;
   tabBarBackground: string;
   tabBarInactive: string;
@@ -54,6 +56,7 @@ export const lightTheme: ThemeColors = {
   black: '#000000',
   shadow: 'rgba(31,42,68,0.08)',
   inputBackground: '#FFFDF8',
+  inputBorder: '#888A91',
   primaryGlow: 'rgba(176,68,37,0.10)',
   tabBarBackground: '#F6F1E7',
   tabBarInactive: '#666B7D',
@@ -79,6 +82,7 @@ export const darkTheme: ThemeColors = {
   black: '#000000',
   shadow: 'rgba(0,0,0,0.4)',
   inputBackground: '#1A2234',
+  inputBorder: '#666D82',
   primaryGlow: 'rgba(232,131,95,0.14)',
   tabBarBackground: '#121826',
   tabBarInactive: '#8C92A3',
@@ -99,3 +103,17 @@ export const PodBannerColors = [
   '#1F2A44', '#B04425', '#4F6B47', '#2F5D8A', '#9A6416',
   '#6E4A7E', '#2C6E6F', '#7A3B2E', '#3E4C6E', '#5E6475',
 ];
+
+/** What VoiceOver says for each banner color in the color pickers. */
+export const PodBannerColorNames: Record<string, string> = {
+  '#1F2A44': 'Navy',
+  '#B04425': 'Brick',
+  '#4F6B47': 'Moss',
+  '#2F5D8A': 'Blue',
+  '#9A6416': 'Ochre',
+  '#6E4A7E': 'Plum',
+  '#2C6E6F': 'Teal',
+  '#7A3B2E': 'Rust',
+  '#3E4C6E': 'Slate',
+  '#5E6475': 'Gray',
+};

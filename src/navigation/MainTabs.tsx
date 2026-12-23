@@ -23,9 +23,6 @@ export default function MainTabs() {
           backgroundColor: colors.tabBarBackground,
           borderTopColor: colors.text,
           borderTopWidth: 1,
-          height: 88,
-          paddingBottom: 28,
-          paddingTop: 10,
         },
         tabBarLabelStyle: {
           fontSize: 11,

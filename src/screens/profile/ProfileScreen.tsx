@@ -64,7 +64,7 @@ export default function ProfileScreen() {
     finally { setSaving(false); }
   };
 
-  const handleLogout = () => Alert.alert('Log Out', 'Are you sure?', [
+  const handleLogout = () => Alert.alert('Log out of Pods?', 'You’ll need your college email and password to log back in.', [
   { text: 'Cancel', style: 'cancel' },
   { 
     text: 'Log Out', 
@@ -86,10 +86,10 @@ export default function ProfileScreen() {
       <View style={s.header}>
         <Text style={s.title}>Profile</Text>
         <View style={s.headerActions}>
-          <TouchableOpacity onPress={toggleTheme} style={s.iconBtn}>
+          <TouchableOpacity accessibilityRole="button" onPress={toggleTheme} style={s.iconBtn} accessibilityLabel={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
             <Ionicons name={isDark ? 'sunny' : 'moon'} size={22} color={colors.primary} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleLogout} style={s.iconBtn}>
+          <TouchableOpacity accessibilityRole="button" onPress={handleLogout} style={s.iconBtn} accessibilityLabel="Log out">
             <Ionicons name="log-out-outline" size={24} color={colors.danger} />
           </TouchableOpacity>
         </View>
@@ -264,7 +264,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   sectionTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: c.subtext, marginBottom: 12 },
   bioText: { fontSize: 15, color: c.text, lineHeight: 22 },
   bioInput: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: c.text, borderWidth: 1.5, borderColor: c.primary, height: 90, textAlignVertical: 'top' },
-  textInput: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: c.text, borderWidth: 1.5, borderColor: c.border },
+  textInput: { backgroundColor: c.inputBackground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1.5, borderColor: c.border },
   chipOn: { backgroundColor: c.primaryGlow, borderColor: c.primary },

@@ -133,7 +133,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) =>
       fontSize: 15,
       color: c.text,
       borderWidth: 1.5,
-      borderColor: c.border,
+      borderColor: c.inputBorder,
     },
     inputError: { borderColor: c.danger },
     error: { fontSize: 13, color: c.danger, marginTop: 8 },

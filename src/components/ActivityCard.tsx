@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { Activity } from '../types';
 import { FONTS } from '../constants/typography';
 import { countdown, dayLabel, timeParts } from '../utils/dates';
 import { Text } from './Typography';
+import PressableScale from './PressableScale';
 
 interface Props {
   activity: Activity;
@@ -35,6 +36,33 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
   const isExpired = activity.status === 'expired' || left === 'Expired';
   const { time, period } = timeParts(activity.startTime);
   const s = makeStyles(colors);
+  // VoiceOver reads the card as one element and can't reach the button
+  // inside it, so the same action is offered on the card (swipe up/down).
+  const canRequestJoin = !isHost && !isExpired && !isParticipant && !isPending && !isFull;
+  const joinAction = canRequestJoin ? [{ name: 'requestJoin', label: 'Request to Join' }] : undefined;
+  const statusText = isHost
+    ? 'You’re hosting'
+    : isExpired
+      ? 'Ended'
+      : isParticipant
+        ? 'Going'
+        : isPending
+          ? 'Request pending'
+          : isFull
+            ? 'Full'
+            : null;
+  // Spoken instead of the card's text, so VoiceOver doesn't read the join
+  // button's words on an element whose double-tap opens the details.
+  const spokenLabel = [
+    activity.title,
+    `${dayLabel(activity.startTime)} ${time}${period ? ` ${period}` : ''}`,
+    `hosted by ${activity.hostName}`,
+    `${activity.currentParticipants} of ${activity.maxParticipants} going`,
+    !isExpired ? `ends in ${left}` : null,
+    statusText,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   const renderStatus = () => {
     if (isHost) return <Text style={[s.status, { color: colors.subtext }]}>You’re hosting</Text>;
@@ -43,14 +71,24 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
     if (isPending) return <Text style={[s.status, { color: colors.warning }]}>Request pending</Text>;
     if (isFull) return <Text style={[s.status, { color: colors.subtext }]}>Full</Text>;
     return (
-      <TouchableOpacity style={s.joinBtn} onPress={onRequestJoin} accessibilityRole="button">
-        <Text style={s.joinBtnText}>Request to join</Text>
-      </TouchableOpacity>
+      <PressableScale style={s.joinBtn} onPress={onRequestJoin} haptic="tap" accessibilityLabel="Request to Join">
+        <Text style={s.joinBtnText}>Request to Join</Text>
+      </PressableScale>
     );
   };
 
   return (
-    <TouchableOpacity style={s.row} onPress={onPress} activeOpacity={0.7}>
+    <PressableScale
+      style={s.row}
+      onPress={onPress}
+      scaleTo={0.98}
+      accessibilityLabel={spokenLabel}
+      accessibilityHint="Opens details"
+      accessibilityActions={joinAction}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'requestJoin') onRequestJoin();
+      }}
+    >
       <View style={s.timeCol}>
         <Text style={s.time}>{time}</Text>
         {!!period && <Text style={s.period}>{period}</Text>}
@@ -72,7 +110,7 @@ export default function ActivityCard({ activity, currentUserId, onPress, onReque
         )}
         <View style={s.footer}>{renderStatus()}</View>
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
@@ -84,10 +122,10 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   body: { flex: 1 },
   kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: c.primary },
   title: { fontFamily: FONTS.display, fontSize: 19, fontWeight: '600', color: c.text, marginTop: 2, marginBottom: 4, lineHeight: 24 },
-  meta: { fontSize: 13, color: c.subtext, flexShrink: 1 },
+  meta: { fontSize: 13, color: c.subtext, flexShrink: 1, fontVariant: ['tabular-nums'] },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   footer: { marginTop: 10, alignItems: 'flex-start' },
-  joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 12, paddingVertical: 7, minHeight: 36, justifyContent: 'center' },
+  joinBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 4, paddingHorizontal: 14, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
   joinBtnText: { color: c.primary, fontWeight: '700', fontSize: 13 },
   status: { fontWeight: '600', fontSize: 13 },
 });
