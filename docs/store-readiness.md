@@ -23,7 +23,7 @@
 
 ## Open before submission
 **Blocking**
-- Run the content-filter migration on the Supabase project (confirm in SQL Editor).
+- Run the content-filter migrations on the Supabase project (confirm in SQL Editor), then `20261222000000_chat_expiry_grace.sql` (activity chats lock at expiry and are deleted 24 h later).
 - Deploy `site/` to Cloudflare Pages and attach `podsapp.app`; App Store Connect needs the Privacy Policy and Support URLs live.
 - Apple Developer Program enrollment ($99/yr, individual) confirmed active.
 - App icon: `assets/icon.png`, splash and Android adaptive icons are still the Expo template defaults (1024×1024, no transparency for iOS).

@@ -15,6 +15,7 @@ import { activityChatKey, setActiveChat } from '../../services/notifications';
 import MessageBubble from '../../components/MessageBubble';
 import DaySeparator from '../../components/DaySeparator';
 import { buildChatItems } from '../../utils/chatLayout';
+import { isChatGone } from '../../utils/chatExpiry';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import KeyboardAwareView from '../../components/KeyboardAwareView';
 import { Text, TextInput } from '../../components/Typography';
@@ -92,6 +93,7 @@ export default function ChatScreen({ navigation, route }: Props) {
   const activityTitle = details?.title ?? '';
   const expiresAt = details?.expiresAt ?? null;
   const isExpired = expiresAt ? new Date(expiresAt) <= new Date() : false;
+  const isGone = expiresAt ? isChatGone(expiresAt) : false;
 
   // Re-render every 30 s so the countdown (and the expired lock) stay current.
   const [, setTick] = useState(0);
@@ -136,14 +138,16 @@ export default function ChatScreen({ navigation, route }: Props) {
 
   const s = makeStyles(colors);
 
-  if (!details) {
+  if (!details || isGone) {
     return (
       <SafeAreaView style={s.container} edges={['top']}>
         <View style={s.header}>
           <BackButton onPress={() => navigation.goBack()} style={s.backBtn} />
         </View>
         <View style={s.loadState}>
-          {loadError ? (
+          {isGone ? (
+            <Text style={s.loadErrorText}>This chat is no longer available.</Text>
+          ) : loadError ? (
             <>
               <Text style={s.loadErrorText}>{loadError}</Text>
               <TouchableOpacity onPress={retryLoad} style={s.retryBtn}>
@@ -197,7 +201,7 @@ export default function ChatScreen({ navigation, route }: Props) {
         {isExpired ? (
           <View style={[s.expiredBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
             <Ionicons name="lock-closed" size={16} color={colors.subtext} />
-            <Text style={[s.expiredBarText, { color: colors.subtext }]}>This chat has expired and is now locked</Text>
+            <Text style={[s.expiredBarText, { color: colors.subtext }]}>This activity has ended. Its chat disappears 24 hours after the end.</Text>
           </View>
         ) : (
           <>

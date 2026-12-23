@@ -101,6 +101,22 @@ describe('MessagesScreen', () => {
     warn.mockRestore();
   });
 
+  it('drops a chat 24 hours after its activity expires', async () => {
+    const endedAgo = (hours: number) => ({
+      status: 'expired' as const,
+      expiresAt: new Date(Date.now() - hours * HOUR).toISOString(),
+    });
+    loadActivities.mockResolvedValue([
+      activity('a1', 'Ended yesterday', endedAgo(23)),
+      activity('a2', 'Long gone', endedAgo(25)),
+    ]);
+    loadPreviews.mockResolvedValue({});
+    await render(<MessagesScreen navigation={navigation} />);
+    await waitFor(() => expect(screen.getByText('Ended yesterday')).toBeTruthy());
+    expect(screen.queryByText('Long gone')).toBeNull();
+    expect(loadPreviews).toHaveBeenCalledWith(['a1']);
+  });
+
   it('marks an expired chat as locked and shows the empty state with no chats', async () => {
     loadActivities.mockResolvedValue([
       activity('a1', 'Old session', {

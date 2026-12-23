@@ -277,7 +277,7 @@ test('only the host approves, and capacity is enforced', async () => {
 // Expiry job
 // ---------------------------------------------------------------------------
 
-test('expire_due_activities expires past activities and clears their chat', async () => {
+test('expire_due_activities expires past activities and keeps their chat for now', async () => {
   const podId = await asUser(
     ids.alice,
     async () =>
@@ -321,7 +321,7 @@ test('expire_due_activities expires past activities and clears their chat', asyn
   const msgs = await one(`select count(*)::int as c from public.messages where activity_id = $1`, [
     pastId,
   ]);
-  assert.equal(msgs.c, 0);
+  assert.equal(msgs.c, 1); // purged 24 h later: chat-expiry.test.mjs
 });
 
 // ---------------------------------------------------------------------------

@@ -142,7 +142,7 @@ export function subscribeToPodMessages(
 }
 
 // Message cleanup on expiry/deletion now happens in the database
-// (expire_activity_if_needed and ON DELETE CASCADE), so there are no
+// (purge_expired_chats, 24 h after expiry, and ON DELETE CASCADE), so there are no
 // client-side delete helpers anymore.
 
 // ---------- Messages list ----------

@@ -13,6 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getActivitiesForPods } from '../../services/activities';
 import { ChatPreview, getChatPreviews } from '../../services/chat';
 import { listTime } from '../../utils/chatLayout';
+import { isChatGone } from '../../utils/chatExpiry';
 import { Text } from '../../components/Typography';
 import { FONTS } from '../../constants/typography';
 
@@ -40,7 +41,8 @@ export default function MessagesScreen({ navigation }: Props) {
     try {
       if (!userProfile) return;
       const all = await getActivitiesForPods(userProfile.podsJoined);
-      const mine = all.filter((a) => a.participants.includes(userProfile.uid));
+      // Only chats you're part of, until 24 h after the activity expires.
+      const mine = all.filter((a) => a.participants.includes(userProfile.uid) && !isChatGone(a.expiresAt));
       setChats(mine);
       // Previews are a nicety: the list still works without them.
       getChatPreviews(mine.map((a) => a.activityId))

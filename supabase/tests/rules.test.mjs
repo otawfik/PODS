@@ -365,7 +365,7 @@ test('an activity can be deleted by its host or a pod admin, and its chat goes t
   assert.equal(await activity(byCarol), undefined);
 });
 
-test('opening an overdue activity expires it and clears its chat', async () => {
+test('opening an overdue activity expires it and keeps its chat for now', async () => {
   const podId = await createPod(ids.alice, 'Ephemeral');
   const actId = await createActivity(ids.alice, podId);
   await asUser(ids.alice, () =>
@@ -389,7 +389,7 @@ test('opening an overdue activity expires it and clears its chat', async () => {
   const msgs = await one(`select count(*)::int as c from public.messages where activity_id = $1`, [
     actId,
   ]);
-  assert.equal(msgs.c, 0);
+  assert.equal(msgs.c, 1); // purged 24 h later: chat-expiry.test.mjs
 });
 
 // ---------------------------------------------------------------------------

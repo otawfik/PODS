@@ -102,7 +102,7 @@ export async function getActivity(activityId: string): Promise<Activity | null> 
   );
   if (!row) return null;
   const data = toActivity(row as ActivityRow);
-  // Auto-expire check. The server marks it expired and clears its chat.
+  // Auto-expire check. The server marks it expired, which locks its chat.
   if (data.status === 'active' && new Date(data.expiresAt) < new Date()) {
     const { data: status } = await supabase.rpc('expire_activity_if_needed', {
       p_activity_id: activityId,
