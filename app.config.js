@@ -14,6 +14,17 @@ export default {
     icon: "./assets/icon.png",
     plugins: [
       "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          // Matches lightTheme.background in src/constants/colors.ts
+          // (__tests__/appIcon.test.ts checks it). No dark variant: the app
+          // opens light whatever the phone's appearance setting.
+          image: "./assets/splash-icon.png",
+          imageWidth: 160,
+          backgroundColor: "#F6F1E7",
+        },
+      ],
       "expo-notifications",
       [
         "expo-location",
@@ -29,12 +40,14 @@ export default {
       ],
     ],
     userInterfaceStyle: "automatic",
-    splash: {
-      image: "./assets/splash-icon.png",
-      resizeMode: "contain",
-      backgroundColor: "#F6F1E7"
-    },
     ios: {
+      // "P." mark in the Campus Paper colours. Dark and tinted versions are
+      // used by iOS 18+ when the person picks those home screen styles.
+      icon: {
+        light: "./assets/icon.png",
+        dark: "./assets/icon-dark.png",
+        tinted: "./assets/icon-tinted.png",
+      },
       // Permanent once the first build is uploaded to App Store Connect.
       bundleIdentifier: "app.podsapp.pods",
       // Phone-only for v1: avoids iPad screenshots and iPad-specific review.
@@ -52,7 +65,7 @@ export default {
       // Permanent once the first build is uploaded to Google Play.
       package: "app.podsapp.pods",
       adaptiveIcon: {
-        backgroundColor: "#E6F4FE",
+        backgroundColor: "#F6F1E7",
         foregroundImage: "./assets/android-icon-foreground.png",
         backgroundImage: "./assets/android-icon-background.png",
         monochromeImage: "./assets/android-icon-monochrome.png"
