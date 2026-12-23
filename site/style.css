@@ -331,7 +331,8 @@ a:hover { text-decoration-thickness: 2px; }
 /* Launch */
 .launch { padding: 96px var(--gutter) 104px; display: grid; gap: 28px; justify-items: start; }
 .launch h2 { font-size: clamp(44px, 9vw, 104px); line-height: 0.95; max-width: 11em; }
-.launch p:not(.soon) { font-size: 19px; color: var(--sub); margin: 0; max-width: 34em; }
+.launch .byline { font-family: var(--display); font-style: italic; font-weight: 600; font-size: 19px; color: var(--accent); margin-top: -12px; }
+.launch p:not(.soon):not(.byline) { font-size: 19px; color: var(--sub); margin: 0; max-width: 34em; }
 
 /* ---------- Footer ---------- */
 .site-footer { padding: 0 0 48px; font-size: 15px; color: var(--sub); }

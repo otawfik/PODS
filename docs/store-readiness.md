@@ -5,7 +5,7 @@
 - **Support email:** `support@podsapp.app` → Cloudflare Email Routing → Christian's Gmail (receive only; catch-all disabled so unknown addresses bounce). Tested working.
 - **Bundle ID / package:** `app.podsapp.pods` (iOS and Android). Permanent after the first store upload.
 - **App name:** stays "Pods" for now. Known risks: an existing App Store app "Pods: Groups & Communities" (RAG Inc., general group app, 1 rating, last updated May) and the PODS storage brand. Plan: USPTO search + short trademark consult before public launch.
-- **Operator named in the policies:** "Christian Johnson and Omar Tawfik" (Christian's legal surname is Johnson). Age: **18+**. Governing law: Massachusetts.
+- **Operator named in the policies:** "Omar Tawfik and Christian Johnson" (Christian's legal surname is Johnson). Age: **18+**. Governing law: Massachusetts.
 - **Apple developer account:** individual (Christian or Omar) for now; App Transfer to the LLC later.
 - **LLC:** form where the founders actually operate. A Massachusetts LLC costs $500 to file plus $500 a year; forming elsewhere still requires foreign registration in the home state. Get a lawyer/CPA consult.
 - **Recommendations:** keyword ranking for now; Claude (`claude-haiku-5-5`) later, with a spend limit.
