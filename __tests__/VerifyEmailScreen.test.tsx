@@ -24,6 +24,14 @@ beforeEach(async () => {
   await render(<VerifyEmailScreen />);
 });
 
+/** Whether an element sits inside a scroll view (so a small screen can reach it). */
+const insideScrollView = (el: { parent: unknown }) => {
+  for (let node = el.parent as { type?: unknown; parent: unknown; props?: Record<string, unknown> } | null; node; node = node.parent as typeof node) {
+    if (node.type === 'RCTScrollView') return node.props ?? {};
+  }
+  return null;
+};
+
 const CODE_HINT = 'Enter the 6-digit code from the email.';
 const BAD_CODE = 'That code is wrong or has expired. Check the email or send a new code.';
 
@@ -68,4 +76,10 @@ it('clears a wrong-code error once a new code is sent', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
   await screen.findByText('New code sent to me@bu.edu.');
   expect(screen.queryByRole('alert', { name: BAD_CODE })).toBeNull();
+});
+
+it('scrolls, so the buttons and messages stay reachable on a small phone with the keyboard up', () => {
+  const scroller = insideScrollView(screen.getByRole('button', { name: 'Use a different account' }));
+  expect(scroller).not.toBeNull();
+  expect(scroller).toMatchObject({ keyboardShouldPersistTaps: 'handled' });
 });

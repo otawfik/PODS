@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import {
-  View, StyleSheet, TouchableOpacity, SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Platform,
+  View, StyleSheet, TouchableOpacity, SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { verifyEmailCode, resendVerificationCode } from '../../services/auth';
 import { Text, TextInput } from '../../components/Typography';
+import { useSingleFlight } from '../../hooks/useSingleFlight';
 import FieldError from '../../components/FieldError';
 import FormMessage from '../../components/FormMessage';
 import { FRIENDLY, friendlyError } from '../../utils/friendlyError';
@@ -66,12 +67,16 @@ export default function VerifyEmailScreen() {
     }
   };
 
+  // One request at a time, however fast the buttons are tapped.
+  const verify = useSingleFlight(handleVerify);
+  const resend = useSingleFlight(handleResend);
+
   const s = makeStyles(colors);
 
   return (
     <SafeAreaView style={s.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <View style={s.content}>
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           <View style={[s.iconCircle, { backgroundColor: colors.primaryGlow }]}>
             <Ionicons name="mail-unread-outline" size={44} color={colors.primary} />
           </View>
@@ -102,13 +107,13 @@ export default function VerifyEmailScreen() {
             <FieldError message={codeError} />
           </View>
 
-          <TouchableOpacity style={s.primaryBtn} onPress={handleVerify} disabled={checking} accessibilityRole="button">
+          <TouchableOpacity style={s.primaryBtn} onPress={verify} disabled={checking} accessibilityRole="button">
             {checking
               ? <ActivityIndicator color={colors.onPrimary} />
               : <Text style={s.primaryBtnText}>Verify and continue</Text>}
           </TouchableOpacity>
 
-          <TouchableOpacity style={s.secondaryBtn} onPress={handleResend} disabled={resending} accessibilityRole="button">
+          <TouchableOpacity style={s.secondaryBtn} onPress={resend} disabled={resending} accessibilityRole="button">
             {resending
               ? <ActivityIndicator color={colors.primary} />
               : <Text style={s.secondaryBtnText}>Resend code</Text>}
@@ -121,7 +126,7 @@ export default function VerifyEmailScreen() {
           <TouchableOpacity style={s.logoutBtn} onPress={cancelVerification} accessibilityRole="button">
             <Text style={s.logoutBtnText}>Use a different account</Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -129,7 +134,8 @@ export default function VerifyEmailScreen() {
 
 const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.background },
-  content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
+  // flexGrow keeps it centred on tall screens and scrollable on short ones.
+  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingVertical: 24 },
   iconCircle: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
   title: { fontFamily: FONTS.display, fontSize: 26, fontWeight: '800', color: c.text, marginBottom: 12, textAlign: 'center' },
   subtitle: { fontSize: 15, color: c.subtext, textAlign: 'center', lineHeight: 22, marginBottom: 24 },

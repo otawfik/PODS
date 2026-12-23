@@ -23,6 +23,14 @@ jest.setTimeout(30_000);
 
 const navigation = { navigate: jest.fn(), goBack: jest.fn() };
 const alertSpy = jest.spyOn(Alert, 'alert');
+/** Whether an element sits inside a scroll view (so a small screen can reach it). */
+const insideScrollView = (el: { parent: unknown }) => {
+  for (let node = el.parent as { type?: unknown; parent: unknown; props?: Record<string, unknown> } | null; node; node = node.parent as typeof node) {
+    if (node.type === 'RCTScrollView') return node.props ?? {};
+  }
+  return null;
+};
+
 
 describe('Log in form', () => {
   beforeEach(async () => {
@@ -156,6 +164,30 @@ describe('Log in form', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
     await screen.findByText('We sent a code to me@bu.edu.');
     expect(screen.queryByRole('alert', { name: badCode })).toBeNull();
+  });
+
+  it('sets the new password once even if "go" is pressed twice', async () => {
+    jest.mocked(sendPasswordResetCode).mockResolvedValue(undefined);
+    let finish = () => {};
+    jest.mocked(resetPasswordWithCode).mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'me@bu.edu');
+    await fireEvent.press(screen.getByRole('button', { name: 'Forgot Password?' }));
+    await screen.findByText('We sent a code to me@bu.edu.');
+    await fireEvent.changeText(screen.getByLabelText('Reset code'), '123456');
+    await fireEvent.changeText(screen.getByLabelText('New password'), 'newsecret');
+    const submit = screen.getByLabelText('New password').props.onSubmitEditing;
+    await act(async () => {
+      submit();
+      submit();
+      finish();
+    });
+    expect(resetPasswordWithCode).toHaveBeenCalledTimes(1);
+  });
+
+  it('scrolls, so the links stay reachable on a small phone with the keyboard up', () => {
+    const scroller = insideScrollView(screen.getByRole('button', { name: /Sign Up/ }));
+    expect(scroller).not.toBeNull();
+    expect(scroller).toMatchObject({ keyboardShouldPersistTaps: 'handled' });
   });
 
   it('announces "Sign Up" and "Forgot Password?" as tappable, with 44-point targets', () => {

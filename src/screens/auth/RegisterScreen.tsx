@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { registerUser } from '../../services/auth';
 import { isEduEmail, getUniversityFromEmail } from '../../constants/categories';
 import { Text, TextInput } from '../../components/Typography';
+import { useSingleFlight } from '../../hooks/useSingleFlight';
 import FieldError from '../../components/FieldError';
 import FormMessage from '../../components/FormMessage';
 import { friendlyError } from '../../utils/friendlyError';
@@ -52,14 +53,10 @@ export default function RegisterScreen({ navigation }: Props) {
     if (val.includes('@') && !isEduEmail(val)) setErrors((e) => ({ ...e, email: COPY.eduEmail }));
   };
 
-  // The button and the keyboard's "go" key can both fire before the
-  // loading state re-renders; the ref lets only the first one through.
-  const submitting = useRef(false);
   const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handleRegister = async () => {
-    if (submitting.current) return;
     const found: FieldErrors = {
       name: displayName.trim() ? undefined : COPY.nameRequired,
       email: isEduEmail(email) ? undefined : COPY.eduEmail,
@@ -68,7 +65,6 @@ export default function RegisterScreen({ navigation }: Props) {
     setErrors(found);
     setFormError('');
     if (found.name || found.email || found.password) return;
-    submitting.current = true;
     setLoading(true);
     try {
       const normalizedEmail = email.trim().toLowerCase();
@@ -78,10 +74,12 @@ export default function RegisterScreen({ navigation }: Props) {
     } catch (err: unknown) {
       setFormError(friendlyError(err));
     } finally {
-      submitting.current = false;
       setLoading(false);
     }
   };
+
+  // One request at a time, whatever the button and keyboard do.
+  const register = useSingleFlight(handleRegister);
 
   const s = makeStyles(colors);
 
@@ -123,13 +121,13 @@ export default function RegisterScreen({ navigation }: Props) {
             <TextInput ref={passwordRef} style={[s.input, errors.password ? s.inputError : null]} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
               value={password} onChangeText={edit('password', setPassword)} secureTextEntry
               accessibilityLabel="Password" textContentType="newPassword" autoComplete="new-password"
-              returnKeyType="go" onSubmitEditing={handleRegister} />
+              returnKeyType="go" onSubmitEditing={register} />
             <FieldError message={errors.password} />
           </View>
 
           <FormMessage message={formError} tone="error" />
 
-          <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleRegister} disabled={loading} accessibilityRole="button">
+          <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={register} disabled={loading} accessibilityRole="button">
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Create Account</Text>}
           </TouchableOpacity>
 
