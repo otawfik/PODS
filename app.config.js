@@ -14,6 +14,20 @@ export default {
     icon: "./assets/icon.png",
     plugins: [
       "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          // Backgrounds match lightTheme/darkTheme.background in
+          // src/constants/colors.ts (__tests__/appIcon.test.ts checks it).
+          image: "./assets/splash-icon.png",
+          imageWidth: 160,
+          backgroundColor: "#F6F1E7",
+          dark: {
+            image: "./assets/splash-icon-dark.png",
+            backgroundColor: "#121826",
+          },
+        },
+      ],
       "expo-notifications",
       [
         "expo-location",
@@ -29,11 +43,6 @@ export default {
       ],
     ],
     userInterfaceStyle: "automatic",
-    splash: {
-      image: "./assets/splash-icon.png",
-      resizeMode: "contain",
-      backgroundColor: "#F6F1E7"
-    },
     ios: {
       // "P." mark in the Campus Paper colours. Dark and tinted versions are
       // used by iOS 18+ when the person picks those home screen styles.
