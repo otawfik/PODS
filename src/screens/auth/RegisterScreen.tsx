@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
-  View, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform,
+  View, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform,
   Linking,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -10,11 +10,22 @@ import { useAuth } from '../../context/AuthContext';
 import { registerUser } from '../../services/auth';
 import { isEduEmail, getUniversityFromEmail } from '../../constants/categories';
 import { Text, TextInput } from '../../components/Typography';
+import FieldError from '../../components/FieldError';
+import FormMessage from '../../components/FormMessage';
+import { friendlyError } from '../../utils/friendlyError';
 import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 import { LINKS } from '../../constants/links';
 
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Register'> };
+
+type FieldErrors = { name?: string; email?: string; password?: string };
+
+const COPY = {
+  nameRequired: 'Enter your name.',
+  eduEmail: 'Use your .edu college email.',
+  passwordShort: 'Use at least 6 characters.',
+};
 
 export default function RegisterScreen({ navigation }: Props) {
   const { colors } = useTheme();
@@ -23,13 +34,22 @@ export default function RegisterScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [emailError, setEmailError] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState('');
 
   const detectedUniversity = email.includes('@') && isEduEmail(email) ? getUniversityFromEmail(email) : null;
 
+  // Editing a field clears its own error and any server error.
+  const edit = (field: keyof FieldErrors, set: (v: string) => void) => (val: string) => {
+    set(val);
+    setFormError('');
+    setErrors((e) => ({ ...e, [field]: undefined }));
+  };
+
   const handleEmailChange = (val: string) => {
-    setEmail(val);
-    setEmailError(val.includes('@') && !isEduEmail(val) ? 'Please use your .edu college email address' : '');
+    edit('email', setEmail)(val);
+    // Point out a non-.edu address while typing, once it has an @.
+    if (val.includes('@') && !isEduEmail(val)) setErrors((e) => ({ ...e, email: COPY.eduEmail }));
   };
 
   // The button and the keyboard's "go" key can both fire before the
@@ -40,9 +60,14 @@ export default function RegisterScreen({ navigation }: Props) {
 
   const handleRegister = async () => {
     if (submitting.current) return;
-    if (!displayName.trim()) return Alert.alert('Error', 'Please enter your name');
-    if (!isEduEmail(email)) return Alert.alert('Error', 'Please use a .edu email address');
-    if (password.length < 6) return Alert.alert('Error', 'Password must be at least 6 characters');
+    const found: FieldErrors = {
+      name: displayName.trim() ? undefined : COPY.nameRequired,
+      email: isEduEmail(email) ? undefined : COPY.eduEmail,
+      password: password.length >= 6 ? undefined : COPY.passwordShort,
+    };
+    setErrors(found);
+    setFormError('');
+    if (found.name || found.email || found.password) return;
     submitting.current = true;
     setLoading(true);
     try {
@@ -50,8 +75,8 @@ export default function RegisterScreen({ navigation }: Props) {
       await registerUser(normalizedEmail, password, displayName.trim());
       // Account created; Supabase emailed a code. Show the code screen.
       startVerification(normalizedEmail);
-    } catch (err: any) {
-      Alert.alert('Registration Failed', err.message);
+    } catch (err: unknown) {
+      setFormError(friendlyError(err));
     } finally {
       submitting.current = false;
       setLoading(false);
@@ -70,21 +95,22 @@ export default function RegisterScreen({ navigation }: Props) {
 
           <View style={s.field}>
             <Text style={s.label}>Display Name</Text>
-            <TextInput style={s.input} placeholder="Your name" placeholderTextColor={colors.subtext}
-              value={displayName} onChangeText={setDisplayName} autoCapitalize="words"
+            <TextInput style={[s.input, errors.name ? s.inputError : null]} placeholder="Your name" placeholderTextColor={colors.subtext}
+              value={displayName} onChangeText={edit('name', setDisplayName)} autoCapitalize="words"
               accessibilityLabel="Display Name" textContentType="name" autoComplete="name" returnKeyType="next"
               submitBehavior="submit" onSubmitEditing={() => emailRef.current?.focus()} />
+            <FieldError message={errors.name} />
           </View>
 
           <View style={s.field}>
             <Text style={s.label}>College Email</Text>
-            <TextInput ref={emailRef} style={[s.input, emailError ? s.inputError : null]} placeholder="you@university.edu"
+            <TextInput ref={emailRef} style={[s.input, errors.email ? s.inputError : null]} placeholder="you@university.edu"
               placeholderTextColor={colors.subtext} value={email} onChangeText={handleEmailChange}
               keyboardType="email-address" autoCapitalize="none"
               accessibilityLabel="College Email" textContentType="username" autoComplete="email" returnKeyType="next"
               submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
-            {emailError ? (
-              <Text style={s.errorText}>{emailError}</Text>
+            {errors.email ? (
+              <FieldError message={errors.email} />
             ) : detectedUniversity ? (
               <View style={s.universityDetected}>
                 <Text style={s.universityText}>🎓 {detectedUniversity}</Text>
@@ -94,11 +120,14 @@ export default function RegisterScreen({ navigation }: Props) {
 
           <View style={s.field}>
             <Text style={s.label}>Password</Text>
-            <TextInput ref={passwordRef} style={s.input} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
-              value={password} onChangeText={setPassword} secureTextEntry
+            <TextInput ref={passwordRef} style={[s.input, errors.password ? s.inputError : null]} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
+              value={password} onChangeText={edit('password', setPassword)} secureTextEntry
               accessibilityLabel="Password" textContentType="newPassword" autoComplete="new-password"
               returnKeyType="go" onSubmitEditing={handleRegister} />
+            <FieldError message={errors.password} />
           </View>
+
+          <FormMessage message={formError} tone="error" />
 
           <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleRegister} disabled={loading} accessibilityRole="button">
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Create Account</Text>}
@@ -136,7 +165,6 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 8 },
   input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
   inputError: { borderColor: c.danger },
-  errorText: { color: c.danger, fontSize: 12, marginTop: 6 },
   universityDetected: { backgroundColor: c.primaryGlow, borderRadius: 4, padding: 10, marginTop: 8 },
   universityText: { color: c.success, fontWeight: '600', fontSize: 13 },
   submitBtn: { backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },

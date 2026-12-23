@@ -30,6 +30,9 @@ describe.each([
     ['onStatus', 'danger'],
     ['onStatus', 'success'],
     ['tabBarInactive', 'tabBarBackground'],
+    // Inline form errors and notes are text on the page.
+    ['danger', 'background'],
+    ['success', 'background'],
   ] as [keyof ThemeColors, keyof ThemeColors][])('%s on %s reaches 4.5:1', (fg, bg) => {
     expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5);
   });

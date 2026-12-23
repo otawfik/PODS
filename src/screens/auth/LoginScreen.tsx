@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
-  View, StyleSheet, TouchableOpacity, SafeAreaView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView,
+  View, StyleSheet, TouchableOpacity, SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../types';
@@ -13,8 +13,23 @@ import {
   resetPasswordWithCode,
 } from '../../services/auth';
 import { Text, TextInput } from '../../components/Typography';
+import FieldError from '../../components/FieldError';
+import FormMessage from '../../components/FormMessage';
+import { FRIENDLY, friendlyError } from '../../utils/friendlyError';
 import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
+
+type LoginErrors = { email?: string; password?: string };
+type ResetErrors = { code?: string; password?: string };
+
+const COPY = {
+  emailRequired: 'Enter your email.',
+  passwordRequired: 'Enter your password.',
+  forgotNeedsEmail: 'Enter your email first, then tap Forgot Password?',
+  sendFailed: "Couldn't send the code. Check your connection and try again.",
+  codeRequired: 'Enter the 6-digit code from the email.',
+  passwordShort: 'Use at least 6 characters.',
+};
 
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'> };
 
@@ -30,6 +45,25 @@ export default function LoginScreen({ navigation }: Props) {
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [resetting, setResetting] = useState(false);
+  const [errors, setErrors] = useState<LoginErrors>({});
+  const [formError, setFormError] = useState('');
+  const [resetErrors, setResetErrors] = useState<ResetErrors>({});
+  const [resetFormError, setResetFormError] = useState('');
+  const [resetNote, setResetNote] = useState('');
+  // Bumped on every sent code: remounts the note so a repeat is read out again.
+  const [resetNoteKey, setResetNoteKey] = useState(0);
+
+  // Editing a field clears its own error and the form's server error.
+  const editLogin = (field: keyof LoginErrors, set: (v: string) => void) => (val: string) => {
+    set(val);
+    setFormError('');
+    setErrors((e) => ({ ...e, [field]: undefined }));
+  };
+  const editReset = (field: keyof ResetErrors, set: (v: string) => void) => (val: string) => {
+    set(val);
+    setResetFormError('');
+    setResetErrors((e) => ({ ...e, [field]: undefined }));
+  };
 
   // The button and the keyboard's "go" key can both fire before the
   // loading state re-renders; the ref lets only the first one through.
@@ -38,17 +72,23 @@ export default function LoginScreen({ navigation }: Props) {
 
   const handleLogin = async () => {
     if (submitting.current) return;
-    if (!email.trim() || !password) return Alert.alert('Error', 'Please fill in all fields');
+    const found: LoginErrors = {
+      email: email.trim() ? undefined : COPY.emailRequired,
+      password: password ? undefined : COPY.passwordRequired,
+    };
+    setErrors(found);
+    setFormError('');
+    if (found.email || found.password) return;
     submitting.current = true;
     setLoading(true);
     try {
       await loginUser(email.trim().toLowerCase(), password);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof EmailNotConfirmedError) {
         // Unverified account: a fresh code was sent; show the code screen.
         startVerification(err.email);
       } else {
-        Alert.alert('Login Failed', err.message);
+        setFormError(friendlyError(err));
       }
     } finally {
       submitting.current = false;
@@ -59,31 +99,55 @@ export default function LoginScreen({ navigation }: Props) {
   const handleForgotPassword = async () => {
     const target = email.trim().toLowerCase();
     if (!target) {
-      Alert.alert('Enter your email', 'Type your account email above, then tap "Forgot Password?"');
+      setErrors((e) => ({ ...e, email: COPY.forgotNeedsEmail }));
       return;
     }
+    const onResetStep = resetEmail !== null;
+    // Cleared first so a second resend shows (and announces) the note again.
+    setResetNote('');
     try {
       await sendPasswordResetCode(target);
       setResetEmail(target);
-      setResetCode('');
-      setNewPassword('');
-      Alert.alert('Check your inbox', `A password reset code was sent to ${target}.`);
-    } catch (err: any) {
-      Alert.alert('Error', err.message ?? 'Could not send reset code');
+      setFormError('');
+      if (!onResetStep) {
+        setResetCode('');
+        setNewPassword('');
+        setResetErrors({});
+      }
+      setResetFormError('');
+      setResetErrors((e) => ({ ...e, code: undefined }));
+      setResetNote(`We sent a code to ${target}.`);
+      setResetNoteKey((k) => k + 1);
+    } catch (err: unknown) {
+      const message = friendlyError(err, COPY.sendFailed);
+      if (onResetStep) {
+        setResetNote('');
+        setResetFormError(message);
+      } else {
+        setFormError(message);
+      }
     }
   };
 
   const handleResetPassword = async () => {
     if (!resetEmail) return;
-    if (resetCode.trim().length < 6) return Alert.alert('Error', 'Enter the code from the email');
-    if (newPassword.length < 6) return Alert.alert('Error', 'Password must be at least 6 characters');
+    const found: ResetErrors = {
+      code: resetCode.trim().length >= 6 ? undefined : COPY.codeRequired,
+      password: newPassword.length >= 6 ? undefined : COPY.passwordShort,
+    };
+    setResetErrors(found);
+    setResetFormError('');
+    if (found.code || found.password) return;
     setResetting(true);
     try {
-      // Signs the user in on success; the navigator then opens the app.
+      // Signs the user in on success; the navigator then opens the app,
+      // which is the confirmation.
       await resetPasswordWithCode(resetEmail, resetCode, newPassword);
-      Alert.alert('Password updated', 'You are now signed in with your new password.');
-    } catch (err: any) {
-      Alert.alert('Reset failed', err.message ?? 'That code is wrong or has expired.');
+    } catch (err: unknown) {
+      const message = friendlyError(err, FRIENDLY.badCode);
+      setResetNote('');
+      if (message === FRIENDLY.badCode) setResetErrors((e) => ({ ...e, code: message }));
+      else setResetFormError(message);
       setResetting(false);
     }
   };
@@ -98,22 +162,28 @@ export default function LoginScreen({ navigation }: Props) {
             <BackButton onPress={() => setResetEmail(null)} color={colors.primary} style={s.backBtn} />
             <Text style={s.title}>Reset Password</Text>
             <Text style={s.subtitle}>Enter the code we sent to {resetEmail} and choose a new password.</Text>
+            <FormMessage key={resetNoteKey} message={resetNote} tone="success" />
 
             <View style={s.field}>
               <Text style={s.label}>Reset code</Text>
-              <TextInput style={s.input} placeholder="123456" placeholderTextColor={colors.subtext}
-                value={resetCode} onChangeText={(v) => setResetCode(v.replace(/[^0-9]/g, ''))}
+              <TextInput style={[s.input, resetErrors.code ? s.inputError : null]} placeholder="123456" placeholderTextColor={colors.subtext}
+                value={resetCode} onChangeText={(v) => editReset('code', setResetCode)(v.replace(/[^0-9]/g, ''))}
+                accessibilityLabel="Reset code"
                 keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={10} />
+              <FieldError message={resetErrors.code} />
             </View>
 
             <View style={s.field}>
               <Text style={s.label}>New password</Text>
-              <TextInput style={s.input} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
-                value={newPassword} onChangeText={setNewPassword} secureTextEntry
-              accessibilityLabel="New password" textContentType="newPassword" autoComplete="new-password" />
+              <TextInput style={[s.input, resetErrors.password ? s.inputError : null]} placeholder="Min. 6 characters" placeholderTextColor={colors.subtext}
+                value={newPassword} onChangeText={editReset('password', setNewPassword)} secureTextEntry
+                accessibilityLabel="New password" textContentType="newPassword" autoComplete="new-password" />
+              <FieldError message={resetErrors.password} />
             </View>
 
-            <TouchableOpacity style={[s.submitBtn, resetting && s.submitBtnDisabled]} onPress={handleResetPassword} disabled={resetting}>
+            <FormMessage message={resetFormError} tone="error" />
+
+            <TouchableOpacity style={[s.submitBtn, resetting && s.submitBtnDisabled]} onPress={handleResetPassword} disabled={resetting} accessibilityRole="button">
               {resetting ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Set New Password</Text>}
             </TouchableOpacity>
 
@@ -136,19 +206,23 @@ export default function LoginScreen({ navigation }: Props) {
 
           <View style={s.field}>
             <Text style={s.label}>Email</Text>
-            <TextInput style={s.input} placeholder="you@university.edu" placeholderTextColor={colors.subtext}
-              value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"
+            <TextInput style={[s.input, errors.email ? s.inputError : null]} placeholder="you@university.edu" placeholderTextColor={colors.subtext}
+              value={email} onChangeText={editLogin('email', setEmail)} keyboardType="email-address" autoCapitalize="none"
               accessibilityLabel="Email" textContentType="username" autoComplete="email" returnKeyType="next"
               submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
+            <FieldError message={errors.email} />
           </View>
 
           <View style={s.field}>
             <Text style={s.label}>Password</Text>
-            <TextInput ref={passwordRef} style={s.input} placeholder="Your password" placeholderTextColor={colors.subtext}
-              value={password} onChangeText={setPassword} secureTextEntry
+            <TextInput ref={passwordRef} style={[s.input, errors.password ? s.inputError : null]} placeholder="Your password" placeholderTextColor={colors.subtext}
+              value={password} onChangeText={editLogin('password', setPassword)} secureTextEntry
               accessibilityLabel="Password" textContentType="password" autoComplete="current-password"
               returnKeyType="go" onSubmitEditing={handleLogin} />
+            <FieldError message={errors.password} />
           </View>
+
+          <FormMessage message={formError} tone="error" />
 
           <TouchableOpacity style={[s.submitBtn, loading && s.submitBtnDisabled]} onPress={handleLogin} disabled={loading} accessibilityRole="button">
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={s.submitBtnText}>Log In</Text>}
@@ -176,6 +250,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   field: { marginBottom: 20 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 8 },
   input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
+  inputError: { borderColor: c.danger },
   submitBtn: { backgroundColor: c.primary, borderRadius: 6, paddingVertical: 16, alignItems: 'center', marginTop: 8, marginBottom: 20 },
   submitBtnDisabled: { opacity: 0.6 },
   submitBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 17 },

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
+  View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -14,6 +14,9 @@ import { createActivity } from '../../services/activities';
 import CategoryChip from '../../components/CategoryChip';
 import LocationPicker from '../../components/LocationPicker';
 import { Text, TextInput } from '../../components/Typography';
+import FieldError from '../../components/FieldError';
+import FormMessage from '../../components/FormMessage';
+import { friendlyError } from '../../utils/friendlyError';
 import { success } from '../../utils/haptics';
 import CloseButton from '../../components/CloseButton';
 import { FONTS } from '../../constants/typography';
@@ -41,13 +44,21 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
   const [autoApprove, setAutoApprove] = useState(false);
   const [location, setLocation] = useState<ActivityLocation | null>(null);
   const [loading, setLoading] = useState(false);
+  const [titleError, setTitleError] = useState('');
+  const [formError, setFormError] = useState('');
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const toggleTag = (tag: string) => setTags((p) => p.includes(tag) ? p.filter((t) => t !== tag) : [...p, tag]);
   const addCustomTag = () => { const t = customTag.trim(); if (t && !tags.includes(t)) { setTags((p) => [...p, t]); setCustomTag(''); } };
 
   const handleCreate = async () => {
-    if (!title.trim()) return Alert.alert('Error', 'Please enter an activity title');
-    if (!podId) return Alert.alert('Error', 'No pod selected. Create activity from a Pod page.');
+    const missingTitle = !title.trim();
+    setTitleError(missingTitle ? 'Give your activity a title.' : '');
+    setFormError(!missingTitle && !podId ? 'Open a pod first, then post an activity from there.' : '');
+    if (missingTitle || !podId) {
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+      return;
+    }
     if (!userProfile) return;
     setLoading(true);
     try {
@@ -57,7 +68,10 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
       await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: addHours(startHours), expiresAt: addHours(startHours + durationHours), maxParticipants, visibility, autoApprove, hostId: userProfile.uid, location: pinned }, userProfile.uid);
       void success();
       navigation.goBack();
-    } catch (err: any) { Alert.alert('Error', err.message); }
+    } catch (err: unknown) {
+      setFormError(`Couldn't post your activity. ${friendlyError(err)}`);
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+    }
     finally { setLoading(false); }
   };
 
@@ -74,11 +88,15 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
           </TouchableOpacity>
         </View>
 
-        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollRef} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {/* Post sits in the header, so the form's message goes at the top, not the foot. */}
+          <FormMessage message={formError} tone="error" />
           <View style={s.field}>
             <Text style={s.label}>Activity Title *</Text>
-            <TextInput style={s.input} placeholder="e.g. Study group for Organic Chem" placeholderTextColor={colors.subtext}
-              value={title} onChangeText={setTitle} maxLength={80} />
+            <TextInput style={[s.input, titleError ? s.inputError : null]} placeholder="e.g. Study group for Organic Chem" placeholderTextColor={colors.subtext}
+              value={title} onChangeText={(v) => { setTitle(v); setTitleError(''); setFormError(''); }}
+              maxLength={80} accessibilityLabel="Activity Title" />
+            <FieldError message={titleError} />
           </View>
 
           <View style={s.field}>
@@ -173,6 +191,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 10 },
   fieldHint: { fontSize: 12, color: c.subtext, marginTop: -6, marginBottom: 10 },
   input: { backgroundColor: c.inputBackground, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 13, fontSize: 16, color: c.text, borderWidth: 1.5, borderColor: c.inputBorder },
+  inputError: { borderColor: c.danger },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
   tagChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 4, borderWidth: 1.5, borderColor: c.border, marginRight: 8, marginBottom: 8 },
   tagChipSelected: { backgroundColor: c.primary, borderColor: c.primary },
