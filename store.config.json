@@ -5,7 +5,7 @@
     "categories": ["SOCIAL_NETWORKING", "EDUCATION"],
     "info": {
       "en-US": {
-        "title": "Pods: College Meetups",
+        "title": "Pods App",
         "subtitle": "Campus study groups & hangouts",
         "description": "Find your people on campus, then actually meet up.\n\nPods is for college students who want to do things together: a library session before the midterm, pickup basketball after class, a ramen crawl on Friday. Join a pod around something you like, see what's happening today, and request a spot.\n\nHOW IT WORKS\n• Pods are groups around a shared interest: a class, a sport, a club, a food spot. Join public pods in one tap, or private ones with an invite code.\n• Activities are plans with a time and a set number of spots, like \"Library grind, 7–10 pm, 5 spots.\"\n• Request a spot. The host approves, or lets everyone in automatically.\n• Each activity gets its own group chat for the people going. It's temporary and is cleared after the activity ends.\n• Add a map pin so everyone knows where to meet.\n\nSTUDENTS ONLY\nSign-up needs your school email, verified with a 6-digit code. Your university comes from your email, so campus-wide activities are visible only to students at your school.\n\nHOST YOUR OWN\nPost an activity in seconds: pick a time, set the number of spots, choose who can see it (your pod or your whole campus), and approve who joins.\n\nSTAY IN THE LOOP\nGet a notification when someone asks to join, when you're approved, and when there's something new in your pods. Mute any pod you want.\n\nSAFETY\n• Report or block anyone, from any profile, pod, activity or message.\n• Offensive words are filtered out of public posts.\n• Reports are reviewed within 24 hours.\n• Your location stays on your phone unless you choose to pin a place.\n• Delete your account and your data from inside the app, any time.\n\nPods has no ads and doesn't track you. It's for students 18 and older, starting at Boston University.",
         "keywords": [
@@ -15,7 +15,7 @@
           "club",
           "event",
           "activity",
-          "partner",
+          "college",
           "meet",
           "social",
           "pickup",

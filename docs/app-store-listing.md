@@ -10,13 +10,13 @@ Drafted 2026-12-22. `store.config.json` holds the same text in the format `eas m
 
 ## Product page
 
-**App name (21/30)**
+**App name (8/30)**
 
 ```
-Pods: College Meetups
+Pods App
 ```
 
-"Pods" alone sits next to AirPods and podcast apps in search, and another app already uses "Pods: Groups & Communities". The suffix also puts "college" and "meetups" in the most heavily weighted field.
+Omar's pick (2026-12-23). "Pods: College Meetups" read as a dating app, and "Pods: Campus Groups" would echo the CampusGroups app's name. "Pods" alone sits next to AirPods and podcast apps and another app already uses "Pods: Groups & Communities", so the plain "Pods App" (already the App Store Connect name) carries the brand and the subtitle and keywords say what it does. The home screen still shows just "Pods".
 
 **Subtitle (30/30)**
 
@@ -27,7 +27,7 @@ Campus study groups & hangouts
 **Keywords (100/100)**
 
 ```
-student,university,friend,club,event,activity,partner,meet,social,pickup,classmate,dorm,boston,sport
+student,university,friend,club,event,activity,college,meet,social,pickup,classmate,dorm,boston,sport
 ```
 
 **Promotional text (136/170)**
