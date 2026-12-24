@@ -115,7 +115,7 @@ Source: live US App Store search, Dec 22, 2026 (PR #17).
 | Business | The problem isn't validated with real turnout | Run the first sessions by hand at launch and count requests, show-ups and returns |
 | App Review | Reviewer can't sign up without .edu, or sees an empty app | Allowlisted demo account plus seeded demo pods, activities and chat refreshed before submission; review notes (PR #17) |
 | App Review | User-generated content rules (guideline 1.2) | Report, block and the content filter are built; a named person checks reports within 24 h; terms on the site |
-| Legal/Brand | "Pods" trademark conflict (PODS storage, an existing "Pods" app) | Store name "Pods: College Meetups"; trademark search before the public push |
+| Legal/Brand | "Pods" trademark conflict (PODS storage, an existing "Pods" app) | Store name "Pods App" with a descriptive subtitle; trademark search before the public push |
 | Privacy | The policy says suggestions run on our servers, but the Claude function exists | Keep `ANTHROPIC_API_KEY` unset in production until the policy is updated |
 | Technical | Supabase free tier pauses after a week idle; Gmail SMTP limits for codes | Upgrade to Pro or keep it active through review; move email to a domain sender (`no-reply@podsapp.app`) |
 | Timing | Apple enrollment and Cloudflare access are outside the code | Enroll now; CJ or Omar deploys the site |
