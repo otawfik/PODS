@@ -122,7 +122,7 @@ Data collected, all **linked to the user** and used only for **App Functionality
 - Sign-in required: **Yes**. Demo account is required.
 - Contact: first and last name, phone, and support@podsapp.app. Fill in the placeholders in `store.config.json`.
 
-**Review notes (1096/4000)**
+**Review notes (1283/4000)**
 
 ```
 Pods is for college students and normally requires a .edu email. The demo account below is on our sign-up allowlist so you can sign in without one.
@@ -131,9 +131,12 @@ Demo account: REVIEW_EMAIL / REVIEW_PASSWORD (already verified; no code needed).
 
 To test:
 1. Log in. The Home tab shows activities at the demo university.
-2. Open a pod (My Pods) and an activity, then tap Request to join. The demo pod is set to auto-approve, so you get in right away.
-3. Open the activity's chat from the Messages tab. Activity chats are temporary and are cleared after the activity ends.
+2. Go to My Pods > Pickup Basketball > "Weekend basketball run" and tap Request to Join. It approves automatically, so you get in right away.
+3. Open the "Midterm review" chat from the Messages tab. Activity chats are temporary and are cleared after the activity ends.
 4. Create an activity from a pod with the + button.
+5. To join another pod, enter the invite code DEMOFD where the app asks "Have an invite code?".
+
+The demo pods are private so that real students never see demo content.
 
 User-generated content: every profile, pod, activity and message has Report and Block. Offensive terms are filtered from public text. We review reports within 24 hours and remove content and users that break our Terms (podsapp.app/terms).
 
@@ -144,7 +147,7 @@ Push notifications: optional, for join requests, approvals and new activities.
 
 Before you submit, make sure all of this is true:
 - The demo email is in `public.signup_email_allowlist`, it's signed up and verified, and the password works.
-- The live database has a demo university with at least one public pod set to auto-approve, a few upcoming activities, and some chat messages. Activities expire, so refresh them right before you submit.
+- `supabase/review-demo.sql` has been run on the live project after the reviewer account was created. Run it again right before you submit, because activities expire.
 - Someone is named to check reports within 24 hours. Apple expects that for apps with user content.
 - The content-filter migration is applied on the live Supabase project.
 
