@@ -38,10 +38,10 @@ Now at Boston University. Sign up with your .edu email, join a pod, and grab a s
 
 This can be changed at any time without a new build. Update it when you add a second campus.
 
-**Description (1707/4000)**
+**Description (1704/4000)**
 
 ```
-Find your people on campus, then actually meet up.
+Find your people on campus and make real plans.
 
 Pods is for college students who want to do things together: a library session before the midterm, pickup basketball after class, a ramen crawl on Friday. Join a pod around something you like, see what's happening today, and request a spot.
 
@@ -103,7 +103,7 @@ Apple's age-rating questions changed in 2025, so check the exact wording in App 
 
 **Tracking: No.** No ads, no third-party analytics, no advertising ID.
 
-Data collected, all **linked to the user** and used only for **App Functionality**:
+Data collected, all **linked to the user**. Used for **App Functionality**; Other User Content is also used for **Product Personalization** (interests, major and bio rank the pod suggestions):
 
 | Apple category | What Pods collects |
 |---|---|
@@ -114,15 +114,16 @@ Data collected, all **linked to the user** and used only for **App Functionality
 | User Content > Customer Support | Emails to support@podsapp.app |
 | Location > Precise Location | Only when a host taps "Use my location" to pin an activity |
 | Identifiers > User ID | Account ID |
+| Identifiers > Device ID | Push token, only if the student allows notifications |
 
-**Not collected:** contacts, photos, browsing or search history, health, financial info, diagnostics, usage analytics, device ID for ads. Location for "Show my location" stays on the phone, so it isn't "collected" in Apple's sense. Push tokens are only used to deliver notifications. Re-check this table if you add analytics, crash reporting or an outside AI service.
+**Not collected:** contacts, photos, browsing or search history, health, financial info, diagnostics, usage analytics, device ID for ads. Location for "Show my location" stays on the phone, so it isn't "collected" in Apple's sense. Re-check this table if you add analytics, crash reporting or an outside AI service.
 
 ## App Review information
 
 - Sign-in required: **Yes**. Demo account is required.
 - Contact: first and last name, phone, and support@podsapp.app. Fill in the placeholders in `store.config.json`.
 
-**Review notes (1283/4000)**
+**Review notes (1289/4000)**
 
 ```
 Pods is for college students and normally requires a .edu email. The demo account below is on our sign-up allowlist so you can sign in without one.
