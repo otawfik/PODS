@@ -263,7 +263,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   loadErrorBtnText: { fontWeight: '700', fontSize: 15 },
   hero: { paddingBottom: 24, paddingTop: 8 },
   // marginLeft must be explicit: it outranks `margin` and BackButton sets -8.
-  backBtn: { margin: 8, marginLeft: 8 },
+  // alignSelf keeps it from stretching across the header, which centered the arrow.
+  backBtn: { margin: 8, marginLeft: 8, alignSelf: 'flex-start' },
   heroContent: { paddingHorizontal: 20, gap: 10 },
   heroTitle: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.onInk, marginTop: 8, lineHeight: 36 },
   scroll: { padding: 20, paddingBottom: 40 },

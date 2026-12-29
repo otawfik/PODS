@@ -753,7 +753,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   retryBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
   banner: { height: 140, justifyContent: 'space-between' },
   // marginLeft must be explicit: it outranks `margin` and BackButton sets -8.
-  backBtn: { margin: 8, marginLeft: 8 },
+  // alignSelf keeps it from stretching across the header, which centered the arrow.
+  backBtn: { margin: 8, marginLeft: 8, alignSelf: 'flex-start' },
   bannerContent: { paddingHorizontal: 20, paddingBottom: 16 },
   bannerLetter: { fontFamily: FONTS.display, fontSize: 40, fontWeight: '900', color: 'rgba(255,255,255,0.5)' },
   podHeader: { flexDirection: 'row', alignItems: 'center', padding: 20 },

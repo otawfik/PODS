@@ -183,3 +183,14 @@ describe('ActivityDetailScreen', () => {
     expect(navigation.goBack).toHaveBeenCalled();
   });
 });
+
+it('keeps the back arrow on the left instead of stretching across the header', async () => {
+  api.getActivity.mockResolvedValue(activity());
+  await render(
+    <ActivityDetailScreen
+      navigation={{ navigate: jest.fn(), goBack: jest.fn() } as never}
+      route={{ key: 'k', name: 'ActivityDetail', params: { activityId: 'a1' } } as never}
+    />,
+  );
+  expect(await screen.findByLabelText('Back')).toHaveStyle({ alignSelf: 'flex-start' });
+});

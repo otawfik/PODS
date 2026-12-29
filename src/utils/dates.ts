@@ -28,11 +28,12 @@ export function mastheadDate(now: Date = new Date()): string {
   return `${wd} · ${md}`.toUpperCase();
 }
 
-/** "2h 10m", "35m", or "Expired". */
+/** "10 days" (from 48 hours up), "2h 10m", "35m", or "Expired". */
 export function countdown(iso: string): string {
   const diff = new Date(iso).getTime() - Date.now();
   if (diff <= 0) return 'Expired';
   const h = Math.floor(diff / 3_600_000);
   const m = Math.floor((diff % 3_600_000) / 60_000);
+  if (h >= 48) return `${Math.floor(h / 24)} days`;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
