@@ -15,6 +15,7 @@ import { activityChatKey, setActiveChat } from '../../services/notifications';
 import MessageBubble from '../../components/MessageBubble';
 import DaySeparator from '../../components/DaySeparator';
 import { buildChatItems } from '../../utils/chatLayout';
+import { countdown } from '../../utils/dates';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import KeyboardAwareView from '../../components/KeyboardAwareView';
 import { Text, TextInput } from '../../components/Typography';
@@ -26,14 +27,6 @@ type Props = {
   navigation: NativeStackNavigationProp<MessagesStackParamList, 'Chat'>;
   route: RouteProp<MessagesStackParamList, 'Chat'>;
 };
-
-function getCountdown(expiresAt: string): string {
-  const diff = new Date(expiresAt).getTime() - Date.now();
-  if (diff <= 0) return 'Expired';
-  const h = Math.floor(diff / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  return h > 0 ? `${h}h ${m}m remaining` : `${m}m remaining`;
-}
 
 export default function ChatScreen({ navigation, route }: Props) {
   const { activityId, activityTitle: titleParam, expiresAt: expiresAtParam } = route.params;
@@ -99,7 +92,7 @@ export default function ChatScreen({ navigation, route }: Props) {
     const timer = setInterval(() => setTick((n) => n + 1), 30000);
     return () => clearInterval(timer);
   }, []);
-  const countdown = expiresAt ? getCountdown(expiresAt) : '';
+  const timeLeft = expiresAt ? countdown(expiresAt) : '';
 
   // While this chat is on screen, its own pushes stay quiet.
   useFocusEffect(useCallback(() => setActiveChat(activityChatKey(activityId)), [activityId]));
@@ -168,7 +161,7 @@ export default function ChatScreen({ navigation, route }: Props) {
         <View style={s.headerInfo}>
           <Text style={s.headerTitle} numberOfLines={1}>{activityTitle}</Text>
           <Text style={[s.headerCountdown, { color: isExpired ? colors.danger : colors.subtext }]} numberOfLines={1}>
-            {isExpired ? 'Chat locked' : `Temporary chat · ${countdown}`}
+            {isExpired ? 'Chat locked' : `Temporary chat · ${timeLeft} remaining`}
           </Text>
         </View>
       </View>

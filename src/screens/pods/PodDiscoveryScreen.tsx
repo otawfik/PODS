@@ -194,7 +194,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   inviteBtn: { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 20, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
   inviteBtnDisabled: { opacity: 0.5 },
   inviteBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 14 },
-  filterRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 12, flexWrap: 'nowrap' },
+  filterRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 12, flexWrap: 'wrap', alignItems: 'center', rowGap: 8 },
   allChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 4, backgroundColor: c.primaryGlow, marginRight: 8 },
   allChipSelected: { backgroundColor: c.primary },
   allChipText: { fontWeight: '600', fontSize: 13, color: c.primary },
