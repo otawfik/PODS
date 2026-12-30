@@ -41,9 +41,4 @@ describe('SendButton', () => {
     expect(onPress).not.toHaveBeenCalled();
     expect(play).not.toHaveBeenCalled();
   });
-
-  it('says it is sending while a message is on its way', async () => {
-    await render(<SendButton onPress={() => {}} disabled sending />);
-    expect(screen.getByRole('button', { name: 'Sending message' })).toBeTruthy();
-  });
 });

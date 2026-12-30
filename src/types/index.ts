@@ -73,6 +73,12 @@ export interface Message {
   senderName: string;
   message: string;
   timestamp: number;
+  /** Your own message on its way out; unset once the server has it. */
+  status?: 'sending' | 'failed';
+  /** Why it failed. */
+  error?: string;
+  /** Arrived (or was sent) while the chat was open, so it may animate in. */
+  live?: boolean;
 }
 
 export interface ChatRoom {

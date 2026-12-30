@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  View, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator,
+  View, StyleSheet, TouchableOpacity, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -12,14 +12,11 @@ import { useAuth } from '../../context/AuthContext';
 import { sendMessage, subscribeToMessages } from '../../services/chat';
 import { getActivity } from '../../services/activities';
 import { activityChatKey, setActiveChat } from '../../services/notifications';
-import MessageBubble from '../../components/MessageBubble';
-import DaySeparator from '../../components/DaySeparator';
-import { buildChatItems } from '../../utils/chatLayout';
 import { countdown } from '../../utils/dates';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
-import KeyboardAwareView from '../../components/KeyboardAwareView';
-import { Text, TextInput } from '../../components/Typography';
-import SendButton from '../../components/SendButton';
+import ChatPane from '../../components/ChatPane';
+import { useChatRoom } from '../../hooks/useChatRoom';
+import { Text } from '../../components/Typography';
 import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 
@@ -32,13 +29,6 @@ export default function ChatScreen({ navigation, route }: Props) {
   const { activityId, activityTitle: titleParam, expiresAt: expiresAtParam } = route.params;
   const { colors } = useTheme();
   const { userProfile } = useAuth();
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [text, setText] = useState('');
-  const [sending, setSending] = useState(false);
-  // Why the last send failed (e.g. the content filter); the text is kept so it can be edited.
-  const [sendError, setSendError] = useState<string | null>(null);
-  const flatListRef = useRef<FlatList>(null);
-
   // Opened from the Messages list, the title and expiry come with the route.
   // Opened from a notification or link, only the id does, so load the rest.
   const [loaded, setLoaded] = useState<{ id: string; title: string; expiresAt: string } | null>(null);
@@ -97,13 +87,20 @@ export default function ChatScreen({ navigation, route }: Props) {
   // While this chat is on screen, its own pushes stay quiet.
   useFocusEffect(useCallback(() => setActiveChat(activityChatKey(activityId)), [activityId]));
 
-  useEffect(() => {
-    const unsub = subscribeToMessages(activityId, (msgs) => {
-      setMessages(msgs);
-      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
-    });
-    return unsub;
-  }, [activityId, reloadKey]);
+  const subscribe = useCallback(
+    (onMessages: (m: Message[]) => void, onError: () => void) =>
+      subscribeToMessages(activityId, onMessages, onError),
+    // reloadKey: a block hides that person's messages, so read the chat again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activityId, reloadKey],
+  );
+  const uid = userProfile?.uid ?? '';
+  const name = userProfile?.displayName ?? '';
+  const room = useChatRoom({
+    subscribe,
+    send: (id, text) => sendMessage(activityId, uid, name, text, id),
+    me: { uid, name },
+  });
 
   const reportMessage = (m: Message) =>
     setReportTarget({
@@ -112,20 +109,6 @@ export default function ChatScreen({ navigation, route }: Props) {
       summary: `${m.senderName}: ${m.message}`,
       author: { uid: m.senderId, name: m.senderName },
     });
-
-  const handleSend = async () => {
-    if (!text.trim() || !userProfile || isExpired) return;
-    setSending(true);
-    setSendError(null);
-    try {
-      await sendMessage(activityId, userProfile.uid, userProfile.displayName, text.trim());
-      setText('');
-    } catch (err: unknown) {
-      setSendError(err instanceof Error ? err.message : 'Message not sent. Try again.');
-    } finally {
-      setSending(false);
-    }
-  };
 
   const s = makeStyles(colors);
 
@@ -166,48 +149,20 @@ export default function ChatScreen({ navigation, route }: Props) {
         </View>
       </View>
 
-      <KeyboardAwareView onKeyboardShown={() => flatListRef.current?.scrollToEnd({ animated: true })}>
-        <FlatList ref={flatListRef} data={buildChatItems(messages, userProfile?.uid)} keyExtractor={(item) => item.key}
-          renderItem={({ item }) =>
-            item.kind === 'day' ? (
-              <DaySeparator label={item.label} />
-            ) : (
-              <MessageBubble message={item.message} isOwn={item.isOwn} groupStart={item.groupStart} groupEnd={item.groupEnd}
-                onLongPress={item.isOwn ? undefined : () => reportMessage(item.message)} />
-            )
-          }
-          contentContainerStyle={s.messageList}
-          showsVerticalScrollIndicator={false}
-          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: false })}
-          ListEmptyComponent={
-            <View style={s.emptyChat}>
-              <Text style={s.emptyChatIcon}>👋</Text>
-              <Text style={[s.emptyChatText, { color: colors.subtext }]}>Be the first to say something!</Text>
-            </View>
-          }
-        />
-
-        {isExpired ? (
+      <ChatPane
+        key={activityId}
+        room={room}
+        uid={uid}
+        placeholder="Message"
+        emptyText="Be the first to say something!"
+        onReport={reportMessage}
+        footer={isExpired ? (
           <View style={[s.expiredBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
             <Ionicons name="lock-closed" size={16} color={colors.subtext} />
             <Text style={[s.expiredBarText, { color: colors.subtext }]}>This chat has expired and is now locked</Text>
           </View>
-        ) : (
-          <>
-          {sendError ? (
-            <Text style={[s.sendError, { color: colors.danger, backgroundColor: colors.card }]} accessibilityLiveRegion="polite">
-              {sendError}
-            </Text>
-          ) : null}
-          <View style={[s.inputBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
-            <TextInput style={[s.textInput, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder, color: colors.text }]}
-              placeholder="Message..." placeholderTextColor={colors.subtext}
-              value={text} onChangeText={(v) => { setText(v); if (sendError) setSendError(null); }} multiline maxLength={500} />
-            <SendButton onPress={handleSend} disabled={!text.trim() || sending} sending={sending} />
-          </View>
-          </>
-        )}
-      </KeyboardAwareView>
+        ) : undefined}
+      />
 
       <ReportSheet
         target={reportTarget}
@@ -231,13 +186,6 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   headerInfo: { flex: 1 },
   headerTitle: { fontFamily: FONTS.display, fontSize: 16, fontWeight: '700', color: c.text },
   headerCountdown: { fontSize: 12, marginTop: 2 },
-  messageList: { paddingVertical: 8, paddingBottom: 12 },
-  emptyChat: { alignItems: 'center', paddingTop: 60 },
-  emptyChatIcon: { fontSize: 36, marginBottom: 12 },
-  emptyChatText: { fontSize: 14 },
-  sendError: { fontSize: 13, paddingHorizontal: 16, paddingTop: 8 },
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, gap: 8 },
-  textInput: { flex: 1, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 16, maxHeight: 110, borderWidth: StyleSheet.hairlineWidth },
   expiredBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, borderTopWidth: 1, gap: 8 },
   expiredBarText: { fontSize: 14 },
 });

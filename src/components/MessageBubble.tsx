@@ -1,7 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, type ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import Animated, { cubicBezier, type CSSStyle } from 'react-native-reanimated';
 import { Message } from '../types';
 import { useTheme } from '../context/ThemeContext';
+import { useReduceMotion } from '../hooks/useReduceMotion';
 import { senderColor } from '../utils/chatLayout';
 import AvatarInitials from './AvatarInitials';
 import { Text } from './Typography';
@@ -9,7 +12,9 @@ import { Text } from './Typography';
 interface Props {
   message: Message;
   isOwn: boolean;
-  /** Long-press action (report), for other people's messages. */
+  /** Tap action, for a message that failed to send. */
+  onPress?: () => void;
+  /** Long-press actions (copy, report). */
   onLongPress?: () => void;
   /** First bubble of a run from one sender: shows their name. Default true. */
   groupStart?: boolean;
@@ -22,19 +27,30 @@ const AVATAR = 28;
 export default function MessageBubble({
   message,
   isOwn,
+  onPress,
   onLongPress,
   groupStart = true,
   groupEnd = true,
 }: Props) {
   const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const failed = message.status === 'failed';
   const time = new Date(message.timestamp).toLocaleTimeString([], {
     hour: 'numeric',
     minute: '2-digit',
   });
   const metaColor = isOwn ? colors.onPrimary : colors.subtext;
+  const state = failed ? ', not sent' : message.status === 'sending' ? ', sending' : '';
 
   return (
-    <View style={[styles.row, isOwn && styles.rowOwn, { marginTop: groupStart ? 8 : 2 }]}>
+    <Animated.View
+      style={[
+        styles.row,
+        isOwn && styles.rowOwn,
+        { marginTop: groupStart ? 8 : 2 },
+        message.live ? (reduceMotion ? fadeIn : isOwn ? riseOwn : riseOther) : null,
+      ]}
+    >
       {!isOwn && (
         <View style={styles.avatarSlot}>
           {groupEnd ? (
@@ -46,59 +62,94 @@ export default function MessageBubble({
           ) : null}
         </View>
       )}
-      <Pressable
-        onLongPress={onLongPress}
-        disabled={!onLongPress}
-        accessibilityLabel={`${isOwn ? 'You' : message.senderName}: ${message.message}, ${time}`}
-        accessibilityHint={onLongPress ? 'Long press to report this message' : undefined}
-        style={[
-          styles.bubble,
-          isOwn
-            ? { backgroundColor: colors.primary }
-            : {
-                backgroundColor: colors.elevatedCard,
-                borderWidth: StyleSheet.hairlineWidth,
-                borderColor: colors.border,
-              },
-          // The tail: the corner nearest the sender is squared on the last bubble of a run.
-          groupEnd && (isOwn ? styles.tailOwn : styles.tailOther),
-        ]}
-      >
-        {!isOwn && groupStart && (
-          <Text
-            style={[styles.senderName, { color: senderColor(message.senderId) }]}
-            numberOfLines={1}
-          >
-            {message.senderName}
+      <View style={[styles.column, isOwn && styles.columnOwn]}>
+        <Pressable
+          onPress={onPress}
+          onLongPress={onLongPress}
+          delayLongPress={300}
+          disabled={!onPress && !onLongPress}
+          accessibilityLabel={`${isOwn ? 'You' : message.senderName}: ${message.message}, ${time}${state}`}
+          accessibilityHint={
+            failed ? 'Shows ways to send it again' : onLongPress ? 'Long press for more options' : undefined
+          }
+          style={({ pressed }) => [
+            styles.bubble,
+            isOwn
+              ? { backgroundColor: colors.primary }
+              : {
+                  backgroundColor: colors.elevatedCard,
+                  borderWidth: StyleSheet.hairlineWidth,
+                  borderColor: colors.border,
+                },
+            // The tail: the corner nearest the sender is squared on the last bubble of a run.
+            groupEnd && (isOwn ? styles.tailOwn : styles.tailOther),
+            pressed && styles.pressed,
+          ]}
+        >
+          {!isOwn && groupStart && (
+            <Text
+              style={[styles.senderName, { color: senderColor(message.senderId) }]}
+              numberOfLines={1}
+            >
+              {message.senderName}
+            </Text>
+          )}
+          <Text style={[styles.messageText, { color: isOwn ? colors.onPrimary : colors.text }]}>
+            {message.message}
+            {/* Invisible spacer so the last line of text never runs under the time. */}
+            <Text style={styles.timeSpacer}>{`  ${time} ${isOwn ? '     ' : ''}`}</Text>
           </Text>
-        )}
-        <Text style={[styles.messageText, { color: isOwn ? colors.onPrimary : colors.text }]}>
-          {message.message}
-          {/* Invisible spacer so the last line of text never runs under the time. */}
-          <Text style={styles.timeSpacer}>{`  ${time} `}</Text>
-        </Text>
-        <Text style={[styles.time, { color: metaColor }, isOwn && styles.timeOwn]}>{time}</Text>
-      </Pressable>
-    </View>
+          <View style={styles.meta}>
+            <Text style={[styles.time, { color: metaColor }]}>{time}</Text>
+            {isOwn ? (
+              <Ionicons
+                name={failed ? 'alert-circle' : message.status ? 'time-outline' : 'checkmark'}
+                size={13}
+                color={metaColor}
+              />
+            ) : null}
+          </View>
+        </Pressable>
+        {failed ? (
+          <Text style={[styles.failed, { color: colors.danger }]}>
+            {`${message.error ?? 'Not sent'} Tap for options.`}
+          </Text>
+        ) : null}
+      </View>
+    </Animated.View>
   );
 }
+
+// New messages settle in over 200 ms on the UI thread; ones already there don't move.
+const settle = {
+  animationDuration: '200ms',
+  animationTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
+} as const;
+const rise = {
+  from: { opacity: 0, transform: [{ translateY: 14 }, { scale: 0.96 }] },
+  to: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }] },
+};
+const riseOwn: CSSStyle<ViewStyle> = { ...settle, animationName: rise, transformOrigin: 'right bottom' };
+const riseOther: CSSStyle<ViewStyle> = { ...settle, animationName: rise, transformOrigin: 'left bottom' };
+const fadeIn: CSSStyle<ViewStyle> = {
+  ...settle,
+  animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
+};
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end', marginHorizontal: 10 },
   rowOwn: { justifyContent: 'flex-end' },
   avatarSlot: { width: AVATAR, marginRight: 6 },
-  bubble: {
-    maxWidth: '78%',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingTop: 7,
-    paddingBottom: 7,
-  },
-  tailOwn: { borderBottomRightRadius: 2 },
-  tailOther: { borderBottomLeftRadius: 2 },
+  column: { maxWidth: '78%', alignItems: 'flex-start' },
+  columnOwn: { alignItems: 'flex-end' },
+  bubble: { borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
+  pressed: { opacity: 0.8 },
+  tailOwn: { borderBottomRightRadius: 5 },
+  tailOther: { borderBottomLeftRadius: 5 },
   senderName: { fontSize: 13, fontWeight: '700', marginBottom: 2 },
   messageText: { fontSize: 16, lineHeight: 21 },
   timeSpacer: { fontSize: 11, color: 'transparent' },
-  time: { position: 'absolute', right: 10, bottom: 6, fontSize: 11 },
-  timeOwn: { opacity: 0.8 },
+  meta: { position: 'absolute', right: 10, bottom: 6, flexDirection: 'row', alignItems: 'center', gap: 2 },
+  time: { fontSize: 11 },
+  failed: { fontSize: 12, marginTop: 3, textAlign: 'right' },
 });

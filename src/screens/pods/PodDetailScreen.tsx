@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
-  View, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList, Alert, Modal, Switch,
+  View, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList, Alert, Modal, ScrollView, Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -21,16 +21,14 @@ import { PodBannerColors, PodBannerColorNames } from '../../constants/colors';
 import CategoryChip from '../../components/CategoryChip';
 import ActivityCard from '../../components/ActivityCard';
 import AvatarInitials from '../../components/AvatarInitials';
-import MessageBubble from '../../components/MessageBubble';
-import DaySeparator from '../../components/DaySeparator';
-import { buildChatItems } from '../../utils/chatLayout';
-import KeyboardAwareView from '../../components/KeyboardAwareView';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { blockUser } from '../../services/moderation';
 import { Text, TextInput } from '../../components/Typography';
 import { success, tap } from '../../utils/haptics';
-import SendButton from '../../components/SendButton';
 import BackButton from '../../components/BackButton';
+import ChatPane from '../../components/ChatPane';
+import PressableScale from '../../components/PressableScale';
+import { useChatRoom } from '../../hooks/useChatRoom';
 import { FONTS } from '../../constants/typography';
 
 type Props = {
@@ -39,7 +37,8 @@ type Props = {
 };
 
 type Tab = 'Chat' | 'Activities' | 'Members' | 'Info';
-const TABS: Tab[] = ['Chat', 'Activities', 'Members', 'Info'];
+/** The pod's page. Chat is its own full screen, one tap away. */
+const TABS: Tab[] = ['Activities', 'Members', 'Info'];
 
 export default function PodDetailScreen({ navigation, route }: Props) {
   const { podId } = route.params;
@@ -51,14 +50,6 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   const [tab, setTab] = useState<Tab>('Chat');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Chat state
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [chatText, setChatText] = useState('');
-  const [sending, setSending] = useState(false);
-  // Why the last chat send failed (e.g. the content filter); the text is kept.
-  const [sendError, setSendError] = useState<string | null>(null);
-  const chatListRef = useRef<FlatList>(null);
 
   // Members state
   const [memberProfiles, setMemberProfiles] = useState<Record<string, User>>({});
@@ -113,16 +104,21 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   const isMember = pod?.members.includes(uid) ?? false;
   const isAdmin = pod?.admins.includes(uid) ?? false;
 
-  // Subscribe to pod chat — members only. Non-members see the join prompt
-  // instead of other people's messages (also enforced by security rules).
-  useEffect(() => {
-    if (!isMember) return;
-    const unsub = subscribeToPodMessages(podId, (msgs) => {
-      setMessages(msgs);
-      setTimeout(() => chatListRef.current?.scrollToEnd({ animated: true }), 100);
-    });
-    return unsub;
-  }, [podId, isMember, chatReloadKey]);
+  // Pod chat — members only. Non-members see the join prompt instead of other
+  // people's messages (also enforced by security rules).
+  const subscribe = useCallback(
+    (onMessages: (m: Message[]) => void, onError: () => void) =>
+      subscribeToPodMessages(podId, onMessages, onError),
+    // chatReloadKey: a block hides that person's messages, so read the chat again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [podId, chatReloadKey],
+  );
+  const myName = userProfile?.displayName ?? '';
+  const room = useChatRoom({
+    subscribe: isMember ? subscribe : null,
+    send: (id, text) => sendPodMessage(podId, uid, myName, text, id),
+    me: { uid, name: myName },
+  });
 
   // While the pod chat is on screen, its own pushes stay quiet.
   useFocusEffect(
@@ -245,20 +241,6 @@ export default function PodDetailScreen({ navigation, route }: Props) {
     catch (err: any) { Alert.alert('Error', err.message); }
   };
 
-  const handleSendMessage = async () => {
-    if (!chatText.trim() || !userProfile) return;
-    setSending(true);
-    setSendError(null);
-    try {
-      await sendPodMessage(podId, uid, userProfile.displayName, chatText.trim());
-      setChatText('');
-    } catch (err: unknown) {
-      setSendError(err instanceof Error ? err.message : 'Message not sent. Try again.');
-    } finally {
-      setSending(false);
-    }
-  };
-
   const handleMemberTap = (memberId: string) => {
     const profile = memberProfiles[memberId];
     if (profile) {
@@ -325,63 +307,13 @@ export default function PodDetailScreen({ navigation, route }: Props) {
     }
   };
 
-  const renderContent = () => {
-    if (tab === 'Chat') {
-      return (
-        <KeyboardAwareView onKeyboardShown={() => chatListRef.current?.scrollToEnd({ animated: true })}>
-          <FlatList
-            ref={chatListRef}
-            data={buildChatItems(isMember ? messages : [], uid)}
-            keyExtractor={(item) => item.key}
-            renderItem={({ item }) =>
-              item.kind === 'day' ? (
-                <DaySeparator label={item.label} />
-              ) : (
-                <MessageBubble
-                  message={item.message}
-                  isOwn={item.isOwn}
-                  groupStart={item.groupStart}
-                  groupEnd={item.groupEnd}
-                  onLongPress={item.isOwn ? undefined : () => reportMessage(item.message)}
-                />
-              )
-            }
-            contentContainerStyle={s.chatList}
-            showsVerticalScrollIndicator={false}
-            onContentSizeChange={() => chatListRef.current?.scrollToEnd({ animated: false })}
-            ListEmptyComponent={
-              <View style={s.chatEmpty}>
-                <Text style={s.chatEmptyIcon}>💬</Text>
-                <Text style={s.chatEmptyText}>No messages yet. Say hi to your pod!</Text>
-              </View>
-            }
-          />
-          {isMember && sendError ? (
-            <Text style={s.sendError} accessibilityLiveRegion="polite">{sendError}</Text>
-          ) : null}
-          {isMember ? (
-            <View style={s.inputBar}>
-              <TextInput
-                style={s.textInput}
-                placeholder="Message the pod..."
-                placeholderTextColor={colors.subtext}
-                value={chatText}
-                onChangeText={(v) => { setChatText(v); if (sendError) setSendError(null); }}
-                multiline
-                maxLength={500}
-              />
-              <SendButton onPress={handleSendMessage} disabled={!chatText.trim() || sending} sending={sending} />
-            </View>
-          ) : (
-            <View style={s.joinToChat}>
-              <Text style={s.joinToChatText}>Join this pod to participate in the chat</Text>
-            </View>
-          )}
-        </KeyboardAwareView>
-      );
-    }
+  // The chat is for members; everyone else lands on the pod's page.
+  const inChat = isMember && tab === 'Chat';
+  const page: Tab = tab === 'Chat' && !isMember ? 'Activities' : tab;
+  const memberLabel = `${pod.memberCount} member${pod.memberCount === 1 ? '' : 's'}`;
 
-    if (tab === 'Activities') {
+  const renderContent = () => {
+    if (page === 'Activities') {
       return (
         <FlatList
           data={activities}
@@ -404,7 +336,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
       );
     }
 
-    if (tab === 'Members') {
+    if (page === 'Members') {
       return (
         <FlatList
           data={pod.members}
@@ -433,7 +365,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
 
     // Info tab
     return (
-      <View style={s.infoTab}>
+      <ScrollView contentContainerStyle={s.infoTab} showsVerticalScrollIndicator={false}>
         {[
           { label: 'Category', value: pod.category },
           { label: 'Members', value: `${pod.memberCount}` },
@@ -497,44 +429,86 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           <Ionicons name="flag-outline" size={14} color={colors.subtext} />
           <Text style={s.reportLinkText}>Report this pod</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     );
   };
 
   return (
     <SafeAreaView style={s.container} edges={['top']}>
-      <View style={[s.banner, { backgroundColor: pod.bannerColor }]}>
-        <BackButton style={s.backBtn} onPress={() => navigation.goBack()} color={colors.white} />
-        <View style={s.bannerContent}>
-          <Text style={s.bannerLetter}>{pod.name[0]}</Text>
-        </View>
-      </View>
+      {inChat ? (
+        <>
+          <View style={s.bar}>
+            <BackButton onPress={() => navigation.goBack()} style={s.barBack} />
+            <PressableScale
+              style={s.barTitle}
+              onPress={() => setTab('Info')}
+              accessibilityLabel={`${pod.name}, pod info`}
+            >
+              <View style={[s.barAvatar, { backgroundColor: pod.bannerColor }]}>
+                <Text style={s.barLetter}>{pod.name[0]}</Text>
+              </View>
+              <View style={s.podInfo}>
+                <Text style={s.barName} numberOfLines={1}>{pod.name}</Text>
+                <Text style={s.barMeta}>{memberLabel}</Text>
+              </View>
+            </PressableScale>
+            <PressableScale style={s.barBtn} onPress={() => setTab('Activities')} accessibilityLabel="Activities">
+              <Ionicons name="calendar-outline" size={23} color={colors.text} />
+            </PressableScale>
+            <PressableScale style={s.barBtn} onPress={() => setTab('Info')} accessibilityLabel="Pod info">
+              <Ionicons name="information-circle-outline" size={25} color={colors.text} />
+            </PressableScale>
+          </View>
+          <ChatPane
+            room={room}
+            uid={uid}
+            placeholder="Message the pod"
+            emptyText="No messages yet. Say hi to your pod!"
+            onReport={reportMessage}
+          />
+        </>
+      ) : (
+        <>
+          <View style={[s.banner, { backgroundColor: pod.bannerColor }]}>
+            <BackButton
+              style={s.backBtn}
+              onPress={() => (isMember ? setTab('Chat') : navigation.goBack())}
+              color={colors.white}
+            />
+            <View style={s.bannerContent}>
+              <Text style={s.bannerLetter}>{pod.name[0]}</Text>
+            </View>
+          </View>
 
-      <View style={s.podHeader}>
-        <View style={s.podInfo}>
-          <Text style={s.podName}>{pod.name}</Text>
-          <Text style={s.podMeta}>{pod.memberCount} members · {pod.category}</Text>
-        </View>
-        {!isMember && (
-          <TouchableOpacity style={s.joinBtn} onPress={handleJoin}>
-            <Text style={s.joinBtnText}>Join</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+          <View style={s.podHeader}>
+            <View style={s.podInfo}>
+              <Text style={s.podName}>{pod.name}</Text>
+              <Text style={s.podMeta}>{memberLabel} · {pod.category}</Text>
+            </View>
+            <TouchableOpacity style={s.joinBtn} onPress={isMember ? () => setTab('Chat') : handleJoin}>
+              <Text style={s.joinBtnText}>{isMember ? 'Chat' : 'Join'}</Text>
+            </TouchableOpacity>
+          </View>
 
-      <View style={s.tabs}>
-        {TABS.map((t) => (
-          <TouchableOpacity key={t} style={[s.tab, tab === t && s.tabActive]} onPress={() => setTab(t)}>
-            <Text style={[s.tabText, tab === t && s.tabTextActive]}>{t}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+          <View style={s.tabs}>
+            {TABS.map((t) => (
+              <TouchableOpacity
+                key={t}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: page === t }}
+                style={[s.tab, page === t && s.tabActive]}
+                onPress={() => setTab(t)}
+              >
+                <Text style={[s.tabText, page === t && s.tabTextActive]}>{t}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
 
-      <View style={{ flex: 1 }}>
-        {renderContent()}
-      </View>
+          <View style={{ flex: 1 }}>{renderContent()}</View>
+        </>
+      )}
 
-      {isMember && tab === 'Activities' && (
+      {isMember && page === 'Activities' && (
         <TouchableOpacity accessibilityRole="button" style={s.fab} onPress={() => navigation.navigate('CreateActivity', { podId })} accessibilityLabel="New activity">
           <Ionicons name="add" size={28} color={colors.onPrimary} />
         </TouchableOpacity>
@@ -768,16 +742,15 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   tabActive: { borderBottomWidth: 2.5, borderBottomColor: c.primary },
   tabText: { fontSize: 13, fontWeight: '600', color: c.subtext },
   tabTextActive: { color: c.primary },
-  // Chat
-  chatList: { paddingVertical: 12, paddingBottom: 8 },
-  chatEmpty: { alignItems: 'center', paddingTop: 60 },
-  chatEmptyIcon: { fontSize: 40, marginBottom: 12 },
-  chatEmptyText: { fontSize: 14, color: c.subtext, textAlign: 'center' },
-  sendError: { fontSize: 13, color: c.danger, backgroundColor: c.card, paddingHorizontal: 16, paddingTop: 8 },
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card, gap: 10 },
-  textInput: { flex: 1, backgroundColor: c.inputBackground, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15, color: c.text, maxHeight: 100, borderWidth: 1.5, borderColor: c.inputBorder },
-  joinToChat: { padding: 16, alignItems: 'center', borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card },
-  joinToChatText: { color: c.subtext, fontSize: 14 },
+  // Chat header
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 4, backgroundColor: c.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  barBack: { marginLeft: 0 },
+  barTitle: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  barAvatar: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  barLetter: { fontFamily: FONTS.display, fontSize: 18, fontWeight: '800', color: c.white },
+  barName: { fontFamily: FONTS.display, fontSize: 17, fontWeight: '700', color: c.text },
+  barMeta: { fontSize: 12, color: c.subtext, marginTop: 1 },
+  barBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   // Activities
   empty: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 40 },
   emptyIcon: { fontSize: 40, marginBottom: 12 },

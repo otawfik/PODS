@@ -48,7 +48,11 @@ async function fetchLatest(room: Room): Promise<Message[]> {
  * Live view of the latest PAGE_SIZE messages in a room. Calls back with the
  * full list on load and after every change, like a Firestore snapshot.
  */
-function subscribeToRoom(room: Room, callback: (messages: Message[]) => void): Unsubscribe {
+function subscribeToRoom(
+  room: Room,
+  callback: (messages: Message[]) => void,
+  onError?: () => void,
+): Unsubscribe {
   let closed = false;
   let latestRequest = 0;
 
@@ -59,7 +63,10 @@ function subscribeToRoom(room: Room, callback: (messages: Message[]) => void): U
         // Ignore stale responses that finish after a newer one.
         if (!closed && requestId === latestRequest) callback(messages);
       })
-      .catch((err) => console.warn('Chat load failed', err));
+      .catch((err: unknown) => {
+        console.warn('Chat load failed', err);
+        if (!closed && requestId === latestRequest) onError?.();
+      });
   };
 
   const channel = supabase
@@ -89,8 +96,15 @@ function subscribeToRoom(room: Room, callback: (messages: Message[]) => void): U
   };
 }
 
-async function insertMessage(row: Omit<MessageRow, 'id' | 'created_at'>): Promise<void> {
-  check(await supabase.from('messages').insert(row));
+const ALREADY_THERE = '23505'; // Postgres unique_violation
+
+/**
+ * The app picks the id, so a message can be shown before the server has it
+ * and retried safely: a second try after a lost reply finds its own row.
+ */
+async function insertMessage(row: Omit<MessageRow, 'created_at'>): Promise<void> {
+  const { error } = await supabase.from('messages').insert(row);
+  if (error && error.code !== ALREADY_THERE) throw new Error(error.message);
 }
 
 // ---------- Activity chat ----------
@@ -100,8 +114,10 @@ export async function sendMessage(
   senderId: string,
   senderName: string,
   message: string,
+  id: string,
 ): Promise<void> {
   await insertMessage({
+    id,
     activity_id: activityId,
     pod_id: null,
     sender_id: senderId,
@@ -113,8 +129,9 @@ export async function sendMessage(
 export function subscribeToMessages(
   activityId: string,
   callback: (messages: Message[]) => void,
+  onError?: () => void,
 ): Unsubscribe {
-  return subscribeToRoom({ column: 'activity_id', id: activityId }, callback);
+  return subscribeToRoom({ column: 'activity_id', id: activityId }, callback, onError);
 }
 
 // ---------- Pod chat ----------
@@ -124,8 +141,10 @@ export async function sendPodMessage(
   senderId: string,
   senderName: string,
   message: string,
+  id: string,
 ): Promise<void> {
   await insertMessage({
+    id,
     activity_id: null,
     pod_id: podId,
     sender_id: senderId,
@@ -137,8 +156,9 @@ export async function sendPodMessage(
 export function subscribeToPodMessages(
   podId: string,
   callback: (messages: Message[]) => void,
+  onError?: () => void,
 ): Unsubscribe {
-  return subscribeToRoom({ column: 'pod_id', id: podId }, callback);
+  return subscribeToRoom({ column: 'pod_id', id: podId }, callback, onError);
 }
 
 // Message cleanup on expiry/deletion now happens in the database
