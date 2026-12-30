@@ -24,7 +24,7 @@ SITE = os.path.join(ROOT, "site")
 BRAND = os.path.join(SITE, "brand")
 
 PAPER, INK, SUB, TERRA = "#F6F1E7", "#1F2A44", "#5E6475", "#B04425"
-NIGHT_CARD = "#1A2234"  # darkTheme.card in src/constants/colors.ts
+NIGHT_CARD = "#1A2234"  # the website's own night card (site/style.css), not the app's
 
 icon = Image.open(os.path.join(BRAND, "icon.png")).convert("RGB")
 icon_dark = Image.open(os.path.join(BRAND, "icon-dark.png")).convert("RGBA")

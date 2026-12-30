@@ -1,6 +1,7 @@
 // Campus Paper — the Pods color system.
 // Light ("Day edition") is ivory paper, navy ink and a terracotta accent.
-// Dark ("Night edition") keeps the same voice on deep navy.
+// Dark ("Night edition") keeps the same voice on warm charcoal, with each
+// layer (page, card, raised) visibly lighter than the one below.
 // Every text/background pair below was picked to reach WCAG AA (4.5:1).
 
 export interface ThemeColors {
@@ -16,7 +17,9 @@ export interface ThemeColors {
   text: string;
   subtext: string;
   border: string;
-  /** Navy masthead/hero blocks (Activity Detail header, avatars). */
+  /** The line above the tab bar: a printed ink rule by day, a quiet edge at night. */
+  rule: string;
+  /** Masthead/hero blocks (Activity Detail header, avatars). */
   ink: string;
   /** Text/icons drawn on top of `ink`. */
   onInk: string;
@@ -46,6 +49,7 @@ export const lightTheme: ThemeColors = {
   text: '#1F2A44',
   subtext: '#5E6475',
   border: '#E2DACB',
+  rule: '#1F2A44',
   ink: '#1F2A44',
   onInk: '#F6F1E7',
   danger: '#B42318',
@@ -63,29 +67,30 @@ export const lightTheme: ThemeColors = {
 };
 
 export const darkTheme: ThemeColors = {
-  primary: '#E8835F',
-  onPrimary: '#121826',
-  background: '#121826',
-  card: '#1A2234',
-  elevatedCard: '#212A3F',
-  mutedSurface: '#232C42',
-  text: '#F1EADB',
-  subtext: '#A9AEBD',
-  border: '#2C3550',
-  ink: '#243152',
-  onInk: '#F1EADB',
+  primary: '#EE8A63',
+  onPrimary: '#2A1209',
+  background: '#15120F',
+  card: '#211D19',
+  elevatedCard: '#2B2621',
+  mutedSurface: '#2E2823',
+  text: '#F4ECE0',
+  subtext: '#B3A899',
+  border: '#38312A',
+  rule: '#38312A',
+  ink: '#43352B',
+  onInk: '#F4ECE0',
   danger: '#F07167',
-  success: '#6FCF97',
+  success: '#7CCB98',
   warning: '#E8B05C',
-  onStatus: '#121826',
+  onStatus: '#1C0F0B',
   white: '#FFFFFF',
   black: '#000000',
   shadow: 'rgba(0,0,0,0.4)',
-  inputBackground: '#1A2234',
-  inputBorder: '#666D82',
-  primaryGlow: 'rgba(232,131,95,0.14)',
-  tabBarBackground: '#121826',
-  tabBarInactive: '#8C92A3',
+  inputBackground: '#211D19',
+  inputBorder: '#7D7266',
+  primaryGlow: 'rgba(238,138,99,0.14)',
+  tabBarBackground: '#1B1714',
+  tabBarInactive: '#A0958A',
 };
 
 // Static — not theme-dependent. Muted "printed" tones; all carry white text.

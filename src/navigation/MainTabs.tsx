@@ -21,7 +21,7 @@ export default function MainTabs() {
         tabBarInactiveTintColor: colors.tabBarInactive,
         tabBarStyle: {
           backgroundColor: colors.tabBarBackground,
-          borderTopColor: colors.text,
+          borderTopColor: colors.rule,
           borderTopWidth: 1,
         },
         tabBarLabelStyle: {
