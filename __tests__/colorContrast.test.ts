@@ -25,6 +25,11 @@ describe.each([
     ['text', 'background'],
     ['subtext', 'background'],
     ['subtext', 'card'],
+    ['text', 'elevatedCard'],
+    ['subtext', 'elevatedCard'],
+    ['subtext', 'mutedSurface'],
+    ['primary', 'background'],
+    ['primary', 'card'],
     ['onPrimary', 'primary'],
     ['onInk', 'ink'],
     ['onStatus', 'danger'],
@@ -35,6 +40,27 @@ describe.each([
     ['success', 'background'],
   ] as [keyof ThemeColors, keyof ThemeColors][])('%s on %s reaches 4.5:1', (fg, bg) => {
     expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('dark theme', () => {
+  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+  it('is warm charcoal: surfaces lean brown, not navy', () => {
+    for (const key of ['background', 'card', 'elevatedCard', 'mutedSurface', 'border', 'ink'] as const) {
+      const [r, , b] = channels(darkTheme[key]);
+      expect(r).toBeGreaterThan(b);
+    }
+  });
+
+  it('lifts each layer off the one below', () => {
+    expect(luminance(darkTheme.card)).toBeGreaterThan(luminance(darkTheme.background) * 1.5);
+    expect(luminance(darkTheme.elevatedCard)).toBeGreaterThan(luminance(darkTheme.card) * 1.3);
+  });
+
+  it('draws the tab bar rule quietly instead of in ivory', () => {
+    expect(darkTheme.rule).toBe(darkTheme.border);
+    expect(lightTheme.rule).toBe(lightTheme.text);
   });
 });
 

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { Appearance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeColors, lightTheme, darkTheme } from '../constants/colors';
 
@@ -24,6 +25,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (val !== null) setIsDark(val === 'dark');
     });
   }, []);
+
+  // Pods has its own light/dark switch. Tell the phone which one is on, or a
+  // phone in dark mode puts a dark keyboard and a white clock on the light app.
+  useEffect(() => {
+    Appearance.setColorScheme(isDark ? 'dark' : 'light');
+  }, [isDark]);
 
   const toggleTheme = () => {
     const next = !isDark;
