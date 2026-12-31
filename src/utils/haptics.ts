@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
  * Every call resolves quietly: a phone without haptics (or the web) just
  * skips the buzz, and the action it accompanies still happens.
  */
-export type HapticKind = 'tap' | 'success' | 'warn';
+export type HapticKind = 'tap' | 'hold' | 'success' | 'warn';
 
 async function safely(run: () => Promise<void>): Promise<void> {
   if (process.env.EXPO_OS === 'web') return;
@@ -21,6 +21,11 @@ export function tap(): Promise<void> {
   return safely(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
 }
 
+/** Medium impact: a long press caught (message actions). */
+export function hold(): Promise<void> {
+  return safely(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium));
+}
+
 /** An action finished: request sent, pod created. */
 export function success(): Promise<void> {
   return safely(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
@@ -34,5 +39,6 @@ export function warn(): Promise<void> {
 export function play(kind: HapticKind): Promise<void> {
   if (kind === 'success') return success();
   if (kind === 'warn') return warn();
+  if (kind === 'hold') return hold();
   return tap();
 }

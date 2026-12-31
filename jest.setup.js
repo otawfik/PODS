@@ -33,3 +33,9 @@ jest.mock('react-native-reanimated', () => {
     cubicBezier: (x1, y1, x2, y2) => `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`,
   };
 });
+
+// The keyboard library ships its own mock (its chat list renders as a plain
+// ScrollView). It cannot show how the chat moves with a real keyboard.
+jest.mock('react-native-keyboard-controller', () =>
+  require('react-native-keyboard-controller/jest'),
+);
