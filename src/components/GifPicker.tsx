@@ -145,6 +145,8 @@ function Sheet({ onPick, onClose }: Omit<Props, 'visible'>) {
           >
             <Image
               source={item.preview}
+              // KLIPY asks apps not to keep copies of its GIFs.
+              cachePolicy="memory"
               autoplay={!reduceMotion}
               contentFit="cover"
               accessible={false}
