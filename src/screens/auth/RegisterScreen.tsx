@@ -17,6 +17,7 @@ import { friendlyError } from '../../utils/friendlyError';
 import BackButton from '../../components/BackButton';
 import { FONTS } from '../../constants/typography';
 import { LINKS } from '../../constants/links';
+import { markPolicySeen } from '../../utils/policyNotice';
 
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Register'> };
 
@@ -69,6 +70,7 @@ export default function RegisterScreen({ navigation }: Props) {
     try {
       const normalizedEmail = email.trim().toLowerCase();
       await registerUser(normalizedEmail, password, displayName.trim());
+      void markPolicySeen(); // They just agreed to the current one.
       // Account created; Supabase emailed a code. Show the code screen.
       startVerification(normalizedEmail);
     } catch (err: unknown) {

@@ -126,8 +126,8 @@ async function call(
   Deno.env.set('SUPABASE_ANON_KEY', 'anon-key');
   Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'service-key');
   Deno.env.set('PUSH_WEBHOOK_SECRET', 'push-secret');
-  if (key) Deno.env.set('ANTHROPIC_API_KEY', key);
-  else Deno.env.delete('ANTHROPIC_API_KEY');
+  if (key) Deno.env.set('PHOTO_CHECK_API_KEY', key);
+  else Deno.env.delete('PHOTO_CHECK_API_KEY');
   const restore = install(world);
   try {
     const res = await handler(

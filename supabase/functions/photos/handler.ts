@@ -135,9 +135,11 @@ async function upload(req: Request, body: Record<string, unknown>): Promise<Resp
     return json({ error: 'That photo couldn’t be read. Try a different one.' }, 400);
   }
 
-  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+  // Its own key on purpose: ANTHROPIC_API_KEY would also turn on Claude for pod
+  // suggestions, which the privacy policy says we don't do yet.
+  const apiKey = Deno.env.get('PHOTO_CHECK_API_KEY');
   if (!apiKey) {
-    console.error('photos: ANTHROPIC_API_KEY is not set');
+    console.error('photos: PHOTO_CHECK_API_KEY is not set');
     return json({ error: 'Photos aren’t available yet. Please try again later.' }, 503);
   }
 

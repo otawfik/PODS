@@ -110,6 +110,12 @@ npx expo start
    ```
    Without the key the function still works and uses the keyword ranker (free).
    To use a cheaper model: `supabase secrets set RECOMMENDATION_MODEL=claude-haiku-5-5`.
+   Deploy the photo check too (profile photos and pod banners):
+   ```bash
+   supabase secrets set PHOTO_CHECK_API_KEY=sk-ant-...
+   supabase functions deploy photos --no-verify-jwt
+   ```
+   Without its key, photos stay off and the app says so. It also needs the two Vault secrets from step 4 to clean up old files.
 4. Push notifications. The migration turns on `pg_net` and `pg_cron`; pick a random secret, then:
    ```sql
    -- SQL Editor

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { MainTabParamList } from '../types';
@@ -7,11 +7,16 @@ import DiscoverStack from './DiscoverStack';
 import PodsStack from './PodsStack';
 import MessagesStack from './MessagesStack';
 import ProfileStack from './ProfileStack';
+import { showPolicyNotice } from '../utils/policyNotice';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabs() {
   const { colors } = useTheme();
+
+  useEffect(() => {
+    void showPolicyNotice();
+  }, []);
 
   return (
     <Tab.Navigator

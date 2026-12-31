@@ -12,7 +12,7 @@ export default {
     // Deep links: pods://activity/<id>, pods://pod/<id>, pods://chat/<activityId>
     // (src/navigation/linking.ts). Takes effect in development/production builds.
     scheme: "pods",
-    version: "1.0.0",
+    version: "1.0.1",
     orientation: "portrait",
     icon: "./assets/icon.png",
     plugins: [

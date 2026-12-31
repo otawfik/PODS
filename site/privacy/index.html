@@ -48,7 +48,7 @@
     <p class="label">Privacy Policy</p>
     <h1>What we collect, and why</h1>
     <p class="dek">Pods is a campus app for finding people to do things with. This policy explains what information the app collects, how we use it, who else sees it, and how to delete it.</p>
-    <p class="meta">Effective December 9, 2026</p>
+    <p class="meta">Effective December 31, 2026</p>
   </div>
   <nav class="toc" aria-label="On this page">
     <details>
@@ -70,7 +70,7 @@
   </nav>
   <article class="prose">
 <div class="box">
-  <p><strong>The short version.</strong> We collect what you give us to use Pods: your school email, your profile, and the pods, activities and messages you create. We don't sell your data, show ads, or track you across other apps. Your location stays on your phone unless you choose to pin a place on an activity. You can delete your account and data from inside the app at any time.</p>
+  <p><strong>The short version.</strong> We collect what you give us to use Pods: your school email, your profile, any photos you add to it or to a pod, and the pods, activities and messages you create. We don't sell your data, show ads, or track you across other apps. Your location stays on your phone unless you choose to pin a place on an activity. You can delete your account and data from inside the app at any time.</p>
 </div>
 
 <h2 id="who-we-are">Who we are</h2>
@@ -87,15 +87,16 @@
 
 <h3>Your profile (optional)</h3>
 <ul>
-  <li>A short bio, your major, and your interests, if you add them.</li>
+  <li>A short bio, your pronouns, major, class year and interests, if you add them.</li>
+  <li><strong>A profile photo</strong>, if you add one, and the colors you pick. We remove the location and other hidden details a camera saves inside a photo before we store it.</li>
 </ul>
 
 <h3>What you create in the app</h3>
 <ul>
-  <li><strong>Pods</strong> you create or join: name, description, category, color, and whether the pod is public or private.</li>
+  <li><strong>Pods</strong> you create or join: name, description, category, banner color, pattern or photo, and whether the pod is public or private.</li>
   <li><strong>Activities</strong> you host: title, category, tags, start and end time, number of spots, who can see it, and who has joined or asked to join.</li>
   <li><strong>An activity's location</strong>, if the host adds one: the place name they type, the street address, and the map pin's coordinates.</li>
-  <li><strong>Messages</strong> you send in pod chats and activity chats.</li>
+  <li><strong>Messages</strong> you send in pod chats and activity chats, including GIFs, and your <strong>reactions</strong> to other people's messages.</li>
 </ul>
 
 <h3>Safety information</h3>
@@ -118,8 +119,11 @@
   <li>We never collect your location in the background.</li>
 </ul>
 
+<h3>Photos on your phone</h3>
+<p>Pods only gets the photos you choose. It can't look through the rest of your library. A photo you pick as a <strong>chat background</strong> stays on your phone and is never sent to us.</p>
+
 <h3>What we don't collect</h3>
-<p>We don't collect your contacts, photos, browsing history, or advertising identifiers. Pods has no ads and no third-party analytics or tracking.</p>
+<p>We don't collect your contacts, your photo library, browsing history, or advertising identifiers. Pods has no ads and no third-party analytics or tracking.</p>
 
 <h2 id="how-we-use-it">How we use it</h2>
 <ul>
@@ -127,6 +131,7 @@
   <li><strong>To decide who sees what:</strong> your university controls which campus-wide activities you see; pod membership controls which pod activities and chats you see.</li>
   <li><strong>To suggest pods:</strong> we compare your interests, major and bio with open pods at your university. This currently runs on our own servers. If we start using an outside service for suggestions, we will update this policy first.</li>
   <li><strong>To notify you</strong> about things like join requests, approvals, new activities in your pods and new messages, if you allow notifications.</li>
+  <li><strong>To check photos:</strong> before a profile photo or pod banner is shown to anyone, an AI service checks that it's appropriate. A photo that doesn't pass isn't kept. We ask for your OK in the app before your first one.</li>
   <li><strong>To keep people safe:</strong> reviewing reports, enforcing our <a href="/terms">Terms</a>, and blocking abuse.</li>
   <li><strong>To email you</strong> sign-up and password-reset codes. We don't send marketing email.</li>
 </ul>
@@ -136,13 +141,14 @@
 <table>
   <thead><tr><th>Information</th><th>Who sees it</th></tr></thead>
   <tbody>
-    <tr><td>Display name, university, bio, major, interests</td><td>Other signed-in Pods users</td></tr>
+    <tr><td>Display name, university, bio, pronouns, major, class year, interests</td><td>Other signed-in Pods users</td></tr>
+    <tr><td>Profile photos and pod banner photos</td><td>Other signed-in Pods users, and anyone who has the photo's exact web address, which is long and random</td></tr>
     <tr><td>Your email address</td><td>Only you, and members of pods you belong to</td></tr>
     <tr><td>Public pods and their members</td><td>Signed-in users</td></tr>
     <tr><td>Private pods</td><td>Their members</td></tr>
     <tr><td>Pod-only activities, including their location</td><td>Members of that pod</td></tr>
     <tr><td>Campus-wide activities, including their location</td><td>Students at the same university</td></tr>
-    <tr><td>Chat messages</td><td>The people in that pod or activity</td></tr>
+    <tr><td>Chat messages and reactions</td><td>The people in that pod or activity</td></tr>
     <tr><td>Your blocks and reports</td><td>Only you, and us for reports</td></tr>
   </tbody>
 </table>
@@ -154,6 +160,8 @@
 <ul>
   <li><strong>Supabase</strong> hosts our database, sign-in, chat and server functions. Nearly everything above is stored there.</li>
   <li><strong>Expo</strong> relays push notifications to <strong>Apple</strong> and <strong>Google</strong>, which deliver them to your device. A notification includes short text such as an activity title and a person's name.</li>
+  <li><strong>Anthropic</strong>, through its Claude AI service, checks profile photos and pod banners before they're shown. It gets the photo, not your name or email, and may keep it for a limited time under its own terms.</li>
+  <li><strong>KLIPY</strong> provides GIFs. When you use the GIF search, your phone sends what you type straight to KLIPY, and GIFs in chats load from KLIPY's servers. Like any website, KLIPY can see your IP address. We don't tell KLIPY who you are.</li>
   <li><strong>Apple Maps</strong> (on iPhone) and <strong>Google Maps</strong> (on Android) draw maps and look up addresses.</li>
   <li><strong>OpenStreetMap's Nominatim service</strong> may receive the place or address a host searches for, or a pin's coordinates, to find the matching address.</li>
   <li><strong>Our email provider</strong> delivers verification and password-reset codes.</li>
@@ -166,6 +174,7 @@
 <ul>
   <li><strong>Activity chats</strong> are deleted automatically when the activity ends.</li>
   <li><strong>Pod chats, pods and your profile</strong> are kept while your account and the pod exist.</li>
+  <li><strong>Photos</strong> are deleted when you replace or remove them, or when the pod or account they belong to is deleted. Copies saved to load faster can last up to a day longer.</li>
   <li><strong>Notification records</strong> are deleted within 7 days. Pod suggestions are refreshed at least once a day.</li>
   <li><strong>Reports</strong> are kept after review so we can handle repeat abuse. If you delete your account, reports you made stay, without your name attached.</li>
   <li><strong>Backups</strong> kept by our hosting provider may hold deleted data for a limited time before they're overwritten.</li>
@@ -174,8 +183,8 @@
 <h2 id="deleting-your-account">Deleting your account</h2>
 <p>Go to <strong>Profile → Delete account</strong> in the app (step-by-step instructions are on our <a href="/delete-account">delete-account page</a>). This permanently deletes:</p>
 <ul>
-  <li>your account and profile</li>
-  <li>every message you've sent</li>
+  <li>your account and profile, including your photo</li>
+  <li>every message and reaction you've sent</li>
   <li>activities you host</li>
   <li>your push tokens and pod suggestions</li>
 </ul>
@@ -184,7 +193,7 @@
 
 <h2 id="your-choices">Your choices</h2>
 <ul>
-  <li>Edit your display name, bio, major and interests in your profile at any time.</li>
+  <li>Edit your profile, or change or remove your photo, at any time.</li>
   <li>Turn location or notifications off in your phone's Settings. Mute individual pods in the app.</li>
   <li>Block anyone, and report content you think breaks our rules.</li>
   <li>To ask what we hold about you, or to correct or delete it, email <a href="mailto:support@podsapp.app">support@podsapp.app</a>. We'll respond within 30 days. Depending on where you live, you may have additional rights under local law, and we'll honor them.</li>
