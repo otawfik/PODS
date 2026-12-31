@@ -1,5 +1,6 @@
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase, check } from './supabase';
+import { functionErrorMessage } from './functionError';
 import { registerForPushNotifications, unregisterPushToken } from './notifications';
 import { User } from '../types';
 
@@ -19,6 +20,10 @@ export type ProfileRow = {
   pods_joined: string[];
   commendations: number;
   posts_count: number;
+  avatar_color: string | null;
+  cover_color: string | null;
+  class_year: number | null;
+  pronouns: string | null;
 };
 
 /**
@@ -27,7 +32,7 @@ export type ProfileRow = {
  * and pod-mates' emails from getPodMemberEmails().
  */
 const PROFILE_COLUMNS =
-  'id, display_name, university, profile_photo, bio, major, interests, join_date, pods_joined, commendations, posts_count';
+  'id, display_name, university, profile_photo, bio, major, interests, join_date, pods_joined, commendations, posts_count, avatar_color, cover_color, class_year, pronouns';
 
 export function toUser(row: ProfileRow): User {
   return {
@@ -43,6 +48,10 @@ export function toUser(row: ProfileRow): User {
     podsJoined: row.pods_joined ?? [],
     commendations: row.commendations,
     postsCount: row.posts_count,
+    avatarColor: row.avatar_color ?? undefined,
+    coverColor: row.cover_color ?? undefined,
+    classYear: row.class_year ?? undefined,
+    pronouns: row.pronouns ?? undefined,
   };
 }
 
@@ -119,24 +128,6 @@ export async function logoutUser(): Promise<void> {
 
 /** What the delete-account function requires as proof of intent. */
 export const DELETE_ACCOUNT_CONFIRMATION = 'DELETE';
-
-/** The server's own explanation, when a failed function call carries one. */
-async function functionErrorMessage(error: {
-  message: string;
-  context?: unknown;
-}): Promise<string> {
-  const context = error.context;
-  if (context && typeof (context as Response).json === 'function') {
-    try {
-      const body: unknown = await (context as Response).json();
-      const message = (body as { error?: unknown } | null)?.error;
-      if (typeof message === 'string' && message) return message;
-    } catch {
-      // Not JSON: fall through to the generic message.
-    }
-  }
-  return error.message;
-}
 
 /**
  * Permanently delete the signed-in user's account through the
@@ -218,18 +209,29 @@ export async function getUserProfile(uid: string): Promise<User | null> {
   return row ? toUser(row as unknown as ProfileRow) : null;
 }
 
-/** The profile fields a user may edit. Identity columns are server-owned. */
+/**
+ * The profile fields a user may edit; null clears one. Identity columns are
+ * server-owned, and so is the photo (services/photos).
+ */
 export type EditableProfile = Partial<
-  Pick<User, 'displayName' | 'bio' | 'profilePhoto' | 'major' | 'interests'>
+  Pick<User, 'displayName' | 'bio' | 'major' | 'interests'> & {
+    avatarColor: string | null;
+    coverColor: string | null;
+    classYear: number | null;
+    pronouns: string | null;
+  }
 >;
 
 export async function updateUserProfile(uid: string, updates: EditableProfile): Promise<void> {
   const row: Partial<ProfileRow> = {};
   if (updates.displayName !== undefined) row.display_name = updates.displayName;
-  if (updates.profilePhoto !== undefined) row.profile_photo = updates.profilePhoto;
   if (updates.bio !== undefined) row.bio = updates.bio;
   if (updates.major !== undefined) row.major = updates.major;
   if (updates.interests !== undefined) row.interests = updates.interests;
+  if (updates.avatarColor !== undefined) row.avatar_color = updates.avatarColor;
+  if (updates.coverColor !== undefined) row.cover_color = updates.coverColor;
+  if (updates.classYear !== undefined) row.class_year = updates.classYear;
+  if (updates.pronouns !== undefined) row.pronouns = updates.pronouns;
   if (Object.keys(row).length > 0) {
     check(await supabase.from('profiles').update(row).eq('id', uid));
   }

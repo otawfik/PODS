@@ -4,14 +4,16 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
-import { PodsStackParamList, PodCategory } from '../../types';
-import { PodBannerColors, PodBannerColorNames } from '../../constants/colors';
+import { BannerPattern, PodsStackParamList, PodCategory } from '../../types';
+import { BannerInk, PodBannerColors } from '../../constants/colors';
 import { useTheme } from '../../context/ThemeContext';
 import { POD_CATEGORIES } from '../../constants/categories';
 import { useAuth } from '../../context/AuthContext';
 import { createPod } from '../../services/pods';
+import BannerArt from '../../components/BannerArt';
 import CategoryChip from '../../components/CategoryChip';
+import ColorSwatches from '../../components/ColorSwatches';
+import PatternPicker from '../../components/PatternPicker';
 import { Text, TextInput } from '../../components/Typography';
 import FieldError from '../../components/FieldError';
 import FormMessage from '../../components/FormMessage';
@@ -30,6 +32,7 @@ export default function CreatePodScreen({ navigation }: Props) {
   const [category, setCategory] = useState<PodCategory>('Social');
   const [isPrivate, setIsPrivate] = useState(false);
   const [bannerColor, setBannerColor] = useState(PodBannerColors[0]);
+  const [bannerPattern, setBannerPattern] = useState<BannerPattern>('plain');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; description?: string }>({});
   const [formError, setFormError] = useState('');
@@ -49,7 +52,7 @@ export default function CreatePodScreen({ navigation }: Props) {
     if (!userProfile) return;
     setLoading(true);
     try {
-      const podId = await createPod({ name: name.trim(), description: description.trim(), category, visibility: isPrivate ? 'private' : 'public', bannerColor, createdBy: userProfile.uid }, userProfile.uid);
+      const podId = await createPod({ name: name.trim(), description: description.trim(), category, visibility: isPrivate ? 'private' : 'public', bannerColor, bannerPattern, createdBy: userProfile.uid }, userProfile.uid);
       void success();
       await refreshProfile();
       navigation.replace('PodDetail', { podId });
@@ -76,9 +79,9 @@ export default function CreatePodScreen({ navigation }: Props) {
         <ScrollView ref={scrollRef} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
           {/* Create sits in the header, so the form's message goes at the top, not the foot. */}
           <FormMessage message={formError} tone="error" />
-          <View style={[s.previewBanner, { backgroundColor: bannerColor }]}>
+          <BannerArt color={bannerColor} pattern={bannerPattern} style={s.previewBanner}>
             <Text style={s.previewBannerText}>{name ? name[0].toUpperCase() : '?'}</Text>
-          </View>
+          </BannerArt>
 
           <View style={s.field}>
             <Text style={s.label}>Pod Name *</Text>
@@ -106,14 +109,14 @@ export default function CreatePodScreen({ navigation }: Props) {
           </View>
 
           <View style={s.field}>
-            <Text style={s.label}>Banner Color</Text>
-            <View style={s.colorRow}>
-              {PodBannerColors.map((color) => (
-                <TouchableOpacity accessibilityRole="button" key={color} style={[s.colorSwatch, { backgroundColor: color }, bannerColor === color && s.colorSwatchSelected]} onPress={() => setBannerColor(color)} accessibilityLabel={`${PodBannerColorNames[color] ?? 'Custom'} banner`} accessibilityState={{ selected: bannerColor === color }}>
-                  {bannerColor === color && <Ionicons name="checkmark" size={16} color={colors.white} />}
-                </TouchableOpacity>
-              ))}
-            </View>
+            <Text style={s.label}>Banner color</Text>
+            <ColorSwatches noun="banner" value={bannerColor} onChange={setBannerColor} />
+          </View>
+
+          <View style={s.field}>
+            <Text style={s.label}>Banner pattern</Text>
+            <PatternPicker color={bannerColor} value={bannerPattern} onChange={setBannerPattern} />
+            <Text style={s.hint}>You can add a photo once the pod is created.</Text>
           </View>
 
           <View style={s.switchRow}>
@@ -135,8 +138,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   navHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.border },
   navTitle: { fontFamily: FONTS.display, fontSize: 17, fontWeight: '700', color: c.text },
   createBtn: { fontSize: 17, fontWeight: '700', color: c.primary },
-  previewBanner: { height: 120, borderRadius: 6, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
-  previewBannerText: { fontFamily: FONTS.display, fontSize: 48, fontWeight: '900', color: 'rgba(255,255,255,0.7)' },
+  previewBanner: { height: 120, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  previewBannerText: { fontFamily: FONTS.display, fontSize: 48, fontWeight: '900', color: BannerInk.letter },
   scroll: { padding: 20, paddingBottom: 60 },
   field: { marginBottom: 24 },
   label: { fontSize: 14, fontWeight: '600', color: c.text, marginBottom: 10 },
@@ -144,9 +147,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   inputError: { borderColor: c.danger },
   textarea: { height: 90, textAlignVertical: 'top' },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  colorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  colorSwatch: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  colorSwatchSelected: { borderWidth: 3, borderColor: c.white, shadowColor: c.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
+  hint: { fontSize: 13, color: c.subtext, marginTop: 10 },
   switchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 6, padding: 16 },
   switchInfo: { flex: 1 },
   switchLabel: { fontSize: 15, fontWeight: '600', color: c.text },

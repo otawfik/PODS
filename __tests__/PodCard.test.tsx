@@ -21,6 +21,7 @@ const pod: Pod = {
   visibility: 'public',
   members: ['u1'],
   admins: ['u1'],
+  bannerPattern: 'plain',
   bannerColor: PodBannerColors[0],
   inviteCode: 'HOOPS1',
 };

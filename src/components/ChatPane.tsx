@@ -17,6 +17,7 @@ import { Message } from '../types';
 import { buildChatItems } from '../utils/chatLayout';
 import { chooseAction } from '../utils/chooseAction';
 import { play } from '../utils/haptics';
+import { usePeople } from '../hooks/usePeople';
 import ChatBackdrop from './ChatBackdrop';
 import DaySeparator from './DaySeparator';
 import MessageBubble from './MessageBubble';
@@ -66,6 +67,7 @@ export default function ChatPane({
   const settled = useRef(false);
 
   const items = buildChatItems(room.messages, uid);
+  const people = usePeople(room.messages.map((m) => m.senderId).filter((id) => id !== uid));
   const newest = room.messages.at(-1);
   const newestId = newest?.messageId;
   const newestIsMine = newest?.senderId === uid;
@@ -155,6 +157,7 @@ export default function ChatPane({
                 key={item.key}
                 message={item.message}
                 isOwn={item.isOwn}
+                person={people[item.message.senderId]}
                 groupStart={item.groupStart}
                 groupEnd={item.groupEnd}
                 onPress={

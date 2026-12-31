@@ -78,7 +78,7 @@ export default function JoinRequestsScreen({ navigation, route }: Props) {
       <FlatList data={requesters} keyExtractor={(item) => item.uid}
         renderItem={({ item }) => (
           <View style={s.requestRow}>
-            <AvatarInitials name={item.displayName} size={46} />
+            <AvatarInitials name={item.displayName} size={46} person={item} />
             <View style={s.requesterInfo}>
               <Text style={s.requesterName}>{item.displayName}</Text>
               <Text style={s.requesterUniversity}>{item.university}</Text>

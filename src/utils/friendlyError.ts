@@ -12,7 +12,7 @@ const RULES: [(m: string) => boolean, string][] = [
   [(m) => m.includes('invalid login credentials'), FRIENDLY.wrongPassword],
   [(m) => m.includes('otp_expired') || ((m.includes('expired') || m.includes('invalid')) && /token|otp|code/.test(m)), FRIENDLY.badCode],
   [(m) => m.includes('rate limit') || m.includes('for security purposes'), FRIENDLY.tooManyTries],
-  [(m) => m.includes('network request failed') || m.includes('failed to fetch'), FRIENDLY.offline],
+  [(m) => m.includes('network request failed') || m.includes('failed to fetch') || m.includes('failed to send a request'), FRIENDLY.offline],
 ];
 
 /** A short, plain-language message for anything a form's request threw. */

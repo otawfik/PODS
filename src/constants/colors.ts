@@ -136,6 +136,14 @@ export const PodBannerColorNames: Record<string, string> = {
   '#5E6475': 'Gray',
 };
 
+/** Drawn on banners and covers. All of them sit on a PodBannerColors color or a photo. */
+export const BannerInk = {
+  pattern: 'rgba(255,255,255,0.20)',
+  letter: 'rgba(255,255,255,0.70)',
+  /** Behind buttons, so white icons read on any photo. */
+  scrim: 'rgba(0,0,0,0.45)',
+};
+
 /** One per person in a group chat. Light ones also carry white initials on avatars. */
 export const SenderColors = {
   light: ['#B93A50', '#96600F', '#1F7A6B', '#2A6DB0', '#7350C0', '#A63F91', '#47792C', '#B04A25'],

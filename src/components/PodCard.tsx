@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { FONTS } from '../constants/typography';
 import { Pod } from '../types';
+import BannerArt from './BannerArt';
 import { Text } from './Typography';
 import PressableScale from './PressableScale';
 
@@ -20,6 +21,8 @@ interface Props {
 export default function PodCard({ pod, isMember = false, onPress, onJoin, reason }: Props) {
   const { colors } = useTheme();
   const s = makeStyles(colors);
+  // A pod with a photo or pattern shows it on top; the rest keep the printed rule.
+  const dressed = !!pod.bannerPhoto || pod.bannerPattern !== 'plain';
   // VoiceOver reads the card as one element and can't reach the button
   // inside it, so the same action is offered on the card (swipe up/down).
   const joinAction = !isMember && onJoin ? [{ name: 'join', label: 'Join Pod' }] : undefined;
@@ -37,7 +40,7 @@ export default function PodCard({ pod, isMember = false, onPress, onJoin, reason
 
   return (
     <PressableScale
-      style={s.card}
+      style={[s.card, dressed && s.dressed]}
       onPress={onPress}
       scaleTo={0.98}
       accessibilityLabel={spokenLabel}
@@ -47,7 +50,16 @@ export default function PodCard({ pod, isMember = false, onPress, onJoin, reason
         if (e.nativeEvent.actionName === 'join') onJoin?.();
       }}
     >
-      <View style={[s.rule, { backgroundColor: pod.bannerColor }]} />
+      {dressed ? (
+        <BannerArt
+          color={pod.bannerColor}
+          pattern={pod.bannerPattern}
+          photo={pod.bannerPhoto}
+          style={pod.bannerPhoto ? s.photo : s.strip}
+        />
+      ) : (
+        <View style={[s.rule, { backgroundColor: pod.bannerColor }]} />
+      )}
       <View style={s.content}>
         <Text style={s.category}>
           {pod.category.toUpperCase()}{pod.visibility === 'private' ? ' · PRIVATE' : ''}
@@ -85,8 +97,11 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
     overflow: 'hidden',
     flexDirection: 'row',
   },
+  dressed: { flexDirection: 'column' },
   rule: { width: 6 },
-  content: { flex: 1, padding: 14 },
+  strip: { height: 40 },
+  photo: { height: 120 },
+  content: { flexGrow: 1, flexShrink: 1, padding: 14 },
   category: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: c.primary },
   name: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '600', color: c.text, marginTop: 2, marginBottom: 4 },
   description: { fontSize: 14, lineHeight: 20, color: c.subtext, marginBottom: 10 },
