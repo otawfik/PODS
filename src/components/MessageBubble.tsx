@@ -32,14 +32,14 @@ export default function MessageBubble({
   groupStart = true,
   groupEnd = true,
 }: Props) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const reduceMotion = useReduceMotion();
   const failed = message.status === 'failed';
   const time = new Date(message.timestamp).toLocaleTimeString([], {
     hour: 'numeric',
     minute: '2-digit',
   });
-  const metaColor = isOwn ? colors.onPrimary : colors.subtext;
+  const metaColor = isOwn ? colors.bubbleOwnMeta : colors.subtext;
   const state = failed ? ', not sent' : message.status === 'sending' ? ', sending' : '';
 
   return (
@@ -70,16 +70,18 @@ export default function MessageBubble({
           disabled={!onPress && !onLongPress}
           accessibilityLabel={`${isOwn ? 'You' : message.senderName}: ${message.message}, ${time}${state}`}
           accessibilityHint={
-            failed ? 'Shows ways to send it again' : onLongPress ? 'Long press for more options' : undefined
+            failed
+              ? 'Shows ways to send it again'
+              : onLongPress
+                ? 'Long press for more options'
+                : undefined
           }
           style={({ pressed }) => [
             styles.bubble,
             isOwn
-              ? { backgroundColor: colors.primary }
+              ? { backgroundColor: colors.bubbleOwn }
               : {
-                  backgroundColor: colors.elevatedCard,
-                  borderWidth: StyleSheet.hairlineWidth,
-                  borderColor: colors.border,
+                  backgroundColor: colors.bubbleOther,
                 },
             // The tail: the corner nearest the sender is squared on the last bubble of a run.
             groupEnd && (isOwn ? styles.tailOwn : styles.tailOther),
@@ -88,13 +90,16 @@ export default function MessageBubble({
         >
           {!isOwn && groupStart && (
             <Text
-              style={[styles.senderName, { color: senderColor(message.senderId) }]}
+              style={[
+                styles.senderName,
+                { color: senderColor(message.senderId, isDark ? 'dark' : 'light') },
+              ]}
               numberOfLines={1}
             >
               {message.senderName}
             </Text>
           )}
-          <Text style={[styles.messageText, { color: isOwn ? colors.onPrimary : colors.text }]}>
+          <Text style={[styles.messageText, { color: isOwn ? colors.onBubbleOwn : colors.text }]}>
             {message.message}
             {/* Invisible spacer so the last line of text never runs under the time. */}
             <Text style={styles.timeSpacer}>{`  ${time} ${isOwn ? '     ' : ''}`}</Text>
@@ -129,8 +134,16 @@ const rise = {
   from: { opacity: 0, transform: [{ translateY: 14 }, { scale: 0.96 }] },
   to: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }] },
 };
-const riseOwn: CSSStyle<ViewStyle> = { ...settle, animationName: rise, transformOrigin: 'right bottom' };
-const riseOther: CSSStyle<ViewStyle> = { ...settle, animationName: rise, transformOrigin: 'left bottom' };
+const riseOwn: CSSStyle<ViewStyle> = {
+  ...settle,
+  animationName: rise,
+  transformOrigin: 'right bottom',
+};
+const riseOther: CSSStyle<ViewStyle> = {
+  ...settle,
+  animationName: rise,
+  transformOrigin: 'left bottom',
+};
 const fadeIn: CSSStyle<ViewStyle> = {
   ...settle,
   animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
@@ -149,7 +162,14 @@ const styles = StyleSheet.create({
   senderName: { fontSize: 13, fontWeight: '700', marginBottom: 2 },
   messageText: { fontSize: 16, lineHeight: 21 },
   timeSpacer: { fontSize: 11, color: 'transparent' },
-  meta: { position: 'absolute', right: 10, bottom: 6, flexDirection: 'row', alignItems: 'center', gap: 2 },
+  meta: {
+    position: 'absolute',
+    right: 10,
+    bottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
   time: { fontSize: 11 },
   failed: { fontSize: 12, marginTop: 3, textAlign: 'right' },
 });

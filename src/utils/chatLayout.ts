@@ -1,3 +1,4 @@
+import { SenderColors } from '../constants/colors';
 import { Message } from '../types';
 
 // Turns a flat, time-ordered message list into what a chat screen draws:
@@ -79,23 +80,12 @@ export function buildChatItems(
   return items;
 }
 
-// Readable on both the light and dark bubble backgrounds.
-const SENDER_COLORS = [
-  '#E5677B',
-  '#D98A2B',
-  '#3FA796',
-  '#4A90D9',
-  '#8E6FD8',
-  '#C75BB0',
-  '#5B9A3C',
-  '#D9663F',
-];
-
-/** A stable colour per sender, so names are easy to tell apart in a group chat. */
-export function senderColor(senderId: string): string {
+/** A stable colour per person, so names are easy to tell apart in a group chat. */
+export function senderColor(senderId: string, mode: 'light' | 'dark' = 'light'): string {
   let hash = 0;
   for (let i = 0; i < senderId.length; i++) hash = (hash * 31 + senderId.charCodeAt(i)) >>> 0;
-  return SENDER_COLORS[hash % SENDER_COLORS.length];
+  const palette = SenderColors[mode];
+  return palette[hash % palette.length];
 }
 
 /** Compact time for a chat list row: "7:05 PM" today, "Yesterday", else "Nov 23". */
