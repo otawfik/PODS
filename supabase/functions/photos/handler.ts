@@ -54,11 +54,8 @@ const adminClient = () =>
 type Removal = { id: number; bucket: string; path: string };
 
 async function sweep(admin: SupabaseClient): Promise<Response> {
-  const { data, error } = await admin
-    .from('photo_removals')
-    .select('id, bucket, path')
-    .order('id')
-    .limit(SWEEP_BATCH);
+  // Leaves out photos that an open report still needs.
+  const { data, error } = await admin.rpc('next_photo_removals', { p_limit: SWEEP_BATCH });
   if (error) {
     console.error('photos: could not read the removal queue', error.message);
     return json({ error: 'Sweep failed' }, 500);

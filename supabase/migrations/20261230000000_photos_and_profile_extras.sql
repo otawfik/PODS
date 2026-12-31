@@ -14,7 +14,8 @@
 --
 -- Whenever a path stops being used (replaced, removed, pod or account
 -- deleted, or cleared by an admin in the SQL editor), a trigger puts it in
--- photo_removals and the `photos` function deletes the file.
+-- photo_removals and the `photos` function deletes the file, once no open
+-- report needs it.
 --
 -- To take a photo down by hand:
 --   update public.profiles set profile_photo = null where id = '...';
@@ -261,6 +262,22 @@ create trigger pods_banner_deleted
   when (old.banner_photo is not null)
   execute function public._queue_banner_removal();
 
+-- What may be deleted now. A photo in an open report waits until the report is
+-- resolved or dismissed, or the person reported could make it disappear.
+create function public.next_photo_removals(p_limit integer)
+returns setof public.photo_removals
+language sql stable security definer set search_path = ''
+as $$
+  select r.* from public.photo_removals r
+   where not exists (
+     select 1 from public.reports p
+      where p.status in ('open', 'reviewing')
+        and r.path in (p.snapshot ->> 'photo', p.snapshot ->> 'bannerPhoto')
+   )
+   order by r.id
+   limit p_limit;
+$$;
+
 -- Ask the `photos` Edge Function to empty the queue. Same vault secrets as
 -- push delivery; without them (e.g. in local tests) it does nothing.
 create function public.kick_photo_removals()
@@ -274,7 +291,7 @@ begin
   if to_regnamespace('net') is null or to_regnamespace('vault') is null then
     return;
   end if;
-  if not exists (select 1 from public.photo_removals) then
+  if not exists (select 1 from public.next_photo_removals(1)) then
     return;
   end if;
   select decrypted_secret into v_url
@@ -535,6 +552,8 @@ revoke execute on function public.refuse_photo_upload(uuid, text) from public, a
 revoke execute on function public.finish_photo_upload(uuid, text) from public, anon, authenticated;
 revoke execute on function public._queue_avatar_removal() from public, anon, authenticated;
 revoke execute on function public._queue_banner_removal() from public, anon, authenticated;
+revoke execute on function public.next_photo_removals(integer) from public, anon, authenticated;
+grant execute on function public.next_photo_removals(integer) to service_role;
 revoke execute on function public.kick_photo_removals() from public, anon, authenticated;
 revoke execute on function public.kick_photo_removals_trigger() from public, anon, authenticated;
 grant execute on function public.begin_photo_upload(uuid, text, uuid) to service_role;

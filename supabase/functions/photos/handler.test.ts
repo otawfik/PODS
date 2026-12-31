@@ -75,6 +75,7 @@ function install(world: World): () => void {
     assert.equal(req.headers.get('apikey') ?? req.headers.get('authorization'), 'service-key');
     if (url.pathname.startsWith('/rest/v1/rpc/')) {
       const name = url.pathname.split('/').pop()!;
+      if (name === 'next_photo_removals') return reply(world.queue);
       world.steps.push(name);
       const problem =
         name === 'begin_photo_upload'
@@ -101,7 +102,6 @@ function install(world: World): () => void {
       world.removed.push(...prefixes.map((p: string) => `${bucket}/${p}`));
       return reply([]);
     }
-    if (at === 'GET /rest/v1/photo_removals') return reply(world.queue);
     if (at === 'DELETE /rest/v1/photo_removals') {
       world.steps.push(`clear ${url.searchParams.get('id')}`);
       return new Response(null, { status: 204 });

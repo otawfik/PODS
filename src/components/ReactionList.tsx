@@ -13,40 +13,44 @@ interface Props {
   /** The message to show reactions for; null closes the sheet. */
   message: Message | null;
   uid: string;
-  onRemoveMine: () => void;
+  /** Leave out where reacting isn't possible. */
+  onRemoveMine?: () => void;
   onClose: () => void;
 }
 
 /** Who reacted to a message, and with what. */
 export default function ReactionList({ message, uid, onRemoveMine, onClose }: Props) {
   const { colors } = useTheme();
-  const open = Object.keys(message?.reactions ?? {}).length > 0;
   // Kept while the sheet slides away, so it doesn't leave empty.
   const [shown, setShown] = useState(message);
-  if (open && message !== shown) setShown(message);
+  if (message && message !== shown) setShown(message);
   const reactions = Object.entries(shown?.reactions ?? {});
   const people = usePeople(reactions.map(([id]) => id));
   // You first, so taking yours back is always in reach.
   const rows = [...reactions].sort(([a], [b]) => Number(b === uid) - Number(a === uid));
 
   return (
-    <BottomSheet visible={open} onClose={onClose}>
+    <BottomSheet visible={Boolean(message)} onClose={onClose}>
       <Text style={[styles.title, { color: colors.text }]}>Reactions</Text>
+      {rows.length === 0 ? (
+        <Text style={[styles.hint, { color: colors.subtext }]}>No reactions left</Text>
+      ) : null}
       <ScrollView style={styles.list}>
         {rows.map(([id, emoji]) => {
           const mine = id === uid;
+          const removable = mine && Boolean(onRemoveMine);
           const name = mine ? 'You' : (people[id]?.displayName ?? 'Someone');
           return (
             <PressableScale
               key={id}
-              disabled={!mine}
+              disabled={!removable}
               onPress={() => {
-                onRemoveMine();
+                onRemoveMine?.();
                 onClose();
               }}
               haptic="tap"
-              accessibilityRole={mine ? 'button' : 'text'}
-              accessibilityLabel={`${name}, ${emoji}${mine ? '. Tap to remove' : ''}`}
+              accessibilityRole={removable ? 'button' : 'text'}
+              accessibilityLabel={`${name}, ${emoji}${removable ? '. Tap to remove' : ''}`}
               style={styles.row}
             >
               <AvatarInitials
@@ -58,7 +62,7 @@ export default function ReactionList({ message, uid, onRemoveMine, onClose }: Pr
                 <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
                   {name}
                 </Text>
-                {mine ? (
+                {removable ? (
                   <Text style={[styles.hint, { color: colors.subtext }]}>Tap to remove</Text>
                 ) : null}
               </View>

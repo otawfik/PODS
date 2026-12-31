@@ -162,4 +162,11 @@ describe('useChatRoom', () => {
       expect(result.current.messages[0].reactions).toEqual({ omar: '🔥' });
     });
   });
+
+  it('holds the half-typed message, so it survives the chat being closed', async () => {
+    const { result, rerender } = await setup();
+    await act(async () => result.current.setDraft('Meet at the'));
+    await rerender({});
+    expect(result.current.draft).toBe('Meet at the');
+  });
 });

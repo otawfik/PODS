@@ -229,3 +229,35 @@ test('deleting the account queues its photo, its pod’s banner, and drops its c
     0,
   );
 });
+
+test('a photo in an open report is kept until someone has looked at it', async () => {
+  const cat = '00000000-0000-0000-0000-0000000000a3';
+  const dan = '00000000-0000-0000-0000-0000000000a4';
+  await t.signUp(cat, 'cat@bu.edu', { display_name: 'Cat' });
+  await t.signUp(dan, 'dan@bu.edu', { display_name: 'Dan' });
+  await t.db.query(`delete from public.photo_removals`);
+  const ready = async () =>
+    (
+      await t.asService(() => t.db.query(`select path from public.next_photo_removals(100)`))
+    ).rows.map((r) => r.path);
+
+  const [reported, other] = [`${cat}/${FILE(71)}`, `${cat}/${FILE(72)}`];
+  await finish(await begin(cat, 'avatar'), reported);
+  const { id } = (
+    await t.asUser(dan, () =>
+      t.db.query(`select public.report_content('user', $1, 'sexual') as id`, [cat]),
+    )
+  ).rows[0];
+  await finish(await begin(cat, 'avatar'), other);
+  await t.asUser(cat, () => t.db.query(`select public.remove_photo('avatar')`));
+  assert.deepEqual(await ready(), [other]);
+
+  await t.db.query(`update public.reports set status = 'reviewing' where id = $1`, [id]);
+  assert.deepEqual(await ready(), [other]);
+  await t.db.query(`update public.reports set status = 'resolved' where id = $1`, [id]);
+  assert.deepEqual(await ready(), [reported, other]);
+  await assert.rejects(
+    t.asUser(cat, () => t.db.query(`select * from public.next_photo_removals(100)`)),
+    /permission denied/,
+  );
+});
