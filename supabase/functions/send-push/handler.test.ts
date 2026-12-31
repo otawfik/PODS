@@ -221,7 +221,7 @@ Deno.test('a notification with no tokens is marked sent without calling Expo', o
   }
 });
 
-Deno.test('sends a chat message with the room as title and its ids in data', opts, async () => {
+Deno.test('sends a chat message from its sender, with their photo and the room', opts, async () => {
   const world = newWorld([
     [
       {
@@ -229,7 +229,12 @@ Deno.test('sends a chat message with the room as title and its ids in data', opt
         type: 'chat_message',
         activity_id: 'act-9',
         pod_id: null,
-        payload: { activityTitle: 'Library grind', actorName: 'Milo', preview: 'Running late' },
+        payload: {
+          activityTitle: 'Library grind',
+          actorName: 'Milo',
+          preview: 'Running late',
+          sender: { id: 'u1', photo: 'u1/a.jpg' },
+        },
         tokens: [TOKEN_A],
       },
     ],
@@ -241,12 +246,23 @@ Deno.test('sends a chat message with the room as title and its ids in data', opt
     assert.equal(totals.messages, 1);
     const [message] = world.expoRequests[0] as unknown as {
       title: string;
+      subtitle: string;
       body: string;
+      mutableContent: boolean;
       data: Record<string, unknown>;
     }[];
-    assert.equal(message.title, 'Library grind');
-    assert.equal(message.body, 'Milo: Running late');
-    assert.deepEqual(message.data, { type: 'chat_message', activityId: 'act-9' });
+    assert.equal(message.title, 'Milo');
+    assert.equal(message.subtitle, 'Library grind');
+    assert.equal(message.body, 'Running late');
+    assert.equal(message.mutableContent, true);
+    assert.deepEqual(message.data, {
+      type: 'chat_message',
+      activityId: 'act-9',
+      sender: {
+        id: 'u1',
+        photo: `${SUPABASE_URL}/storage/v1/object/public/avatars/u1/a.jpg`,
+      },
+    });
   } finally {
     restore();
   }

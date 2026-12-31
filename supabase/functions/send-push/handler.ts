@@ -72,6 +72,9 @@ export async function handler(req: Request): Promise<Response> {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
+  const avatarUrl = (path: string) =>
+    admin.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+
   const totals = { notifications: 0, messages: 0, deadTokens: 0, retry: 0 };
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
@@ -84,7 +87,7 @@ export async function handler(req: Request): Promise<Response> {
     if (claimed.length === 0) break;
     totals.notifications += claimed.length;
 
-    const jobs = buildPushJobs(claimed);
+    const jobs = buildPushJobs(claimed, avatarUrl);
     const retry = new Set<string>();
     const deadTokens: string[] = [];
 

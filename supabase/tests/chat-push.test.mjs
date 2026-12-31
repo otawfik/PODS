@@ -323,3 +323,32 @@ test('leaving a pod forgets the mute', async () => {
   await send(ids.member, { podId }, 'welcome back');
   assert.deepEqual((await outbox())[0].recipient_ids, [ids.host, ids.other].sort());
 });
+
+test('a claimed chat push carries the sender as they are right now', async () => {
+  const claim = async () =>
+    (
+      await t.asService(() => t.db.query(`select * from public.claim_push_notifications(10)`))
+    ).rows.map((r) => r.payload.sender);
+  const photo = `${ids.member}/11111111-1111-4111-8111-000000000001.jpg`;
+
+  await send(ids.member, { podId }, 'hi');
+  assert.deepEqual(await claim(), [{ id: ids.member }], 'no photo or color yet');
+
+  await t.db.exec(`delete from public.notification_outbox`);
+  await send(ids.member, { podId }, 'hi again');
+  // Chosen after the message was sent, before the push goes out.
+  await t.db.query(
+    `update public.profiles set profile_photo = $2, avatar_color = '#4F6B47' where id = $1`,
+    [ids.member, photo],
+  );
+  assert.deepEqual(await claim(), [{ id: ids.member, photo, color: '#4F6B47' }]);
+  assert.ok(!('sender' in (await outbox())[0].payload), 'nothing extra is stored');
+  await t.db.query(
+    `update public.profiles set profile_photo = null, avatar_color = null where id = $1`,
+    [ids.member],
+  );
+
+  await t.db.exec(`delete from public.notification_outbox`);
+  await createActivity('No sender here');
+  assert.deepEqual(await claim(), [undefined], 'only chat pushes name a sender');
+});

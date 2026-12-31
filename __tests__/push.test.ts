@@ -84,8 +84,9 @@ describe('buildContent', () => {
       }),
     );
     expect(activityChat).toEqual({
-      title: 'Library grind',
-      body: 'Milo: Running late, save me a seat',
+      title: 'Milo',
+      subtitle: 'Library grind',
+      body: 'Running late, save me a seat',
       data: { type: 'chat_message', activityId: 'act-1' },
     });
 
@@ -96,15 +97,42 @@ describe('buildContent', () => {
         payload: { podName: 'CS 330', actorName: 'Hana', preview: 'y'.repeat(140) },
       }),
     );
-    expect(podChat?.title).toBe('CS 330');
+    expect(podChat).toMatchObject({ title: 'Hana', subtitle: 'CS 330' });
     expect(podChat?.data).toEqual({ type: 'chat_message', podId: 'pod-1' });
-    // "Hana: " + at most 100 characters of the message, ending in an ellipsis.
-    expect(podChat?.body).toBe(`Hana: ${'y'.repeat(99)}…`);
+    // At most 100 characters of the message, ending in an ellipsis.
+    expect(podChat?.body).toBe(`${'y'.repeat(99)}…`);
 
     expect(buildContent(row({ type: 'chat_message', activity_id: null, payload: null }))).toMatchObject({
-      title: 'your pod',
-      body: 'Someone: sent a message',
+      title: 'Someone',
+      subtitle: 'your pod',
+      body: 'Sent a message',
     });
+  });
+
+  it('adds who sent a chat message, so the phone can show their photo', () => {
+    const chat = (sender: unknown) =>
+      row({
+        type: 'chat_message',
+        activity_id: null,
+        payload: { podName: 'CS 330', actorName: 'Hana', preview: 'Hi', sender },
+      });
+    const avatarUrl = (path: string) => `https://x.supabase.co/avatars/${path}`;
+
+    const full = buildContent(chat({ id: 'u1', photo: 'u1/a.jpg', color: '#4F6B47' }), avatarUrl);
+    expect(full?.data.sender).toEqual({
+      id: 'u1',
+      photo: 'https://x.supabase.co/avatars/u1/a.jpg',
+      color: '#4F6B47',
+    });
+    expect(full?.mutableContent).toBe(true);
+
+    // No photo or color yet: the phone draws initials.
+    expect(buildContent(chat({ id: 'u1' }), avatarUrl)?.data.sender).toEqual({ id: 'u1' });
+
+    // The person deleted their account before the push went out.
+    const gone = buildContent(chat(undefined), avatarUrl);
+    expect(gone?.data.sender).toBeUndefined();
+    expect(gone?.mutableContent).toBeUndefined();
   });
 });
 

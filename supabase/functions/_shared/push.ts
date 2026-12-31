@@ -41,13 +41,30 @@ export interface PushData {
   type: NotificationType;
   activityId?: string;
   podId?: string;
+  /** Who wrote a chat message; read by targets/notifications on iPhone. */
+  sender?: PushSender;
 }
 
-export interface ExpoPushMessage {
-  to: string;
+export interface PushSender {
+  id: string;
+  /** Link to their photo. */
+  photo?: string;
+  /** Behind their initials when there's no photo. */
+  color?: string;
+}
+
+interface PushContent {
   title: string;
+  /** Second line, iPhone only. */
+  subtitle?: string;
   body: string;
   data: PushData;
+  /** Lets the app's notification extension add the sender's photo. */
+  mutableContent?: true;
+}
+
+export interface ExpoPushMessage extends PushContent {
+  to: string;
   sound: 'default';
   channelId: string;
 }
@@ -99,16 +116,34 @@ function text(payload: Record<string, unknown> | null, key: string, fallback: st
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
 
-/** Title, body and data for one outbox row, or null for an unknown type. */
+/** payload.sender, added by claim_push_notifications to chat messages. */
+function readSender(
+  payload: Record<string, unknown> | null,
+  avatarUrl: (path: string) => string,
+): PushSender | null {
+  const raw = payload?.sender;
+  if (!isRecord(raw) || typeof raw.id !== 'string') return null;
+  const sender: PushSender = { id: raw.id };
+  if (typeof raw.photo === 'string') sender.photo = avatarUrl(raw.photo);
+  if (typeof raw.color === 'string') sender.color = raw.color;
+  return sender;
+}
+
+/**
+ * Title, body and data for one outbox row, or null for an unknown type.
+ * `avatarUrl` turns a stored photo path into a link.
+ */
 export function buildContent(
   n: Pick<ClaimedNotification, 'type' | 'activity_id' | 'pod_id' | 'payload'>,
-): { title: string; body: string; data: PushData } | null {
+  avatarUrl: (path: string) => string = (path) => path,
+): PushContent | null {
   if (!isNotificationType(n.type)) return null;
   const activity = `"${truncate(text(n.payload, 'activityTitle', 'an activity'), 60)}"`;
   const actor = truncate(text(n.payload, 'actorName', 'Someone'), 40);
   const pod = truncate(text(n.payload, 'podName', 'your pod'), 40);
 
   let title: string;
+  let subtitle: string | undefined;
   let body: string;
   switch (n.type) {
     case 'join_request':
@@ -132,10 +167,12 @@ export function buildContent(
       body = `${actor} posted ${activity}`;
       break;
     case 'chat_message': {
-      // Title is the room, like a messaging app: the activity or the pod.
-      title = n.activity_id ? truncate(text(n.payload, 'activityTitle', 'Activity chat'), 60) : pod;
-      const preview = truncate(text(n.payload, 'preview', 'sent a message'), MAX_PREVIEW);
-      body = `${actor}: ${preview}`;
+      // Like a messaging app: who, then where, then what they said.
+      title = actor;
+      subtitle = n.activity_id
+        ? truncate(text(n.payload, 'activityTitle', 'Activity chat'), MAX_TITLE)
+        : pod;
+      body = truncate(text(n.payload, 'preview', 'Sent a message'), MAX_PREVIEW);
       break;
     }
   }
@@ -143,17 +180,31 @@ export function buildContent(
   const data: PushData = { type: n.type };
   if (n.activity_id) data.activityId = n.activity_id;
   if (n.pod_id) data.podId = n.pod_id;
-  return { title: truncate(title, MAX_TITLE), body: truncate(body, MAX_BODY), data };
+  const content: PushContent = {
+    title: truncate(title, MAX_TITLE),
+    body: truncate(body, MAX_BODY),
+    data,
+  };
+  if (subtitle) content.subtitle = subtitle;
+  const sender = n.type === 'chat_message' ? readSender(n.payload, avatarUrl) : null;
+  if (sender) {
+    data.sender = sender;
+    content.mutableContent = true;
+  }
+  return content;
 }
 
 /**
  * One message per (notification, valid token). Rows with an unknown type or
  * no tokens produce no jobs; the caller still marks them sent.
  */
-export function buildPushJobs(notifications: ClaimedNotification[]): PushJob[] {
+export function buildPushJobs(
+  notifications: ClaimedNotification[],
+  avatarUrl?: (path: string) => string,
+): PushJob[] {
   const jobs: PushJob[] = [];
   for (const n of notifications) {
-    const content = buildContent(n);
+    const content = buildContent(n, avatarUrl);
     if (!content) continue;
     const tokens = new Set((n.tokens ?? []).filter(isExpoPushToken));
     for (const to of tokens) {
