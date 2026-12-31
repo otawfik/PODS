@@ -12,6 +12,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 jest.mock('../src/components/BlockedUsersSection', () => () => null);
 jest.mock('../src/services/auth', () => ({ logoutUser: jest.fn(), updateUserProfile: jest.fn() }));
+jest.mock('../src/services/photos', () => ({ photoUrl: (_kind: string, path: string) => `https://cdn/${path}` }));
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({
     userProfile: { uid: 'me', displayName: 'Me Myself', email: 'me@bu.edu', university: 'Boston University', interests: [], podsJoined: [], commendations: 0, postsCount: 0 },
@@ -23,7 +24,7 @@ jest.setTimeout(30_000);
 
 test('logging out asks a question that names the action', async () => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  await render(<ProfileScreen />);
+  await render(<ProfileScreen navigation={{ navigate: jest.fn() } as never} />);
   await fireEvent.press(screen.getByRole('button', { name: 'Log out' }));
   const [title, message, buttons] = alert.mock.calls[0];
   expect(title).toBe('Log out of Pods?');

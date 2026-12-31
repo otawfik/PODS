@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, Pressable, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { cubicBezier, type CSSStyle } from 'react-native-reanimated';
-import { Message } from '../types';
+import { Message, User } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { senderColor } from '../utils/chatLayout';
@@ -12,6 +12,8 @@ import { Text } from './Typography';
 interface Props {
   message: Message;
   isOwn: boolean;
+  /** The sender's profile, once loaded, for their photo. */
+  person?: Pick<User, 'profilePhoto' | 'avatarColor'>;
   /** Tap action, for a message that failed to send. */
   onPress?: () => void;
   /** Long-press actions (copy, report). */
@@ -27,6 +29,7 @@ const AVATAR = 28;
 export default function MessageBubble({
   message,
   isOwn,
+  person,
   onPress,
   onLongPress,
   groupStart = true,
@@ -58,6 +61,7 @@ export default function MessageBubble({
               name={message.senderName}
               size={AVATAR}
               backgroundColor={senderColor(message.senderId)}
+              person={person}
             />
           ) : null}
         </View>

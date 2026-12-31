@@ -6,24 +6,24 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp, useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { PodsStackParamList, Pod, Activity, Message, User, PodCategory } from '../../types';
+import { PodsStackParamList, Pod, Activity, Message, User } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import {
-  getPod, joinPod, leavePod, grantAdmin, removeAdmin, updatePod, deletePod, isPodMuted, setPodMute,
+  getPod, joinPod, leavePod, grantAdmin, removeAdmin, deletePod, isPodMuted, setPodMute,
 } from '../../services/pods';
 import { podChatKey, setActiveChat } from '../../services/notifications';
 import { getPodMemberEmails, getUserProfiles } from '../../services/auth';
 import { getActivitiesForPod, requestJoinActivity } from '../../services/activities';
 import { sendPodMessage, subscribeToPodMessages } from '../../services/chat';
-import { POD_CATEGORIES } from '../../constants/categories';
-import { PodBannerColors, PodBannerColorNames } from '../../constants/colors';
-import CategoryChip from '../../components/CategoryChip';
+import { BannerInk } from '../../constants/colors';
 import ActivityCard from '../../components/ActivityCard';
 import AvatarInitials from '../../components/AvatarInitials';
+import BannerArt from '../../components/BannerArt';
+import ProfileHeader from '../../components/ProfileHeader';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { blockUser } from '../../services/moderation';
-import { Text, TextInput } from '../../components/Typography';
+import { Text } from '../../components/Typography';
 import { success, tap } from '../../utils/haptics';
 import BackButton from '../../components/BackButton';
 import ChatBackgroundPicker from '../../components/ChatBackgroundPicker';
@@ -65,14 +65,6 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   const [memberError, setMemberError] = useState<string | null>(null);
   // Bumped after a block so the chat reloads without the blocked user's messages.
   const [chatReloadKey, setChatReloadKey] = useState(0);
-
-  // Edit pod state (admin)
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [editName, setEditName] = useState('');
-  const [editDescription, setEditDescription] = useState('');
-  const [editCategory, setEditCategory] = useState<PodCategory>('Social');
-  const [editBannerColor, setEditBannerColor] = useState(PodBannerColors[0]);
-  const [savingEdit, setSavingEdit] = useState(false);
 
   const [backgroundOpen, setBackgroundOpen] = useState(false);
 
@@ -179,34 +171,6 @@ export default function PodDetailScreen({ navigation, route }: Props) {
       catch (err: any) { Alert.alert('Error', err.message); }
     }},
   ]);
-
-  const openEditModal = () => {
-    if (!pod) return;
-    setEditName(pod.name);
-    setEditDescription(pod.description);
-    setEditCategory(pod.category);
-    setEditBannerColor(pod.bannerColor);
-    setEditModalVisible(true);
-  };
-
-  const handleSaveEdit = async () => {
-    if (!editName.trim()) return Alert.alert('Error', 'Pod name cannot be empty');
-    setSavingEdit(true);
-    try {
-      await updatePod(podId, uid, {
-        name: editName.trim(),
-        description: editDescription.trim(),
-        category: editCategory,
-        bannerColor: editBannerColor,
-      });
-      setEditModalVisible(false);
-      await load();
-    } catch (err: any) {
-      Alert.alert('Error', err.message);
-    } finally {
-      setSavingEdit(false);
-    }
-  };
 
   const handleDeletePod = () => Alert.alert(
     'Delete Pod',
@@ -350,7 +314,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
             const isMe = memberId === uid;
             return (
               <TouchableOpacity style={s.memberRow} onPress={() => handleMemberTap(memberId)} activeOpacity={0.6}>
-                <AvatarInitials name={name} size={40} />
+                <AvatarInitials name={name} size={40} person={isMe ? userProfile ?? undefined : profile} />
                 <View style={s.memberInfo}>
                   <Text style={s.memberName}>{name}{isMe ? ' (You)' : ''}</Text>
                   {pod.admins.includes(memberId) && <Text style={s.adminBadge}>Admin</Text>}
@@ -424,7 +388,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
         )}
         {isAdmin && (
           <>
-            <TouchableOpacity style={s.editPodBtn} onPress={openEditModal}>
+            <TouchableOpacity style={s.editPodBtn} onPress={() => navigation.navigate('EditPod', { podId })}>
               <Text style={s.editPodBtnText}>Edit Pod</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.deletePodBtn} onPress={handleDeletePod}>
@@ -454,9 +418,9 @@ export default function PodDetailScreen({ navigation, route }: Props) {
               onPress={() => setTab('Info')}
               accessibilityLabel={`${pod.name}, pod info`}
             >
-              <View style={[s.barAvatar, { backgroundColor: pod.bannerColor }]}>
-                <Text style={s.barLetter}>{pod.name[0]}</Text>
-              </View>
+              <BannerArt color={pod.bannerColor} photo={pod.bannerPhoto} style={s.barAvatar}>
+                {pod.bannerPhoto ? null : <Text style={s.barLetter}>{pod.name[0]}</Text>}
+              </BannerArt>
               <View style={s.podInfo}>
                 <Text style={s.barName} numberOfLines={1}>{pod.name}</Text>
                 <Text style={s.barMeta}>{memberLabel}</Text>
@@ -480,16 +444,23 @@ export default function PodDetailScreen({ navigation, route }: Props) {
         </>
       ) : (
         <>
-          <View style={[s.banner, { backgroundColor: pod.bannerColor }]}>
+          <BannerArt color={pod.bannerColor} pattern={pod.bannerPattern} photo={pod.bannerPhoto} style={s.banner}>
             <BackButton
               style={s.backBtn}
               onPress={() => (isMember ? setTab('Chat') : navigation.goBack())}
               color={colors.white}
             />
-            <View style={s.bannerContent}>
-              <Text style={s.bannerLetter}>{pod.name[0]}</Text>
-            </View>
-          </View>
+            {isAdmin ? (
+              <PressableScale
+                style={s.bannerEdit}
+                onPress={() => navigation.navigate('EditPod', { podId })}
+                accessibilityLabel="Edit pod"
+              >
+                <Ionicons name="pencil" size={18} color={colors.white} />
+              </PressableScale>
+            ) : null}
+            {pod.bannerPhoto ? null : <Text style={s.bannerLetter}>{pod.name[0]}</Text>}
+          </BannerArt>
 
           <View style={s.podHeader}>
             <View style={s.podInfo}>
@@ -543,13 +514,9 @@ export default function PodDetailScreen({ navigation, route }: Props) {
 
             {selectedMember && (
               <View style={s.profileSection}>
-                <AvatarInitials name={selectedMember.displayName} size={72} />
-                <Text style={[s.profileName, { color: colors.text }]}>{selectedMember.displayName}</Text>
+                <View style={s.profileCard}><ProfileHeader person={selectedMember} /></View>
                 {memberEmails[selectedMember.uid] ? (
                   <Text style={[s.profileEmail, { color: colors.subtext }]}>{memberEmails[selectedMember.uid]}</Text>
-                ) : null}
-                {selectedMember.university ? (
-                  <Text style={[s.profileUniversity, { color: colors.primary }]}>{selectedMember.university}</Text>
                 ) : null}
 
                 <View style={s.profileStats}>
@@ -667,70 +634,6 @@ export default function PodDetailScreen({ navigation, route }: Props) {
         onClose={() => setReportTarget(null)}
         onBlocked={() => setChatReloadKey((k) => k + 1)}
       />
-      {/* Edit Pod Modal (admin) */}
-      <Modal
-        visible={editModalVisible}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setEditModalVisible(false)}
-      >
-        <View style={s.modalOverlay}>
-          <View style={[s.modalContent, { backgroundColor: colors.card }]}>
-            <View style={s.modalHeader}>
-              <Text style={[s.modalTitle, { color: colors.text }]}>Edit Pod</Text>
-              <TouchableOpacity accessibilityRole="button" onPress={() => setEditModalVisible(false)} accessibilityLabel="Close">
-                <Ionicons name="close" size={24} color={colors.subtext} />
-              </TouchableOpacity>
-            </View>
-            <View style={s.editForm}>
-              <Text style={s.editLabel}>Pod Name</Text>
-              <TextInput
-                style={[s.editInput, { color: colors.text, borderColor: colors.inputBorder, backgroundColor: colors.inputBackground }]}
-                value={editName}
-                onChangeText={setEditName}
-                maxLength={50}
-                placeholderTextColor={colors.subtext}
-              />
-              <Text style={s.editLabel}>Description</Text>
-              <TextInput
-                style={[s.editInput, s.editTextarea, { color: colors.text, borderColor: colors.inputBorder, backgroundColor: colors.inputBackground }]}
-                value={editDescription}
-                onChangeText={setEditDescription}
-                multiline
-                numberOfLines={3}
-                maxLength={200}
-                placeholderTextColor={colors.subtext}
-              />
-              <Text style={s.editLabel}>Category</Text>
-              <View style={s.editChipsRow}>
-                {POD_CATEGORIES.map((cat) => (
-                  <CategoryChip key={cat} label={cat} selected={editCategory === cat} onPress={() => setEditCategory(cat)} small />
-                ))}
-              </View>
-              <Text style={s.editLabel}>Banner Color</Text>
-              <View style={s.editColorRow}>
-                {PodBannerColors.map((color) => (
-                  <TouchableOpacity
-                    key={color}
-                    style={[s.editColorSwatch, { backgroundColor: color }, editBannerColor === color && s.editColorSwatchSelected]}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${PodBannerColorNames[color] ?? 'Custom'} banner`}
-                    accessibilityState={{ selected: editBannerColor === color }}
-                    onPress={() => setEditBannerColor(color)}
-                  >
-                    {editBannerColor === color && <Ionicons name="checkmark" size={16} color={colors.white} />}
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <TouchableOpacity style={s.editSaveBtn} onPress={handleSaveEdit} disabled={savingEdit}>
-                {savingEdit
-                  ? <ActivityIndicator size="small" color={colors.onPrimary} />
-                  : <Text style={s.editSaveBtnText}>Save Changes</Text>}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -741,12 +644,12 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   errorText: { fontSize: 15, color: c.subtext, textAlign: 'center', marginBottom: 16 },
   retryBtn: { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 28, paddingVertical: 12 },
   retryBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
-  banner: { height: 140, justifyContent: 'space-between' },
+  banner: { height: 172 },
   // marginLeft must be explicit: it outranks `margin` and BackButton sets -8.
   // alignSelf keeps it from stretching across the header, which centered the arrow.
-  backBtn: { margin: 8, marginLeft: 8, alignSelf: 'flex-start' },
-  bannerContent: { paddingHorizontal: 20, paddingBottom: 16 },
-  bannerLetter: { fontFamily: FONTS.display, fontSize: 40, fontWeight: '900', color: 'rgba(255,255,255,0.5)' },
+  backBtn: { margin: 12, marginLeft: 12, alignSelf: 'flex-start', borderRadius: 22, backgroundColor: BannerInk.scrim },
+  bannerEdit: { position: 'absolute', top: 12, right: 12, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: BannerInk.scrim },
+  bannerLetter: { position: 'absolute', left: 20, bottom: 12, fontFamily: FONTS.display, fontSize: 48, fontWeight: '900', color: BannerInk.letter },
   podHeader: { flexDirection: 'row', alignItems: 'center', padding: 20 },
   podInfo: { flex: 1 },
   podName: { fontFamily: FONTS.display, fontSize: 22, fontWeight: '800', color: c.text },
@@ -785,10 +688,9 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: c.border },
   modalTitle: { fontFamily: FONTS.display, fontSize: 18, fontWeight: '700' },
   // Profile section inside modal
+  profileCard: { alignSelf: 'stretch' },
   profileSection: { alignItems: 'center', paddingVertical: 24, paddingHorizontal: 20 },
-  profileName: { fontFamily: FONTS.display, fontSize: 22, fontWeight: '800', marginTop: 14 },
   profileEmail: { fontSize: 14, marginTop: 4 },
-  profileUniversity: { fontSize: 14, fontWeight: '600', marginTop: 4 },
   profileStats: { flexDirection: 'row', marginTop: 20, gap: 32 },
   statItem: { alignItems: 'center' },
   statNumber: { fontFamily: FONTS.display, fontSize: 20, fontWeight: '700' },
@@ -829,15 +731,5 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   deletePodBtn: { marginTop: 12, borderRadius: 6, paddingVertical: 14, alignItems: 'center', backgroundColor: c.danger },
   deletePodBtnText: { color: c.onStatus, fontWeight: '700', fontSize: 15 },
   // Edit pod modal
-  editForm: { padding: 20, paddingBottom: 32 },
-  editLabel: { fontSize: 13, fontWeight: '700', color: c.text, marginBottom: 8, marginTop: 14 },
-  editInput: { borderRadius: 6, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, borderWidth: 1.5 },
-  editTextarea: { height: 80, textAlignVertical: 'top' },
-  editChipsRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  editColorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  editColorSwatch: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  editColorSwatchSelected: { borderWidth: 3, borderColor: c.white, shadowColor: c.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
-  editSaveBtn: { marginTop: 24, backgroundColor: c.primary, borderRadius: 6, paddingVertical: 15, alignItems: 'center' },
-  editSaveBtnText: { color: c.onPrimary, fontWeight: '700', fontSize: 16 },
   fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', shadowColor: c.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 6 },
 });

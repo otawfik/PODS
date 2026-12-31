@@ -7,6 +7,7 @@ import CreateActivityScreen from '../screens/discover/CreateActivityScreen';
 import JoinRequestsScreen from '../screens/host/JoinRequestsScreen';
 import PodDiscoveryScreen from '../screens/pods/PodDiscoveryScreen';
 import PodDetailScreen from '../screens/pods/PodDetailScreen';
+import EditPodScreen from '../screens/pods/EditPodScreen';
 
 const Stack = createNativeStackNavigator<DiscoverStackParamList>();
 
@@ -19,6 +20,7 @@ export default function DiscoverStack() {
       <Stack.Screen name="JoinRequests" component={JoinRequestsScreen} />
       <Stack.Screen name="PodDiscovery" component={PodDiscoveryScreen} />
       <Stack.Screen name="PodDetail" component={PodDetailScreen} />
+      <Stack.Screen name="EditPod" component={EditPodScreen} options={{ presentation: 'modal' }} />
     </Stack.Navigator>
   );
 }

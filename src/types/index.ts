@@ -5,6 +5,7 @@ export interface User {
   displayName: string;
   email: string;
   university: string;
+  /** Path in the avatars bucket (services/photos turns it into a URL). */
   profilePhoto?: string;
   bio?: string;
   major: string;
@@ -14,6 +15,13 @@ export interface User {
   podsJoined: string[];
   commendations: number;
   postsCount: number;
+  /** Behind their initials when there is no photo. */
+  avatarColor?: string;
+  /** The strip across the top of their profile. */
+  coverColor?: string;
+  /** Graduation year. */
+  classYear?: number;
+  pronouns?: string;
 }
 
 export interface Pod {
@@ -28,9 +36,15 @@ export interface Pod {
   members: string[];
   admins: string[];
   bannerColor: string;
+  bannerPattern: BannerPattern;
+  /** Path in the banners bucket (services/photos turns it into a URL). */
+  bannerPhoto?: string;
   /** Short shareable code for joining private pods (also mirrored to podInvites). */
   inviteCode: string;
 }
+
+/** Drawn over the banner color when there is no photo. */
+export type BannerPattern = 'plain' | 'doodles' | 'dots' | 'stripes';
 
 export interface Activity {
   activityId: string;
@@ -120,6 +134,7 @@ export type DiscoverStackParamList = {
   JoinRequests: { activityId: string; activityTitle: string };
   PodDiscovery: undefined;
   PodDetail: { podId: string };
+  EditPod: { podId: string };
 };
 
 export type PodsStackParamList = {
@@ -127,6 +142,7 @@ export type PodsStackParamList = {
   PodDiscovery: undefined;
   CreatePod: undefined;
   PodDetail: { podId: string };
+  EditPod: { podId: string };
   CreateActivity: { podId?: string };
   ActivityDetail: { activityId: string };
   JoinRequests: { activityId: string; activityTitle: string };
@@ -140,5 +156,6 @@ export type MessagesStackParamList = {
 
 export type ProfileStackParamList = {
   ProfileMain: undefined;
+  EditProfile: undefined;
   JoinRequests: { activityId: string; activityTitle: string };
 };

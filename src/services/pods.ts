@@ -1,5 +1,5 @@
 import { supabase, check } from './supabase';
-import { Pod, PodCategory } from '../types';
+import { BannerPattern, Pod, PodCategory } from '../types';
 
 // Membership changes, creation and deletion run as Postgres functions
 // (supabase/migrations) so they are atomic and permission-checked on the
@@ -17,6 +17,8 @@ type PodRow = {
   members: string[];
   admins: string[];
   banner_color: string;
+  banner_pattern: BannerPattern;
+  banner_photo: string | null;
   invite_code: string | null;
 };
 
@@ -33,6 +35,8 @@ function toPod(row: PodRow): Pod {
     members: row.members ?? [],
     admins: row.admins ?? [],
     bannerColor: row.banner_color,
+    bannerPattern: row.banner_pattern ?? 'plain',
+    bannerPhoto: row.banner_photo ?? undefined,
     inviteCode: row.invite_code ?? '',
   };
 }
@@ -48,7 +52,7 @@ export function generateInviteCode(): string {
 }
 
 export async function createPod(
-  data: Omit<Pod, 'podId' | 'createdAt' | 'memberCount' | 'members' | 'admins' | 'inviteCode'>,
+  data: Omit<Pod, 'podId' | 'createdAt' | 'memberCount' | 'members' | 'admins' | 'inviteCode' | 'bannerPhoto'>,
   _userId: string
 ): Promise<string> {
   const podId = check(
@@ -59,8 +63,16 @@ export async function createPod(
       p_visibility: data.visibility,
       p_banner_color: data.bannerColor,
     })
-  );
-  return podId as string;
+  ) as string;
+  if (data.bannerPattern !== 'plain') {
+    // The pod exists either way; a plain banner can be changed later.
+    const { error } = await supabase
+      .from('pods')
+      .update({ banner_pattern: data.bannerPattern })
+      .eq('id', podId);
+    if (error) console.warn('Could not set the banner pattern', error.message);
+  }
+  return podId;
 }
 
 export async function getPod(podId: string): Promise<Pod | null> {
@@ -116,6 +128,7 @@ export interface PodUpdates {
   description?: string;
   category?: PodCategory;
   bannerColor?: string;
+  bannerPattern?: BannerPattern;
 }
 
 /** Edit pod metadata. Admins only (enforced by Row Level Security). */
@@ -130,6 +143,7 @@ export async function updatePod(podId: string, userId: string, updates: PodUpdat
   }
   if (updates.category !== undefined) allowed.category = updates.category;
   if (updates.bannerColor !== undefined) allowed.banner_color = updates.bannerColor;
+  if (updates.bannerPattern !== undefined) allowed.banner_pattern = updates.bannerPattern;
   if (Object.keys(allowed).length === 0) return;
   check(await supabase.from('pods').update(allowed).eq('id', podId));
 }

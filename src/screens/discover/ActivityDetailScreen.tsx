@@ -172,7 +172,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={s.hostRow}>
-          <AvatarInitials name={activity.hostName} size={44} backgroundColor={accentColor} />
+          <AvatarInitials name={activity.hostName} size={44} backgroundColor={accentColor} person={participantProfiles[activity.hostId]} />
           <View style={s.hostInfo}>
             <Text style={s.hostName}>{activity.hostName}</Text>
             <Text style={s.hostLabel}>Activity Host</Text>
@@ -220,7 +220,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
               : profileName ?? 'Member';
             return (
               <View key={pid} style={s.participantRow}>
-                <AvatarInitials name={name} size={32} />
+                <AvatarInitials name={name} size={32} person={participantProfiles[pid]} />
                 <Text style={s.participantName}>{name}</Text>
                 {pid === activity.hostId && <View style={s.hostBadge}><Text style={s.hostBadgeText}>Host</Text></View>}
               </View>
