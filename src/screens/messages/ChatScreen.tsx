@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { MessagesStackParamList, Message } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import { sendMessage, subscribeToMessages } from '../../services/chat';
+import { reactToMessage, sendMessage, subscribeToMessages } from '../../services/chat';
 import { getActivity } from '../../services/activities';
 import { activityChatKey, setActiveChat } from '../../services/notifications';
 import { countdown } from '../../utils/dates';
@@ -101,7 +101,8 @@ export default function ChatScreen({ navigation, route }: Props) {
   const name = userProfile?.displayName ?? '';
   const room = useChatRoom({
     subscribe,
-    send: (id, text) => sendMessage(activityId, uid, name, text, id),
+    send: (id, text, gif) => sendMessage(activityId, uid, name, text, id, gif),
+    react: reactToMessage,
     me: { uid, name },
   });
 

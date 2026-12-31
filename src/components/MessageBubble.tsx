@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { View, StyleSheet, Pressable, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { cubicBezier, type CSSStyle } from 'react-native-reanimated';
@@ -6,7 +6,11 @@ import { Message, User } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { senderColor } from '../utils/chatLayout';
+import { bigEmojiCount } from '../utils/emoji';
+import { summarizeReactions } from '../utils/reactions';
 import AvatarInitials from './AvatarInitials';
+import GifImage from './GifImage';
+import ReactionPill from './ReactionPill';
 import { Text } from './Typography';
 
 interface Props {
@@ -16,8 +20,13 @@ interface Props {
   person?: Pick<User, 'profilePhoto' | 'avatarColor'>;
   /** Tap action, for a message that failed to send. */
   onPress?: () => void;
-  /** Long-press actions (copy, report). */
+  /** Long-press actions (react, copy, report). */
   onLongPress?: () => void;
+  onDoubleTap?: () => void;
+  /** Tapping the reactions under the message. */
+  onReactionsPress?: () => void;
+  /** Whose phone this is, to mark their own reaction. */
+  uid?: string;
   /** First bubble of a run from one sender: shows their name. Default true. */
   groupStart?: boolean;
   /** Last bubble of a run: shows the avatar and the tail corner. Default true. */
@@ -25,6 +34,9 @@ interface Props {
 }
 
 const AVATAR = 28;
+const DOUBLE_TAP_MS = 300;
+/** Text size for a message of only 1, 2 or 3 emoji. */
+const BIG_EMOJI = [0, 56, 48, 42];
 
 export default function MessageBubble({
   message,
@@ -32,6 +44,9 @@ export default function MessageBubble({
   person,
   onPress,
   onLongPress,
+  onDoubleTap,
+  onReactionsPress,
+  uid = '',
   groupStart = true,
   groupEnd = true,
 }: Props) {
@@ -43,6 +58,19 @@ export default function MessageBubble({
     minute: '2-digit',
   });
   const metaColor = isOwn ? colors.bubbleOwnMeta : colors.subtext;
+  const reactions = summarizeReactions(message.reactions, uid);
+  const emojiSize = message.gif ? 0 : BIG_EMOJI[bigEmojiCount(message.message)];
+  // GIFs and a few emoji stand on their own, without a bubble.
+  const bare = Boolean(message.gif) || emojiSize > 0;
+
+  const lastTap = useRef(0);
+  const handlePress = () => {
+    if (onPress) return onPress();
+    const now = Date.now();
+    const isSecond = now - lastTap.current < DOUBLE_TAP_MS;
+    lastTap.current = isSecond ? 0 : now;
+    if (isSecond) onDoubleTap?.();
+  };
   const state = failed ? ', not sent' : message.status === 'sending' ? ', sending' : '';
 
   return (
@@ -50,7 +78,7 @@ export default function MessageBubble({
       style={[
         styles.row,
         isOwn && styles.rowOwn,
-        { marginTop: groupStart ? 8 : 2 },
+        { marginTop: groupStart ? 8 : bare ? 6 : 2 },
         message.live ? (reduceMotion ? fadeIn : isOwn ? riseOwn : riseOther) : null,
       ]}
     >
@@ -68,27 +96,38 @@ export default function MessageBubble({
       )}
       <View style={[styles.column, isOwn && styles.columnOwn]}>
         <Pressable
-          onPress={onPress}
+          onPress={handlePress}
           onLongPress={onLongPress}
           delayLongPress={300}
-          disabled={!onPress && !onLongPress}
+          disabled={!onPress && !onLongPress && !onDoubleTap}
+          // VoiceOver's own double tap means "open", so hearting is a named action.
+          accessibilityActions={
+            onDoubleTap ? [{ name: 'activate' }, { name: 'heart', label: 'Heart' }] : undefined
+          }
+          onAccessibilityAction={
+            onDoubleTap
+              ? (e) => (e.nativeEvent.actionName === 'heart' ? onDoubleTap() : onLongPress?.())
+              : undefined
+          }
           accessibilityLabel={`${isOwn ? 'You' : message.senderName}: ${message.message}, ${time}${state}`}
           accessibilityHint={
             failed
               ? 'Shows ways to send it again'
               : onLongPress
-                ? 'Long press for more options'
+                ? 'Reactions and more options'
                 : undefined
           }
           style={({ pressed }) => [
-            styles.bubble,
-            isOwn
-              ? { backgroundColor: colors.bubbleOwn }
-              : {
-                  backgroundColor: colors.bubbleOther,
-                },
+            bare ? styles.bare : styles.bubble,
+            bare
+              ? isOwn && styles.bareOwn
+              : isOwn
+                ? { backgroundColor: colors.bubbleOwn }
+                : {
+                    backgroundColor: colors.bubbleOther,
+                  },
             // The tail: the corner nearest the sender is squared on the last bubble of a run.
-            groupEnd && (isOwn ? styles.tailOwn : styles.tailOther),
+            !bare && groupEnd && (isOwn ? styles.tailOwn : styles.tailOther),
             pressed && styles.pressed,
           ]}
         >
@@ -96,6 +135,7 @@ export default function MessageBubble({
             <Text
               style={[
                 styles.senderName,
+                bare && [styles.label, { backgroundColor: colors.bubbleOther }],
                 { color: senderColor(message.senderId, isDark ? 'dark' : 'light') },
               ]}
               numberOfLines={1}
@@ -103,12 +143,31 @@ export default function MessageBubble({
               {message.senderName}
             </Text>
           )}
-          <Text style={[styles.messageText, { color: isOwn ? colors.onBubbleOwn : colors.text }]}>
-            {message.message}
-            {/* Invisible spacer so the last line of text never runs under the time. */}
-            <Text style={styles.timeSpacer}>{`  ${time} ${isOwn ? '     ' : ''}`}</Text>
-          </Text>
-          <View style={styles.meta}>
+          {message.gif ? (
+            <GifImage gif={message.gif} />
+          ) : emojiSize ? (
+            <Text
+              style={{ fontSize: emojiSize, lineHeight: emojiSize * 1.25 }}
+              maxFontSizeMultiplier={1.3}
+            >
+              {message.message}
+            </Text>
+          ) : (
+            <Text style={[styles.messageText, { color: isOwn ? colors.onBubbleOwn : colors.text }]}>
+              {message.message}
+              {/* Invisible spacer so the last line of text never runs under the time. */}
+              <Text style={styles.timeSpacer}>{`  ${time} ${isOwn ? '     ' : ''}`}</Text>
+            </Text>
+          )}
+          <View
+            style={[
+              styles.meta,
+              bare && [
+                message.gif ? styles.metaOnGif : styles.metaBelow,
+                { backgroundColor: isOwn ? colors.bubbleOwn : colors.bubbleOther },
+              ],
+            ]}
+          >
             <Text style={[styles.time, { color: metaColor }]}>{time}</Text>
             {isOwn ? (
               <Ionicons
@@ -119,6 +178,11 @@ export default function MessageBubble({
             ) : null}
           </View>
         </Pressable>
+        {reactions ? (
+          <View style={[styles.reactions, bare && styles.reactionsBare]}>
+            <ReactionPill summary={reactions} onPress={onReactionsPress} />
+          </View>
+        ) : null}
         {failed ? (
           <Text
             style={[styles.failed, { color: colors.danger, backgroundColor: colors.background }]}
@@ -162,6 +226,8 @@ const styles = StyleSheet.create({
   column: { maxWidth: '78%', alignItems: 'flex-start' },
   columnOwn: { alignItems: 'flex-end' },
   bubble: { borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
+  bare: { alignItems: 'flex-start' },
+  bareOwn: { alignItems: 'flex-end' },
   pressed: { opacity: 0.8 },
   tailOwn: { borderBottomRightRadius: 5 },
   tailOther: { borderBottomLeftRadius: 5 },
@@ -176,6 +242,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
+  // Without a bubble, small print gets its own backing so it reads on any background.
+  label: { borderRadius: 9, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  metaOnGif: { right: 6, borderRadius: 9, paddingHorizontal: 7, paddingVertical: 2 },
+  metaBelow: {
+    position: 'relative',
+    right: 0,
+    bottom: 0,
+    marginTop: 2,
+    borderRadius: 9,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  // Overlaps the bubble's lower edge.
+  reactions: { marginTop: -5, marginHorizontal: 8, marginBottom: 2 },
+  reactionsBare: { marginTop: 3, marginHorizontal: 0 },
   time: { fontSize: 11 },
   failed: {
     fontSize: 12,

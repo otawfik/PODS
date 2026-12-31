@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { useChatRoom } from '../src/hooks/useChatRoom';
 import { play } from '../src/utils/haptics';
-import { Message } from '../src/types';
+import { Gif, Message } from '../src/types';
 
 jest.mock('../src/utils/haptics', () => ({ play: jest.fn() }));
 
@@ -9,9 +9,11 @@ const msg = (id: string, over: Partial<Message> = {}): Message => ({
   messageId: id, senderId: 'ana', senderName: 'Ana', message: id, timestamp: 1000, ...over,
 });
 
-type Send = (id: string, text: string) => Promise<void>;
+type Send = (id: string, text: string, gif?: Gif) => Promise<void>;
+type React = (id: string, emoji: string | null) => Promise<void>;
+const GIF: Gif = { url: 'https://static.klipy.com/a.webp', width: 10, height: 10, slug: 'a' };
 
-async function setup(send: jest.Mock<Promise<void>, Parameters<Send>> = jest.fn<Promise<void>, Parameters<Send>>(() => Promise.resolve())) {
+async function setup(send: jest.Mock<Promise<void>, Parameters<Send>> = jest.fn<Promise<void>, Parameters<Send>>(() => Promise.resolve()), react = jest.fn<Promise<void>, Parameters<React>>(() => Promise.resolve())) {
   let push: (m: Message[]) => void = () => {};
   let fail: () => void = () => {};
   const unsubscribe = jest.fn();
@@ -21,7 +23,7 @@ async function setup(send: jest.Mock<Promise<void>, Parameters<Send>> = jest.fn<
     return unsubscribe;
   });
   const hook = await renderHook(() =>
-    useChatRoom({ subscribe, send, me: { uid: 'omar', name: 'Omar' } }),
+    useChatRoom({ subscribe, send, react, me: { uid: 'omar', name: 'Omar' } }),
   );
   return {
     ...hook, send, subscribe,
@@ -62,7 +64,7 @@ describe('useChatRoom', () => {
     expect(play).toHaveBeenCalledWith('warn');
     const id = result.current.messages[0].messageId;
     await act(async () => result.current.retry(id));
-    expect(send).toHaveBeenLastCalledWith(id, 'oops');
+    expect(send).toHaveBeenLastCalledWith(id, 'oops', undefined);
     expect(result.current.messages[0].status).toBeUndefined();
   });
 
@@ -99,5 +101,65 @@ describe('useChatRoom', () => {
     expect(result.current.state).toBe('error');
     await push([]);
     expect(result.current.state).toBe('ready');
+  });
+
+  it('sends a GIF like any message, and retries the same one', async () => {
+    const send = jest.fn<Promise<void>, Parameters<Send>>(() => Promise.reject(new Error('no')));
+    const { result, push } = await setup(send);
+    await push([]);
+    await act(async () => result.current.send('GIF', GIF));
+    const { messageId, gif } = result.current.messages[0];
+    expect(gif).toEqual(GIF);
+    await act(async () => result.current.retry(messageId));
+    expect(send).toHaveBeenLastCalledWith(messageId, 'GIF', GIF);
+  });
+
+  describe('reacting', () => {
+    it('shows at once and stays once the server has it', async () => {
+      let done: () => void = () => {};
+      const react = jest.fn<Promise<void>, Parameters<React>>(() => new Promise((r) => (done = r)));
+      const { result, push } = await setup(undefined, react);
+      await push([msg('hi', { reactions: { ana: '😂' } })]);
+      await act(async () => result.current.react('hi', '❤️'));
+      expect(react).toHaveBeenCalledWith('hi', '❤️');
+      expect(result.current.messages[0].reactions).toEqual({ ana: '😂', omar: '❤️' });
+      await act(async () => done());
+      expect(result.current.messages[0].reactions).toEqual({ ana: '😂', omar: '❤️' });
+      // From here on the server's word counts, including a later removal elsewhere.
+      await push([msg('hi', { reactions: {} })]);
+      expect(result.current.messages[0].reactions).toEqual({});
+    });
+
+    it('takes it back at once', async () => {
+      const { result, push } = await setup();
+      await push([msg('hi', { reactions: { omar: '❤️' } })]);
+      await act(async () => result.current.react('hi', null));
+      expect(result.current.messages[0].reactions).toEqual({});
+    });
+
+    it('undoes it with a buzz when it did not go through', async () => {
+      const react = jest.fn<Promise<void>, Parameters<React>>(() => Promise.reject(new Error('no')));
+      const { result, push } = await setup(undefined, react);
+      await push([msg('hi', { reactions: { omar: '😂' } })]);
+      await act(async () => result.current.react('hi', '❤️'));
+      expect(result.current.messages[0].reactions).toEqual({ omar: '😂' });
+      expect(play).toHaveBeenCalledWith('warn');
+    });
+
+    it('ends on your last choice when you change your mind quickly', async () => {
+      const finish: (() => void)[] = [];
+      const react = jest.fn<Promise<void>, Parameters<React>>(
+        () => new Promise((r) => finish.push(r)),
+      );
+      const { result, push } = await setup(undefined, react);
+      await push([msg('hi')]);
+      await act(async () => result.current.react('hi', '❤️'));
+      await act(async () => result.current.react('hi', '🔥'));
+      await act(async () => finish[0]());
+      expect(result.current.messages[0].reactions).toEqual({ omar: '🔥' });
+      expect(react).toHaveBeenCalledTimes(2); // in order, one after the other
+      await act(async () => finish[1]());
+      expect(result.current.messages[0].reactions).toEqual({ omar: '🔥' });
+    });
   });
 });

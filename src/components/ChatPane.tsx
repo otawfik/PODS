@@ -13,6 +13,9 @@ import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboar
 import { useChatBackground } from '../context/ChatBackgroundContext';
 import { useTheme } from '../context/ThemeContext';
 import { ChatRoom } from '../hooks/useChatRoom';
+import { HEART } from '../constants/reactions';
+import { gifsAvailable } from '../services/gifs';
+import { GIF_TEXT } from '../services/chat';
 import { Message } from '../types';
 import { buildChatItems } from '../utils/chatLayout';
 import { chooseAction } from '../utils/chooseAction';
@@ -20,7 +23,10 @@ import { play } from '../utils/haptics';
 import { usePeople } from '../hooks/usePeople';
 import ChatBackdrop from './ChatBackdrop';
 import DaySeparator from './DaySeparator';
+import GifPicker from './GifPicker';
 import MessageBubble from './MessageBubble';
+import MessageMenu, { MenuAction } from './MessageMenu';
+import ReactionList from './ReactionList';
 import PressableScale from './PressableScale';
 import SendButton from './SendButton';
 import { Text, TextInput } from './Typography';
@@ -61,10 +67,15 @@ export default function ChatPane({
   const [text, setText] = useState('');
   const [atEnd, setAtEnd] = useState(true);
   const [unseen, setUnseen] = useState(0);
+  const [gifsOpen, setGifsOpen] = useState(false);
+  // By id, so an open sheet follows the message as new reactions come in.
+  const [heldId, setHeldId] = useState<string | null>(null);
+  const [listedId, setListedId] = useState<string | null>(null);
   const listRef = useRef<ScrollViewInstance>(null);
   const inputRef = useRef<TextInputInstance>(null);
   // The first jump to the newest message is instant; later ones glide.
   const settled = useRef(false);
+  const lastFollowed = useRef<string | undefined>(undefined);
 
   const items = buildChatItems(room.messages, uid);
   const people = usePeople(room.messages.map((m) => m.senderId).filter((id) => id !== uid));
@@ -84,7 +95,10 @@ export default function ChatPane({
   // Runs once the new row has been laid out, so the end is really the end.
   const handleContentSize = () => {
     if (!newestId) return;
-    if (!settled.current || atEnd || newestIsMine) scrollToNewest(settled.current);
+    // Rows also grow when someone reacts; only a new message of yours may move you.
+    const justSent = newestIsMine && newestId !== lastFollowed.current;
+    lastFollowed.current = newestId;
+    if (!settled.current || atEnd || justSent) scrollToNewest(settled.current);
     settled.current = true;
   };
 
@@ -95,28 +109,56 @@ export default function ChatPane({
     room.send(message);
   };
 
-  const openActions = (m: Message) => {
+  const find = (id: string | null) => room.messages.find((m) => m.messageId === id) ?? null;
+  const held = find(heldId);
+
+  const openMenu = (m: Message) => {
     void play('hold');
-    chooseAction([
-      { label: 'Copy', onPress: () => void Clipboard.setStringAsync(m.message) },
-      ...(m.senderId === uid
-        ? []
-        : [{ label: 'Report', destructive: true, onPress: () => onReport(m) }]),
-    ]);
+    setHeldId(m.messageId);
+  };
+  const actionsFor = (m: Message): MenuAction[] => [
+    ...(m.gif
+      ? []
+      : [
+          {
+            label: 'Copy',
+            icon: 'copy-outline' as const,
+            onPress: () => void Clipboard.setStringAsync(m.message),
+          },
+        ]),
+    ...(m.senderId === uid
+      ? []
+      : [
+          {
+            label: 'Report',
+            icon: 'flag-outline' as const,
+            destructive: true,
+            onPress: () => onReport(m),
+          },
+        ]),
+  ];
+
+  const toggleHeart = (m: Message) => {
+    void play('tap');
+    room.react(m.messageId, m.reactions?.[uid] === HEART ? null : HEART);
   };
 
   const openFailed = (m: Message) =>
     chooseAction(
       [
         { label: 'Try again', onPress: () => room.retry(m.messageId) },
-        {
-          label: 'Edit',
-          onPress: () => {
-            room.discard(m.messageId);
-            setText(m.message);
-            inputRef.current?.focus();
-          },
-        },
+        ...(m.gif
+          ? []
+          : [
+              {
+                label: 'Edit',
+                onPress: () => {
+                  room.discard(m.messageId);
+                  setText(m.message);
+                  inputRef.current?.focus();
+                },
+              },
+            ]),
         { label: 'Delete', destructive: true, onPress: () => room.discard(m.messageId) },
       ],
       m.error,
@@ -163,7 +205,10 @@ export default function ChatPane({
                 onPress={
                   item.message.status === 'failed' ? () => openFailed(item.message) : undefined
                 }
-                onLongPress={item.message.status ? undefined : () => openActions(item.message)}
+                uid={uid}
+                onLongPress={item.message.status ? undefined : () => openMenu(item.message)}
+                onDoubleTap={item.message.status ? undefined : () => toggleHeart(item.message)}
+                onReactionsPress={() => setListedId(item.message.messageId)}
               />
             ),
           )}
@@ -211,6 +256,20 @@ export default function ChatPane({
           <View
             style={[styles.bar, { backgroundColor: colors.card, borderTopColor: colors.border }]}
           >
+            {gifsAvailable() ? (
+              <PressableScale
+                onPress={() => setGifsOpen(true)}
+                accessibilityLabel="Add a GIF"
+                style={styles.gifButton}
+              >
+                <Text
+                  style={[styles.gifText, { color: colors.primary, borderColor: colors.primary }]}
+                  maxFontSizeMultiplier={1.2}
+                >
+                  GIF
+                </Text>
+              </PressableScale>
+            ) : null}
             <TextInput
               ref={inputRef}
               style={[
@@ -232,6 +291,28 @@ export default function ChatPane({
           </View>
         )}
       </KeyboardStickyView>
+
+      <MessageMenu
+        message={held}
+        uid={uid}
+        actionsFor={actionsFor}
+        onReact={(emoji) => held && room.react(held.messageId, emoji)}
+        onClose={() => setHeldId(null)}
+      />
+      <ReactionList
+        message={find(listedId)}
+        uid={uid}
+        onRemoveMine={() => listedId && room.react(listedId, null)}
+        onClose={() => setListedId(null)}
+      />
+      <GifPicker
+        visible={gifsOpen}
+        onPick={(gif) => {
+          setGifsOpen(false);
+          room.send(GIF_TEXT, gif);
+        }}
+        onClose={() => setGifsOpen(false)}
+      />
     </View>
   );
 }
@@ -239,6 +320,15 @@ export default function ChatPane({
 const MAINTAIN = { minIndexForVisible: 0 };
 
 const styles = StyleSheet.create({
+  gifButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  gifText: {
+    fontSize: 12,
+    fontWeight: '800',
+    borderWidth: 1.5,
+    borderRadius: 7,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+  },
   pane: { flex: 1, overflow: 'hidden' },
   list: { flex: 1 },
   // Short chats sit at the bottom, next to the text box.

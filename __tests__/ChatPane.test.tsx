@@ -4,6 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import ChatPane from '../src/components/ChatPane';
 import { play } from '../src/utils/haptics';
+import { gifsAvailable, searchGifs } from '../src/services/gifs';
 import { Message } from '../src/types';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -11,6 +12,16 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('../src/services/chatPhoto', () => ({ chatPhotoUri: (f: string) => f, deleteChatPhoto: jest.fn() }));
+jest.mock('react-native-safe-area-context', () =>
+  jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('expo-image', () => ({ Image: jest.requireActual('react-native').View }));
+jest.mock('../src/services/chat', () => ({ GIF_TEXT: 'GIF' }));
+jest.mock('../src/services/auth', () => ({ getUserProfiles: jest.fn(() => Promise.resolve({})) }));
+jest.mock('../src/services/gifs', () => ({
+  gifsAvailable: jest.fn(() => true),
+  searchGifs: jest.fn(() => Promise.resolve({ gifs: [], hasMore: false })),
+}));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('../src/utils/haptics', () => ({ play: jest.fn() }));
 
@@ -36,7 +47,7 @@ const msg = (id: string, over: Partial<Message> = {}): Message => ({
 });
 const mine = (id: string, over: Partial<Message> = {}) => msg(id, { senderId: 'omar', senderName: 'Omar', ...over });
 
-const actions = { send: jest.fn(), retry: jest.fn(), discard: jest.fn() };
+const actions = { send: jest.fn(), retry: jest.fn(), discard: jest.fn(), react: jest.fn() };
 const onReport = jest.fn();
 const pane = (messages: Message[], over = {}) => (
   <ChatPane
@@ -89,6 +100,16 @@ describe('ChatPane', () => {
       await grow();
       expect(scrollToEnd).toHaveBeenCalledTimes(1);
     });
+
+    it('stays put when a reaction makes an older message taller', async () => {
+      const { rerender } = await render(pane([msg('a'), mine('b')]));
+      await grow();
+      await fireEvent(screen.getByTestId('chat-list'), 'endVisible', false);
+      scrollToEnd.mockClear();
+      await rerender(pane([msg('a', { reactions: { omar: '❤️' } }), mine('b')]));
+      await grow();
+      expect(scrollToEnd).not.toHaveBeenCalled();
+    });
   });
 
   it('empties the box the moment you send', async () => {
@@ -100,20 +121,111 @@ describe('ChatPane', () => {
     expect(screen.getByPlaceholderText('Message').props.value).toBe('');
   });
 
-  it('offers copy and report on a held message, with a buzz', async () => {
-    await render(pane([msg('hello')]));
-    await fireEvent(screen.getByLabelText(/^Ana: hello/), 'longPress');
-    expect(play).toHaveBeenCalledWith('hold');
-    choose('Copy');
-    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('hello');
-    choose('Report');
-    expect(onReport).toHaveBeenCalledWith(expect.objectContaining({ messageId: 'hello' }));
+  describe('holding a message', () => {
+    const holdIt = (label: RegExp) => fireEvent(screen.getByLabelText(label), 'longPress');
+    // iOS runs the chosen action once the menu has slid away.
+    const pick = async (name: string) => {
+      const { onDismiss } = screen.getByTestId('message-menu').props;
+      await fireEvent.press(screen.getByRole('button', { name }));
+      expect(screen.queryByTestId('message-menu')).toBeNull();
+      await React.act(async () => onDismiss());
+    };
+
+    it('offers reactions, copy and report, with a buzz', async () => {
+      await render(pane([msg('hello')]));
+      await holdIt(/^Ana: hello/);
+      expect(play).toHaveBeenCalledWith('hold');
+      await pick('Copy');
+      expect(Clipboard.setStringAsync).toHaveBeenCalledWith('hello');
+      await holdIt(/^Ana: hello/);
+      await pick('Report');
+      expect(onReport).toHaveBeenCalledWith(expect.objectContaining({ messageId: 'hello' }));
+      await holdIt(/^Ana: hello/);
+      await fireEvent.press(screen.getByRole('button', { name: 'React with 😂' }));
+      expect(actions.react).toHaveBeenCalledWith('hello', '😂');
+    });
+
+    it('has more reactions behind the plus, and takes yours back', async () => {
+      await render(pane([msg('hello', { reactions: { omar: '🏀' } })]));
+      await holdIt(/^Ana: hello/);
+      expect(screen.queryByRole('button', { name: 'Remove 🏀' })).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'More reactions' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove 🏀' }));
+      expect(actions.react).toHaveBeenCalledWith('hello', null);
+    });
+
+    it('does not offer to report your own message, or to copy a GIF', async () => {
+      const gif = { url: 'https://static.klipy.com/a.webp', width: 200, height: 100, slug: 'a' };
+      await render(pane([mine('GIF', { gif })]));
+      await holdIt(/^You: GIF/);
+      expect(screen.queryByRole('button', { name: 'Report' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull();
+    });
   });
 
-  it('does not offer to report your own message', async () => {
-    await render(pane([mine('hello')]));
-    await fireEvent(screen.getByLabelText(/^You: hello/), 'longPress');
-    expect(sheet.mock.calls[0][0].options).toEqual(['Copy', 'Cancel']);
+  describe('double tap', () => {
+    const tapTwice = async (label: RegExp) => {
+      await fireEvent.press(screen.getByLabelText(label));
+      await fireEvent.press(screen.getByLabelText(label));
+    };
+    it('hearts a message, and again takes it back', async () => {
+      const { rerender } = await render(pane([msg('hello')]));
+      await fireEvent.press(screen.getByLabelText(/^Ana: hello/));
+      expect(actions.react).not.toHaveBeenCalled();
+      await fireEvent.press(screen.getByLabelText(/^Ana: hello/));
+      expect(actions.react).toHaveBeenLastCalledWith('hello', '❤️');
+      expect(play).toHaveBeenCalledWith('tap');
+      await rerender(pane([msg('hello', { reactions: { omar: '❤️' } })]));
+      await tapTwice(/^Ana: hello/);
+      expect(actions.react).toHaveBeenLastCalledWith('hello', null);
+    });
+
+    it('waits until your own message has been sent', async () => {
+      await render(pane([mine('hello', { status: 'sending' })]));
+      await tapTwice(/^You: hello/);
+      expect(actions.react).not.toHaveBeenCalled();
+    });
+  });
+
+  it('shows who reacted, and lets you take yours back there', async () => {
+    await render(pane([msg('hello', { reactions: { ana: '😂', omar: '❤️' } })]));
+    await fireEvent.press(screen.getByRole('button', { name: /from 2 people, including you/ }));
+    expect(screen.getByLabelText('Someone, 😂')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'You, ❤️. Tap to remove' }));
+    expect(actions.react).toHaveBeenCalledWith('hello', null);
+  });
+
+  describe('GIFs', () => {
+    const result = {
+      url: 'https://static.klipy.com/md.webp', preview: 'https://static.klipy.com/sm.webp',
+      width: 498, height: 280, slug: 'hi-1', title: 'Hello',
+    };
+    it('sends the one you tap', async () => {
+      jest.mocked(searchGifs).mockResolvedValue({ gifs: [result], hasMore: false });
+      await render(pane([]));
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a GIF' }));
+      expect(screen.getByPlaceholderText('Search KLIPY')).toBeTruthy();
+      await fireEvent.press(await screen.findByRole('button', { name: 'Send GIF: Hello' }));
+      const { url, width, height, slug } = result;
+      expect(actions.send).toHaveBeenCalledWith('GIF', { url, width, height, slug });
+      expect(screen.queryByPlaceholderText('Search KLIPY')).toBeNull();
+    });
+
+    it('says when nothing loads, and tries again', async () => {
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      jest.mocked(searchGifs).mockRejectedValueOnce(new Error('offline'));
+      jest.mocked(searchGifs).mockResolvedValue({ gifs: [result], hasMore: false });
+      await render(pane([]));
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a GIF' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
+      expect(await screen.findByRole('button', { name: 'Send GIF: Hello' })).toBeTruthy();
+    });
+
+    it('has no button until the app has a KLIPY key', async () => {
+      jest.mocked(gifsAvailable).mockReturnValueOnce(false);
+      await render(pane([]));
+      expect(screen.queryByRole('button', { name: 'Add a GIF' })).toBeNull();
+    });
   });
 
   it('lets you retry, edit or delete a message that failed', async () => {

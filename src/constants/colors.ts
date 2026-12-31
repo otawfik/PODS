@@ -144,6 +144,9 @@ export const BannerInk = {
   scrim: 'rgba(0,0,0,0.45)',
 };
 
+/** Dims the screen behind a bottom sheet. */
+export const SheetScrim = 'rgba(0,0,0,0.4)';
+
 /** One per person in a group chat. Light ones also carry white initials on avatars. */
 export const SenderColors = {
   light: ['#B93A50', '#96600F', '#1F7A6B', '#2A6DB0', '#7350C0', '#A63F91', '#47792C', '#B04A25'],
