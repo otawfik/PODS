@@ -1,6 +1,6 @@
-import React, { ReactElement, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { ReactNode, useContext, useRef, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Platform, ScrollViewProps, StyleSheet, View, type TextInputInstance,
+  ActivityIndicator, StyleSheet, View, type ScrollViewInstance, type TextInputInstance,
 } from 'react-native';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,7 +9,7 @@ import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboar
 import { useTheme } from '../context/ThemeContext';
 import { ChatRoom } from '../hooks/useChatRoom';
 import { Message } from '../types';
-import { buildChatItems, ChatItem } from '../utils/chatLayout';
+import { buildChatItems } from '../utils/chatLayout';
 import { chooseAction } from '../utils/chooseAction';
 import { play } from '../utils/haptics';
 import DaySeparator from './DaySeparator';
@@ -29,9 +29,12 @@ interface Props {
 }
 
 /**
- * Messages plus text box, shared by pod and activity chats. The list is
- * inverted (it starts at the newest message) and it and the text box ride the
+ * Messages plus text box, shared by pod and activity chats. Both ride the
  * keyboard's real position, so nothing is covered or has to jump afterwards.
+ *
+ * A plain scroll view, on purpose: a chat holds the latest 50 messages, so
+ * there is nothing to virtualize, and an inverted FlatList can paint blank on
+ * iOS 27 (facebook/react-native#59731).
  */
 export default function ChatPane({ room, uid, placeholder, emptyText, onReport, footer }: Props) {
   const { colors } = useTheme();
@@ -40,12 +43,12 @@ export default function ChatPane({ room, uid, placeholder, emptyText, onReport, 
   const [text, setText] = useState('');
   const [atEnd, setAtEnd] = useState(true);
   const [unseen, setUnseen] = useState(0);
-  const listRef = useRef<FlatList<ChatItem>>(null);
+  const listRef = useRef<ScrollViewInstance>(null);
   const inputRef = useRef<TextInputInstance>(null);
-  // Room the keyboard takes at the newest end. iOS counts it as negative scroll.
-  const inset = useRef(0);
+  // The first jump to the newest message is instant; later ones glide.
+  const settled = useRef(false);
 
-  const items = buildChatItems(room.messages, uid).reverse();
+  const items = buildChatItems(room.messages, uid);
   const newest = room.messages.at(-1);
   const newestId = newest?.messageId;
   const newestIsMine = newest?.senderId === uid;
@@ -57,40 +60,14 @@ export default function ChatPane({ room, uid, placeholder, emptyText, onReport, 
     if (countedId && !atEnd && !newestIsMine) setUnseen((n) => n + 1);
   }
 
-  const scrollToNewest = useCallback((animated = true) => {
-    const offset = Platform.OS === 'ios' ? -inset.current : 0;
-    listRef.current?.scrollToOffset({ offset, animated });
-  }, []);
+  const scrollToNewest = (animated = true) => listRef.current?.scrollToEnd({ animated });
 
-  const follow = atEnd || newestIsMine;
-  const followRef = useRef(follow);
-  useEffect(() => {
-    followRef.current = follow;
-  }, [follow]);
-  useEffect(() => {
-    if (!newestId || !followRef.current) return undefined;
-    // After the list has laid out the new row.
-    const frame = requestAnimationFrame(() => scrollToNewest());
-    return () => cancelAnimationFrame(frame);
-  }, [newestId, scrollToNewest]);
-
-  const renderScroll = useCallback(
-    (props: ScrollViewProps): ReactElement<ScrollViewProps> => (
-      <KeyboardChatScrollView
-        {...props}
-        inverted
-        offset={tabBarHeight}
-        onContentInsetChange={(insets) => {
-          inset.current = insets.top;
-        }}
-        onEndVisible={(visible) => {
-          setAtEnd(visible);
-          if (visible) setUnseen(0);
-        }}
-      />
-    ),
-    [tabBarHeight],
-  );
+  // Runs once the new row has been laid out, so the end is really the end.
+  const handleContentSize = () => {
+    if (!newestId) return;
+    if (!settled.current || atEnd || newestIsMine) scrollToNewest(settled.current);
+    settled.current = true;
+  };
 
   const handleSend = () => {
     const message = text.trim();
@@ -132,17 +109,32 @@ export default function ChatPane({ room, uid, placeholder, emptyText, onReport, 
   return (
     <View style={styles.pane}>
       <View style={styles.list}>
-        <FlatList
+        <KeyboardChatScrollView
           ref={listRef}
           testID="chat-list"
-          inverted
-          data={items}
-          keyExtractor={(item) => item.key}
-          renderItem={({ item }) =>
+          offset={tabBarHeight}
+          // Reading older messages: let the keyboard cover them, don't move them.
+          keyboardLiftBehavior="whenAtEnd"
+          onContentSizeChange={handleContentSize}
+          onEndVisible={(visible) => {
+            setAtEnd(visible);
+            if (visible) setUnseen(0);
+          }}
+          // The oldest message drops off as new ones come; hold the rest still.
+          maintainVisibleContentPosition={MAINTAIN}
+          automaticallyAdjustContentInsets={false}
+          contentInsetAdjustmentBehavior="never"
+          keyboardDismissMode="interactive"
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          {items.map((item) =>
             item.kind === 'day' ? (
-              <DaySeparator label={item.label} />
+              <DaySeparator key={item.key} label={item.label} />
             ) : (
               <MessageBubble
+                key={item.key}
                 message={item.message}
                 isOwn={item.isOwn}
                 groupStart={item.groupStart}
@@ -150,16 +142,9 @@ export default function ChatPane({ room, uid, placeholder, emptyText, onReport, 
                 onPress={item.message.status === 'failed' ? () => openFailed(item.message) : undefined}
                 onLongPress={item.message.status ? undefined : () => openActions(item.message)}
               />
-            )
-          }
-          renderScrollComponent={renderScroll}
-          // Rows added at the newest end must not push the ones being read.
-          maintainVisibleContentPosition={MAINTAIN}
-          keyboardDismissMode="interactive"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-        />
+            ),
+          )}
+        </KeyboardChatScrollView>
         {empty ? (
           <View style={styles.empty} pointerEvents="none">
             {room.state === 'loading' ? (
@@ -228,7 +213,8 @@ const MAINTAIN = { minIndexForVisible: 0 };
 const styles = StyleSheet.create({
   pane: { flex: 1, overflow: 'hidden' },
   list: { flex: 1 },
-  content: { paddingVertical: 8 },
+  // Short chats sit at the bottom, next to the text box.
+  content: { flexGrow: 1, justifyContent: 'flex-end', paddingVertical: 8 },
   empty: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 32 },
   emptyText: { fontSize: 15, textAlign: 'center' },
   jump: { position: 'absolute', right: 12, bottom: 12 },
