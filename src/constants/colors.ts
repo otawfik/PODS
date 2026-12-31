@@ -37,6 +37,11 @@ export interface ThemeColors {
   primaryGlow: string;
   tabBarBackground: string;
   tabBarInactive: string;
+  /** Chat bubbles: yours, the ink and small print on it, and everyone else's. */
+  bubbleOwn: string;
+  onBubbleOwn: string;
+  bubbleOwnMeta: string;
+  bubbleOther: string;
 }
 
 export const lightTheme: ThemeColors = {
@@ -64,6 +69,10 @@ export const lightTheme: ThemeColors = {
   primaryGlow: 'rgba(176,68,37,0.10)',
   tabBarBackground: '#F6F1E7',
   tabBarInactive: '#666B7D',
+  bubbleOwn: '#F5D5C6',
+  onBubbleOwn: '#3B1A0E',
+  bubbleOwnMeta: '#7A4632',
+  bubbleOther: '#FFFFFF',
 };
 
 export const darkTheme: ThemeColors = {
@@ -91,6 +100,10 @@ export const darkTheme: ThemeColors = {
   primaryGlow: 'rgba(238,138,99,0.14)',
   tabBarBackground: '#1B1714',
   tabBarInactive: '#A0958A',
+  bubbleOwn: '#6B3422',
+  onBubbleOwn: '#FCEFE7',
+  bubbleOwnMeta: '#E3BBA8',
+  bubbleOther: '#2B2621',
 };
 
 // Static — not theme-dependent. Muted "printed" tones; all carry white text.
@@ -122,3 +135,32 @@ export const PodBannerColorNames: Record<string, string> = {
   '#3E4C6E': 'Slate',
   '#5E6475': 'Gray',
 };
+
+/** One per person in a group chat. Light ones also carry white initials on avatars. */
+export const SenderColors = {
+  light: ['#B93A50', '#96600F', '#1F7A6B', '#2A6DB0', '#7350C0', '#A63F91', '#47792C', '#B04A25'],
+  dark: ['#F08A9B', '#E5A450', '#5CC4B3', '#7DB2EC', '#B39AF0', '#E285CF', '#8CC46C', '#F0916E'],
+};
+
+interface ChatTone {
+  color: string;
+  /** The campus doodles, just visible on `color`. */
+  pattern: string;
+}
+
+export interface ChatBackgroundColor {
+  id: string;
+  name: string;
+  light: ChatTone;
+  dark: ChatTone;
+}
+
+/** Built-in chat backgrounds. The first is the default; ids are saved on phones, so keep them. */
+export const ChatBackgrounds: ChatBackgroundColor[] = [
+  { id: 'paper', name: 'Paper', light: { color: '#F0E8D9', pattern: '#E0D4BF' }, dark: { color: '#15120F', pattern: '#26201A' } },
+  { id: 'moss', name: 'Moss', light: { color: '#E1E8D8', pattern: '#CFDAC2' }, dark: { color: '#15200F', pattern: '#24321B' } },
+  { id: 'sky', name: 'Sky', light: { color: '#DCE7F0', pattern: '#C8D7E4' }, dark: { color: '#0D1B28', pattern: '#192A3A' } },
+  { id: 'blush', name: 'Blush', light: { color: '#F5E1DA', pattern: '#E7CCC1' }, dark: { color: '#291612', pattern: '#3A231D' } },
+  { id: 'lilac', name: 'Lilac', light: { color: '#E8E2F0', pattern: '#D7CDE4' }, dark: { color: '#1E162D', pattern: '#2D2340' } },
+  { id: 'honey', name: 'Honey', light: { color: '#F5E6C4', pattern: '#E6D3A6' }, dark: { color: '#261D08', pattern: '#372B10' } },
+];

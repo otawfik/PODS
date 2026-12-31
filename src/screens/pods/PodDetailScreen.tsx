@@ -26,6 +26,7 @@ import { blockUser } from '../../services/moderation';
 import { Text, TextInput } from '../../components/Typography';
 import { success, tap } from '../../utils/haptics';
 import BackButton from '../../components/BackButton';
+import ChatBackgroundPicker from '../../components/ChatBackgroundPicker';
 import ChatPane from '../../components/ChatPane';
 import PressableScale from '../../components/PressableScale';
 import { useChatRoom } from '../../hooks/useChatRoom';
@@ -72,6 +73,8 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   const [editCategory, setEditCategory] = useState<PodCategory>('Social');
   const [editBannerColor, setEditBannerColor] = useState(PodBannerColors[0]);
   const [savingEdit, setSavingEdit] = useState(false);
+
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
 
   // Mute state (this user's notifications for this pod)
   const [muted, setMuted] = useState(false);
@@ -406,6 +409,13 @@ export default function PodDetailScreen({ navigation, route }: Props) {
             {muteError ? <Text style={s.muteError}>{muteError}</Text> : null}
           </View>
         )}
+        {isMember && (
+          <TouchableOpacity accessibilityRole="button" style={s.settingRow} onPress={() => setBackgroundOpen(true)}>
+            <Ionicons name="color-palette-outline" size={20} color={colors.primary} />
+            <Text style={s.settingText}>Chat background</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.subtext} />
+          </TouchableOpacity>
+        )}
         <Text style={s.infoDescription}>{pod.description}</Text>
         {isMember && (
           <TouchableOpacity style={s.leaveBtn} onPress={handleLeave}>
@@ -461,6 +471,7 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           </View>
           <ChatPane
             room={room}
+            roomKey={podChatKey(podId)}
             uid={uid}
             placeholder="Message the pod"
             emptyText="No messages yet. Say hi to your pod!"
@@ -646,6 +657,11 @@ export default function PodDetailScreen({ navigation, route }: Props) {
           </View>
         </View>
       </Modal>
+      <ChatBackgroundPicker
+        visible={backgroundOpen}
+        onClose={() => setBackgroundOpen(false)}
+        room={{ key: podChatKey(podId), name: pod.name }}
+      />
       <ReportSheet
         target={reportTarget}
         onClose={() => setReportTarget(null)}
@@ -804,6 +820,8 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   muteLabel: { fontSize: 14, fontWeight: '700', color: c.text },
   muteHint: { fontSize: 12, color: c.subtext, marginTop: 2, lineHeight: 17 },
   muteError: { fontSize: 12, color: c.danger, marginTop: 8 },
+  settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, marginTop: 12, borderWidth: 1, borderColor: c.border, borderRadius: 12, paddingHorizontal: 16 },
+  settingText: { flex: 1, fontSize: 14, fontWeight: '700', color: c.text },
   leaveBtn: { marginTop: 32, borderWidth: 1.5, borderColor: c.danger, borderRadius: 6, paddingVertical: 14, alignItems: 'center' },
   leaveBtnText: { color: c.danger, fontWeight: '600', fontSize: 15 },
   editPodBtn: { marginTop: 12, borderWidth: 1.5, borderColor: c.primary, borderRadius: 6, paddingVertical: 14, alignItems: 'center' },

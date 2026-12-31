@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { AuthProvider } from './src/context/AuthContext';
+import { ChatBackgroundProvider } from './src/context/ChatBackgroundContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { FONT_ASSETS } from './src/constants/typography';
 import RootNavigator from './src/navigation/RootNavigator';
@@ -55,9 +56,11 @@ export default function App() {
     <SafeAreaProvider>
       <KeyboardProvider>
         <ThemeProvider>
-          <AuthProvider>
-            <AppContent />
-          </AuthProvider>
+          <ChatBackgroundProvider>
+            <AuthProvider>
+              <AppContent />
+            </AuthProvider>
+          </ChatBackgroundProvider>
         </ThemeProvider>
       </KeyboardProvider>
     </SafeAreaProvider>

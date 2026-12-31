@@ -1,4 +1,4 @@
-import { darkTheme, lightTheme, ThemeColors } from '../src/constants/colors';
+import { ChatBackgrounds, darkTheme, lightTheme, SenderColors, ThemeColors } from '../src/constants/colors';
 
 // WCAG 2.1 relative luminance and contrast ratio.
 const luminance = (hex: string) => {
@@ -35,12 +35,42 @@ describe.each([
     ['onStatus', 'danger'],
     ['onStatus', 'success'],
     ['tabBarInactive', 'tabBarBackground'],
+    ['onBubbleOwn', 'bubbleOwn'],
+    ['bubbleOwnMeta', 'bubbleOwn'],
+    ['text', 'bubbleOther'],
+    ['subtext', 'bubbleOther'],
     // Inline form errors and notes are text on the page.
     ['danger', 'background'],
     ['success', 'background'],
   ] as [keyof ThemeColors, keyof ThemeColors][])('%s on %s reaches 4.5:1', (fg, bg) => {
     expect(contrast(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+describe.each(['light', 'dark'] as const)('chat in %s mode', (mode) => {
+  const c = mode === 'light' ? lightTheme : darkTheme;
+
+  it('names are readable on a bubble', () => {
+    for (const color of SenderColors[mode]) {
+      expect(contrast(color, c.bubbleOther)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(ChatBackgrounds.map((b) => [b.name, b] as const))(
+    '%s: notes are readable, bubbles stand out and the pattern stays faint',
+    (_name, b) => {
+      expect(contrast(c.subtext, b[mode].color)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c.bubbleOther, b[mode].color)).toBeGreaterThanOrEqual(1.1);
+      expect(contrast(b[mode].pattern, b[mode].color)).toBeGreaterThan(1.08);
+      expect(contrast(b[mode].pattern, b[mode].color)).toBeLessThan(1.35);
+    },
+  );
+});
+
+it('initials are readable on every avatar color', () => {
+  for (const color of SenderColors.light) {
+    expect(contrast(lightTheme.white, color)).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 describe('dark theme', () => {
