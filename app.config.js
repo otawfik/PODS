@@ -30,6 +30,17 @@ export default {
       ],
       "expo-notifications",
       [
+        "expo-image-picker",
+        {
+          // Choosing a photo asks for nothing; only taking one does. Apple still
+          // wants both texts present because the library contains that code.
+          photosPermission:
+            "Pods uses the photos you choose for your profile, your pods and your chat backgrounds.",
+          cameraPermission: "Pods uses the camera when you take a profile photo or a pod banner.",
+          microphonePermission: false,
+        },
+      ],
+      [
         "expo-location",
         {
           // Foreground only: used to show "you are here" next to an

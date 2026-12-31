@@ -10,6 +10,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('../src/services/chatPhoto', () => ({ chatPhotoUri: (f: string) => f, deleteChatPhoto: jest.fn() }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('../src/utils/haptics', () => ({ play: jest.fn() }));
 
@@ -40,7 +41,7 @@ const onReport = jest.fn();
 const pane = (messages: Message[], over = {}) => (
   <ChatPane
     room={{ messages, state: 'ready', ...actions }}
-    uid="omar" placeholder="Message" emptyText="Say hi" onReport={onReport} {...over}
+    roomKey="pod:1" uid="omar" placeholder="Message" emptyText="Say hi" onReport={onReport} {...over}
   />
 );
 let sheet: jest.SpyInstance;

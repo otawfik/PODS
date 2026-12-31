@@ -14,6 +14,8 @@ import { getActivity } from '../../services/activities';
 import { activityChatKey, setActiveChat } from '../../services/notifications';
 import { countdown } from '../../utils/dates';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
+import ChatBackgroundPicker from '../../components/ChatBackgroundPicker';
+import PressableScale from '../../components/PressableScale';
 import ChatPane from '../../components/ChatPane';
 import { useChatRoom } from '../../hooks/useChatRoom';
 import { Text } from '../../components/Typography';
@@ -35,6 +37,7 @@ export default function ChatScreen({ navigation, route }: Props) {
   const [loadFailure, setLoadFailure] = useState<{ id: string; message: string } | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const needsLoad = !titleParam || !expiresAtParam;
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
   // Bumped after a block so the chat reloads without the blocked user's messages.
   const [reloadKey, setReloadKey] = useState(0);
@@ -147,11 +150,15 @@ export default function ChatScreen({ navigation, route }: Props) {
             {isExpired ? 'Chat locked' : `Temporary chat · ${timeLeft} remaining`}
           </Text>
         </View>
+        <PressableScale style={s.headerBtn} onPress={() => setBackgroundOpen(true)} accessibilityLabel="Chat background">
+          <Ionicons name="color-palette-outline" size={23} color={colors.text} />
+        </PressableScale>
       </View>
 
       <ChatPane
         key={activityId}
         room={room}
+        roomKey={activityChatKey(activityId)}
         uid={uid}
         placeholder="Message"
         emptyText="Be the first to say something!"
@@ -164,6 +171,11 @@ export default function ChatScreen({ navigation, route }: Props) {
         ) : undefined}
       />
 
+      <ChatBackgroundPicker
+        visible={backgroundOpen}
+        onClose={() => setBackgroundOpen(false)}
+        room={{ key: activityChatKey(activityId), name: activityTitle }}
+      />
       <ReportSheet
         target={reportTarget}
         onClose={() => setReportTarget(null)}
@@ -184,6 +196,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   retryBtn: { borderWidth: 1.5, borderColor: c.primary, borderRadius: 12, paddingHorizontal: 28, paddingVertical: 12 },
   retryBtnText: { color: c.primary, fontWeight: '700', fontSize: 15 },
   headerInfo: { flex: 1 },
+  headerBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontFamily: FONTS.display, fontSize: 16, fontWeight: '700', color: c.text },
   headerCountdown: { fontSize: 12, marginTop: 2 },
   expiredBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, borderTopWidth: 1, gap: 8 },

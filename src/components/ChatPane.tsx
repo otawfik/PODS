@@ -1,17 +1,23 @@
 import React, { ReactNode, useContext, useRef, useState } from 'react';
 import {
-  ActivityIndicator, StyleSheet, View, type ScrollViewInstance, type TextInputInstance,
+  ActivityIndicator,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+  type TextInputInstance,
 } from 'react-native';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
+import { useChatBackground } from '../context/ChatBackgroundContext';
 import { useTheme } from '../context/ThemeContext';
 import { ChatRoom } from '../hooks/useChatRoom';
 import { Message } from '../types';
 import { buildChatItems } from '../utils/chatLayout';
 import { chooseAction } from '../utils/chooseAction';
 import { play } from '../utils/haptics';
+import ChatBackdrop from './ChatBackdrop';
 import DaySeparator from './DaySeparator';
 import MessageBubble from './MessageBubble';
 import PressableScale from './PressableScale';
@@ -20,6 +26,8 @@ import { Text, TextInput } from './Typography';
 
 interface Props {
   room: ChatRoom;
+  /** Which chat this is, for its own background (podChatKey, activityChatKey). */
+  roomKey: string;
   uid: string;
   placeholder: string;
   emptyText: string;
@@ -36,8 +44,17 @@ interface Props {
  * there is nothing to virtualize, and an inverted FlatList can paint blank on
  * iOS 27 (facebook/react-native#59731).
  */
-export default function ChatPane({ room, uid, placeholder, emptyText, onReport, footer }: Props) {
+export default function ChatPane({
+  room,
+  roomKey,
+  uid,
+  placeholder,
+  emptyText,
+  onReport,
+  footer,
+}: Props) {
   const { colors } = useTheme();
+  const { lookFor } = useChatBackground();
   // The keyboard covers the tab bar, so the chat only moves by the difference.
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const [text, setText] = useState('');
@@ -108,6 +125,7 @@ export default function ChatPane({ room, uid, placeholder, emptyText, onReport, 
 
   return (
     <View style={styles.pane}>
+      <ChatBackdrop look={lookFor(roomKey)} />
       <View style={styles.list}>
         <KeyboardChatScrollView
           ref={listRef}
@@ -139,7 +157,9 @@ export default function ChatPane({ room, uid, placeholder, emptyText, onReport, 
                 isOwn={item.isOwn}
                 groupStart={item.groupStart}
                 groupEnd={item.groupEnd}
-                onPress={item.message.status === 'failed' ? () => openFailed(item.message) : undefined}
+                onPress={
+                  item.message.status === 'failed' ? () => openFailed(item.message) : undefined
+                }
                 onLongPress={item.message.status ? undefined : () => openActions(item.message)}
               />
             ),
@@ -150,7 +170,12 @@ export default function ChatPane({ room, uid, placeholder, emptyText, onReport, 
             {room.state === 'loading' ? (
               <ActivityIndicator color={colors.primary} />
             ) : (
-              <Text style={[styles.emptyText, { color: colors.subtext }]}>
+              <Text
+                style={[
+                  styles.emptyText,
+                  { color: colors.subtext, backgroundColor: colors.elevatedCard },
+                ]}
+              >
                 {room.state === 'error'
                   ? "Couldn't load messages. Check your connection."
                   : emptyText}
@@ -215,8 +240,21 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   // Short chats sit at the bottom, next to the text box.
   content: { flexGrow: 1, justifyContent: 'flex-end', paddingVertical: 8 },
-  empty: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  emptyText: { fontSize: 15, textAlign: 'center' },
+  empty: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 32,
+  },
+  // On a pill, so it stays readable over a photo.
+  emptyText: {
+    fontSize: 15,
+    textAlign: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
   jump: { position: 'absolute', right: 12, bottom: 12 },
   jumpButton: {
     minWidth: 44,

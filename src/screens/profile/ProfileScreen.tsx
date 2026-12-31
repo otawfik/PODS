@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { logoutUser, updateUserProfile } from '../../services/auth';
 import AvatarInitials from '../../components/AvatarInitials';
+import ChatBackgroundPicker from '../../components/ChatBackgroundPicker';
 import DeleteAccountModal from '../../components/DeleteAccountModal';
 import BlockedUsersSection from '../../components/BlockedUsersSection';
 import { INTEREST_SUGGESTIONS } from '../../constants/categories';
@@ -27,6 +28,7 @@ export default function ProfileScreen() {
   const [interests, setInterests] = useState<string[]>(userProfile?.interests ?? []);
   const [customInterest, setCustomInterest] = useState('');
   const [saving, setSaving] = useState(false);
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
 
   if (!userProfile) return null;
@@ -190,6 +192,17 @@ export default function ProfileScreen() {
           ))}
         </View>
 
+        {!editing && (
+          <View style={s.section}>
+            <Text style={s.sectionTitle}>Chats</Text>
+            <TouchableOpacity style={s.linkRow} accessibilityRole="button" onPress={() => setBackgroundOpen(true)}>
+              <Ionicons name="color-palette-outline" size={18} color={colors.subtext} />
+              <Text style={s.linkRowText}>Chat background</Text>
+              <Ionicons name="chevron-forward" size={16} color={colors.subtext} />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {!editing && <BlockedUsersSection />}
 
         {editing ? (
@@ -237,6 +250,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         )}
       </ScrollView>
+      <ChatBackgroundPicker visible={backgroundOpen} onClose={() => setBackgroundOpen(false)} />
       <DeleteAccountModal visible={deleteVisible} onClose={() => setDeleteVisible(false)} />
     </SafeAreaView>
   );

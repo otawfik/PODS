@@ -116,7 +116,9 @@ export default function MessageBubble({
           </View>
         </Pressable>
         {failed ? (
-          <Text style={[styles.failed, { color: colors.danger }]}>
+          <Text
+            style={[styles.failed, { color: colors.danger, backgroundColor: colors.background }]}
+          >
             {`${message.error ?? 'Not sent'} Tap for options.`}
           </Text>
         ) : null}
@@ -171,5 +173,13 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   time: { fontSize: 11 },
-  failed: { fontSize: 12, marginTop: 3, textAlign: 'right' },
+  failed: {
+    fontSize: 12,
+    marginTop: 3,
+    textAlign: 'right',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
 });

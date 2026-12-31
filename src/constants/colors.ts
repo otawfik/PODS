@@ -158,9 +158,9 @@ export interface ChatBackgroundColor {
 /** Built-in chat backgrounds. The first is the default; ids are saved on phones, so keep them. */
 export const ChatBackgrounds: ChatBackgroundColor[] = [
   { id: 'paper', name: 'Paper', light: { color: '#F0E8D9', pattern: '#E0D4BF' }, dark: { color: '#15120F', pattern: '#26201A' } },
-  { id: 'moss', name: 'Moss', light: { color: '#E1E8D8', pattern: '#CFDAC2' }, dark: { color: '#12170F', pattern: '#20291B' } },
-  { id: 'sky', name: 'Sky', light: { color: '#DCE7F0', pattern: '#C8D7E4' }, dark: { color: '#0F151B', pattern: '#1B252E' } },
-  { id: 'blush', name: 'Blush', light: { color: '#F5E1DA', pattern: '#E7CCC1' }, dark: { color: '#1B110E', pattern: '#2D1E19' } },
-  { id: 'lilac', name: 'Lilac', light: { color: '#E8E2F0', pattern: '#D7CDE4' }, dark: { color: '#16121C', pattern: '#251F2F' } },
-  { id: 'honey', name: 'Honey', light: { color: '#F5E6C4', pattern: '#E6D3A6' }, dark: { color: '#1A1509', pattern: '#2B2312' } },
+  { id: 'moss', name: 'Moss', light: { color: '#E1E8D8', pattern: '#CFDAC2' }, dark: { color: '#15200F', pattern: '#24321B' } },
+  { id: 'sky', name: 'Sky', light: { color: '#DCE7F0', pattern: '#C8D7E4' }, dark: { color: '#0D1B28', pattern: '#192A3A' } },
+  { id: 'blush', name: 'Blush', light: { color: '#F5E1DA', pattern: '#E7CCC1' }, dark: { color: '#291612', pattern: '#3A231D' } },
+  { id: 'lilac', name: 'Lilac', light: { color: '#E8E2F0', pattern: '#D7CDE4' }, dark: { color: '#1E162D', pattern: '#2D2340' } },
+  { id: 'honey', name: 'Honey', light: { color: '#F5E6C4', pattern: '#E6D3A6' }, dark: { color: '#261D08', pattern: '#372B10' } },
 ];
