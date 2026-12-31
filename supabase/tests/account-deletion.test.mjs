@@ -106,7 +106,8 @@ const count = async (t, sql, params) => (await t.one(sql, params)).c;
 async function referencesTo(t, uid) {
   const { rows: columns } = await t.db.query(
     `select table_name, column_name, udt_name from information_schema.columns
-      where table_schema = 'public' and udt_name in ('uuid', '_uuid')`,
+      where table_schema = 'public' and udt_name in ('uuid', '_uuid')
+      order by table_name, column_name`,
   );
   assert.ok(columns.length >= 15, 'expected to scan the uuid columns of every table');
   const found = [];
