@@ -79,6 +79,14 @@ export interface ActivityLocation {
   longitude: number;
 }
 
+/** A GIF from KLIPY. The link is theirs, stored and loaded as they gave it. */
+export interface Gif {
+  url: string;
+  width: number;
+  height: number;
+  slug: string;
+}
+
 export interface Message {
   messageId: string;
   activityId?: string;
@@ -87,6 +95,10 @@ export interface Message {
   senderName: string;
   message: string;
   timestamp: number;
+  /** User id to emoji, one each. */
+  reactions?: Record<string, string>;
+  /** Shown instead of the text. */
+  gif?: Gif;
   /** Your own message on its way out; unset once the server has it. */
   status?: 'sending' | 'failed';
   /** Why it failed. */

@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import MessageBubble from '../src/components/MessageBubble';
 import { Message } from '../src/types';
@@ -42,6 +43,31 @@ describe('MessageBubble', () => {
     await render(<MessageBubble message={message} isOwn={false} onLongPress={onLongPress} />);
     const bubble = screen.getByLabelText(/^Ana Lopez: Library at 7\?, /);
     fireEvent(bubble, 'longPress');
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws up to three emoji big, and anything else as text', async () => {
+    const { rerender } = await render(<MessageBubble message={{ ...message, message: '😂' }} isOwn />);
+    const size = (t: string) => StyleSheet.flatten(screen.getByText(t).props.style).fontSize;
+    expect(size('😂')).toBeGreaterThan(40);
+    await rerender(<MessageBubble message={{ ...message, message: '😂🔥☕' }} isOwn />);
+    expect(size('😂🔥☕')).toBeGreaterThan(36);
+    await rerender(<MessageBubble message={{ ...message, message: 'ha 😂' }} isOwn />);
+    expect(StyleSheet.flatten(screen.getByText(/^ha 😂/).props.style).fontSize).toBe(16);
+  });
+
+  it('lets VoiceOver heart a message or open its menu', async () => {
+    const onDoubleTap = jest.fn();
+    const onLongPress = jest.fn();
+    await render(
+      <MessageBubble message={message} isOwn={false} onDoubleTap={onDoubleTap} onLongPress={onLongPress} />,
+    );
+    const bubble = screen.getByLabelText(/^Ana Lopez: Library/);
+    const action = (actionName: string) =>
+      fireEvent(bubble, 'accessibilityAction', { nativeEvent: { actionName } });
+    await action('heart');
+    expect(onDoubleTap).toHaveBeenCalledTimes(1);
+    await action('activate');
     expect(onLongPress).toHaveBeenCalledTimes(1);
   });
 });

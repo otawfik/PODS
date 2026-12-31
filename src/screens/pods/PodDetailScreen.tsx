@@ -15,7 +15,7 @@ import {
 import { podChatKey, setActiveChat } from '../../services/notifications';
 import { getPodMemberEmails, getUserProfiles } from '../../services/auth';
 import { getActivitiesForPod, requestJoinActivity } from '../../services/activities';
-import { sendPodMessage, subscribeToPodMessages } from '../../services/chat';
+import { reactToMessage, sendPodMessage, subscribeToPodMessages } from '../../services/chat';
 import { BannerInk } from '../../constants/colors';
 import ActivityCard from '../../components/ActivityCard';
 import AvatarInitials from '../../components/AvatarInitials';
@@ -111,7 +111,8 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   const myName = userProfile?.displayName ?? '';
   const room = useChatRoom({
     subscribe: isMember ? subscribe : null,
-    send: (id, text) => sendPodMessage(podId, uid, myName, text, id),
+    send: (id, text, gif) => sendPodMessage(podId, uid, myName, text, id, gif),
+    react: reactToMessage,
     me: { uid, name: myName },
   });
 

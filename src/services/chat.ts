@@ -1,5 +1,5 @@
 import { supabase, check } from './supabase';
-import { Message } from '../types';
+import { Gif, Message } from '../types';
 
 // Chat lives in the `messages` table. Each row carries either activity_id
 // (activity group chat) or pod_id (pod group chat). Row Level Security
@@ -16,6 +16,11 @@ type MessageRow = {
   sender_name: string;
   message: string;
   created_at: string;
+  reactions?: Record<string, string> | null;
+  gif_url?: string | null;
+  gif_width?: number | null;
+  gif_height?: number | null;
+  gif_slug?: string | null;
 };
 
 function toMessage(row: MessageRow): Message {
@@ -27,8 +32,21 @@ function toMessage(row: MessageRow): Message {
     senderName: row.sender_name,
     message: row.message,
     timestamp: new Date(row.created_at).getTime(),
+    reactions: row.reactions ?? undefined,
+    gif:
+      row.gif_url && row.gif_width && row.gif_height && row.gif_slug
+        ? { url: row.gif_url, width: row.gif_width, height: row.gif_height, slug: row.gif_slug }
+        : undefined,
   };
 }
+
+/** What chat lists, notifications and older versions of the app show for a GIF. */
+export const GIF_TEXT = 'GIF';
+
+const gifColumns = (gif?: Gif) =>
+  gif
+    ? { gif_url: gif.url, gif_width: gif.width, gif_height: gif.height, gif_slug: gif.slug }
+    : {};
 
 type Room = { column: 'activity_id' | 'pod_id'; id: string };
 
@@ -81,6 +99,17 @@ function subscribeToRoom(
       },
       refresh,
     )
+    // Someone reacted.
+    .on(
+      'postgres_changes',
+      {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'messages',
+        filter: `${room.column}=eq.${room.id}`,
+      },
+      refresh,
+    )
     // Deletes can't be filtered server-side; refetching is cheap.
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, refresh)
     .subscribe((status) => {
@@ -107,6 +136,11 @@ async function insertMessage(row: Omit<MessageRow, 'created_at'>): Promise<void>
   if (error && error.code !== ALREADY_THERE) throw new Error(error.message);
 }
 
+/** React to a message, change your reaction, or (null) take it back. */
+export async function reactToMessage(messageId: string, emoji: string | null): Promise<void> {
+  check(await supabase.rpc('react_to_message', { p_message_id: messageId, p_emoji: emoji }));
+}
+
 // ---------- Activity chat ----------
 
 export async function sendMessage(
@@ -115,6 +149,7 @@ export async function sendMessage(
   senderName: string,
   message: string,
   id: string,
+  gif?: Gif,
 ): Promise<void> {
   await insertMessage({
     id,
@@ -123,6 +158,7 @@ export async function sendMessage(
     sender_id: senderId,
     sender_name: senderName,
     message,
+    ...gifColumns(gif),
   });
 }
 
@@ -142,6 +178,7 @@ export async function sendPodMessage(
   senderName: string,
   message: string,
   id: string,
+  gif?: Gif,
 ): Promise<void> {
   await insertMessage({
     id,
@@ -150,6 +187,7 @@ export async function sendPodMessage(
     sender_id: senderId,
     sender_name: senderName,
     message,
+    ...gifColumns(gif),
   });
 }
 
