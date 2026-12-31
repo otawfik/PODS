@@ -13,6 +13,23 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('../src/utils/haptics', () => ({ play: jest.fn() }));
 
+// The library's own mock, plus a handle so tests can see where the list scrolls.
+let mockEnd: jest.Mock = jest.fn();
+const mockScrollToEnd = (fn: jest.Mock) => {
+  mockEnd = fn;
+};
+jest.mock('react-native-keyboard-controller', () => {
+  const { forwardRef, useImperativeHandle, createElement } = jest.requireActual('react');
+  const { ScrollView } = jest.requireActual('react-native');
+  return {
+    ...jest.requireActual('react-native-keyboard-controller/jest'),
+    KeyboardChatScrollView: forwardRef((props: object, ref: unknown) => {
+      useImperativeHandle(ref, () => ({ scrollToEnd: (o: object) => mockEnd(o) }));
+      return createElement(ScrollView, props);
+    }),
+  };
+});
+
 const msg = (id: string, over: Partial<Message> = {}): Message => ({
   messageId: id, senderId: 'ana', senderName: 'Ana', message: id, timestamp: Date.now(), ...over,
 });
@@ -37,12 +54,40 @@ const choose = (label: string) => {
 };
 
 describe('ChatPane', () => {
-  it('draws from the bottom up, so the newest message stays by the text box', async () => {
+  it('reads top to bottom in a plain list (inverted ones can go blank on iOS 27)', async () => {
     await render(pane([msg('first'), msg('second')]));
     const list = screen.getByTestId('chat-list');
-    expect(list.props.inverted ?? list.props.isInvertedVirtualizedList).toBeTruthy();
+    expect(list.props.inverted ?? list.props.isInvertedVirtualizedList).toBeFalsy();
     const order = screen.getAllByLabelText(/^Ana: /).map((n) => n.props.accessibilityLabel.split(',')[0]);
-    expect(order).toEqual(['Ana: second', 'Ana: first']);
+    expect(order).toEqual(['Ana: first', 'Ana: second']);
+  });
+
+  describe('following the newest message', () => {
+    const scrollToEnd = jest.fn();
+    const grow = () => fireEvent(screen.getByTestId('chat-list'), 'contentSizeChange', 300, 900);
+    beforeEach(() => mockScrollToEnd(scrollToEnd));
+
+    it('opens at the newest message without gliding, then glides to later ones', async () => {
+      const { rerender } = await render(pane([msg('a')]));
+      await grow();
+      expect(scrollToEnd).toHaveBeenLastCalledWith({ animated: false });
+      await rerender(pane([msg('a'), msg('b')]));
+      await grow();
+      expect(scrollToEnd).toHaveBeenLastCalledWith({ animated: true });
+    });
+
+    it('leaves you where you are while you read older ones, unless you send', async () => {
+      const { rerender } = await render(pane([msg('a')]));
+      await grow();
+      await fireEvent(screen.getByTestId('chat-list'), 'endVisible', false);
+      scrollToEnd.mockClear();
+      await rerender(pane([msg('a'), msg('b')]));
+      await grow();
+      expect(scrollToEnd).not.toHaveBeenCalled();
+      await rerender(pane([msg('a'), msg('b'), mine('c')]));
+      await grow();
+      expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('empties the box the moment you send', async () => {
