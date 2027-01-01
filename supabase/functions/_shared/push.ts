@@ -21,7 +21,8 @@ export type NotificationType =
   | 'request_declined'
   | 'new_activity'
   | 'chat_message'
-  | 'report_filed';
+  | 'report_filed'
+  | 'plan_reminder';
 
 /** A row returned by public.claim_push_notifications. */
 export interface ClaimedNotification {
@@ -98,6 +99,7 @@ const KNOWN_TYPES: readonly NotificationType[] = [
   'new_activity',
   'chat_message',
   'report_filed',
+  'plan_reminder',
 ];
 
 /** For moderators. Kinds and reasons match public.reports. */
@@ -183,6 +185,19 @@ export function buildContent(
         ? truncate(text(n.payload, 'activityTitle', 'Activity chat'), MAX_TITLE)
         : pod;
       body = truncate(text(n.payload, 'preview', 'Sent a message'), MAX_PREVIEW);
+      break;
+    }
+    case 'plan_reminder': {
+      title = 'Starts in about an hour';
+      // Only the host's copy says how many are going.
+      const going = n.payload?.going;
+      if (typeof going !== 'number') {
+        body = `${activity}. Can't make it? Leave it in Pods so someone else gets your spot.`;
+      } else if (going === 0) {
+        body = `${activity}. Nobody has joined yet.`;
+      } else {
+        body = `${activity}. ${going === 1 ? '1 person is' : `${going} people are`} coming.`;
+      }
       break;
     }
     case 'report_filed': {
