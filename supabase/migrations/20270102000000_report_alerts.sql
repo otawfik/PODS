@@ -4,7 +4,8 @@
 -- The terms say reports are reviewed within 24 hours, but nobody was told that
 -- one had arrived. Now each new report queues one push for the moderators.
 -- It says what kind of thing was reported and why. Names and the reported
--- words stay out of it, because a push shows on a lock screen.
+-- words stay out of it, because a push shows on a lock screen. One person's
+-- reports send at most 5 alerts an hour.
 --
 -- Moderators are added by hand:
 --   insert into public.moderators (profile_id)
@@ -40,6 +41,13 @@ declare
   v_all uuid[] := array(select m.profile_id from public.moderators m);
   v_to uuid[];
 begin
+  -- So one person can't flood the moderators' phones. The report is saved.
+  if (select count(*) from public.reports r
+       where r.reporter_id = new.reporter_id
+         and r.created_at > now() - interval '1 hour') > 5 then
+    return null;
+  end if;
+
   -- Someone who is reported isn't told, unless nobody else would be.
   v_to := array(select m from unnest(v_all) as m where m is distinct from new.reported_user_id);
   if cardinality(v_to) = 0 then
