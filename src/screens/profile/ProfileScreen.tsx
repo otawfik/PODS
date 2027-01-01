@@ -129,6 +129,7 @@ export default function ProfileScreen({ navigation }: Props) {
           <Text style={s.sectionTitle}>About Pods</Text>
           {[
             { label: 'Help & support', icon: 'help-circle-outline' as const, url: LINKS.support },
+            { label: 'Remove a photo of me', icon: 'image-outline' as const, url: LINKS.removePhoto },
             { label: 'Privacy Policy', icon: 'shield-checkmark-outline' as const, url: LINKS.privacy },
             { label: 'Terms of Use', icon: 'document-text-outline' as const, url: LINKS.terms },
           ].map((item) => (
