@@ -64,7 +64,7 @@ semi = ImageFont.truetype(os.path.join(FONTS, "fraunces/600SemiBold/Fraunces_600
 inter = ImageFont.truetype(os.path.join(FONTS, "inter/600SemiBold/Inter_600SemiBold.ttf"), 28)
 d.text((370, 290), "Pods", font=black, fill=INK, anchor="ls")
 d.text((376, 362), "Campus study groups & hangouts", font=semi, fill=INK, anchor="ls")
-d.text((60, 490), "Starting at Boston University. Coming soon to the App Store.", font=inter, fill=SUB, anchor="ls")
+d.text((60, 490), "Starting at Boston University. Free on the App Store.", font=inter, fill=SUB, anchor="ls")
 d.text((60, H - 30), "podsapp.app", font=inter, fill=TERRA, anchor="ls")
 og.save(os.path.join(SITE, "assets/og.png"), optimize=True)
 print("wrote favicon.ico, apple-touch-icon.png, assets/logo.png, assets/logo-dark.png, assets/og.png")
