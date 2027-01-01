@@ -55,6 +55,13 @@ describe('linking config', () => {
     });
   });
 
+  it('hands a private pod its invite code', () => {
+    expect(resolve(`pod/${POD}?code=ABC234`)).toEqual({
+      names: ['Main', 'MyPods', 'PodDetail'],
+      params: { podId: POD, code: 'ABC234' },
+    });
+  });
+
   it("puts the tab's home screen under a linked screen, so Back works", () => {
     const state = getStateFromPath(`chat/${ACTIVITY}`, linking.config) as { routes: RouteNode[] };
     const stack = state.routes[0].state!.routes[0].state!;

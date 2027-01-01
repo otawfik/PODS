@@ -145,7 +145,8 @@ export type DiscoverStackParamList = {
   CreateActivity: { podId?: string };
   JoinRequests: { activityId: string; activityTitle: string };
   PodDiscovery: undefined;
-  PodDetail: { podId: string };
+  /** `code`: the invite code from a link to a private pod. */
+  PodDetail: { podId: string; code?: string };
   EditPod: { podId: string };
 };
 
@@ -153,7 +154,8 @@ export type PodsStackParamList = {
   MyPods: undefined;
   PodDiscovery: undefined;
   CreatePod: undefined;
-  PodDetail: { podId: string };
+  /** `code`: the invite code from a link to a private pod. */
+  PodDetail: { podId: string; code?: string };
   EditPod: { podId: string };
   CreateActivity: { podId?: string };
   ActivityDetail: { activityId: string };

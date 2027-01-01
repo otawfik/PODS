@@ -67,6 +67,9 @@ export default {
       // Permanent once the first build is uploaded to App Store Connect.
       bundleIdentifier: "app.podsapp.pods",
       appleTeamId: "QP42B9GY36",
+      // Share links (src/utils/share.ts) open the app. The other half is
+      // site/.well-known/apple-app-site-association.
+      associatedDomains: ["applinks:podsapp.app"],
       entitlements: {
         // Message notifications with the sender's photo (targets/notifications).
         "com.apple.developer.usernotifications.communication": true,
