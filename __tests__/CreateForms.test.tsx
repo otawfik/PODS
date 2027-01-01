@@ -12,6 +12,10 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('../src/utils/haptics', () => ({ success: jest.fn(), tap: jest.fn(), play: jest.fn() }));
 jest.mock('../src/components/LocationPicker', () => () => null);
+jest.mock('@react-native-community/datetimepicker', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: View, DateTimePickerAndroid: { open: jest.fn() } };
+});
 jest.mock('../src/services/pods', () => ({ createPod: jest.fn() }));
 jest.mock('../src/services/activities', () => ({ createActivity: jest.fn() }));
 jest.mock('../src/context/AuthContext', () => ({
@@ -81,5 +85,46 @@ describe('Create activity', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
     expect(await screen.findByRole('alert', { name: `Couldn't post your activity. ${OFFLINE}` })).toBeTruthy();
     expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  describe('when it happens', () => {
+    const NOW = new Date(2027, 0, 14, 16, 43);
+    const picker = () => screen.getByLabelText('Starts');
+    const pick = (date: Date) => fireEvent(picker(), 'valueChange', { nativeEvent: {} }, date);
+    const post = async () => {
+      await fireEvent.changeText(screen.getByLabelText('Activity Title'), 'Library grind');
+      await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
+    };
+    const posted = () => jest.mocked(createActivity).mock.calls[0][0];
+
+    beforeEach(async () => {
+      jest.useFakeTimers({ now: NOW, doNotFake: ['setTimeout', 'setImmediate', 'queueMicrotask', 'nextTick'] });
+      jest.mocked(createActivity).mockResolvedValue('a1');
+      await show('p1');
+    });
+    afterEach(() => jest.useRealTimers());
+
+    it('starts on a half hour, at least an hour from now', async () => {
+      expect(picker().props.value).toEqual(new Date(2027, 0, 14, 18, 0));
+      await post();
+      expect(posted().startTime).toBe(new Date(2027, 0, 14, 18, 0).toISOString());
+    });
+
+    it('posts the day and time that were picked, and ends after the duration', async () => {
+      await pick(new Date(2027, 0, 21, 19, 0));
+      await fireEvent.press(screen.getByLabelText('Increase Duration (hours)'));
+      expect(screen.getByText('Ends 10:00 PM')).toBeTruthy();
+      await post();
+      expect(posted().startTime).toBe(new Date(2027, 0, 21, 19, 0).toISOString());
+      expect(posted().expiresAt).toBe(new Date(2027, 0, 21, 22, 0).toISOString());
+    });
+
+    it('asks for another time if it passed while the form was open', async () => {
+      await pick(new Date(2027, 0, 14, 17, 0));
+      jest.setSystemTime(new Date(2027, 0, 14, 17, 20));
+      await post();
+      expect(screen.getByRole('alert', { name: 'That time has passed. Pick a later one.' })).toBeTruthy();
+      expect(createActivity).not.toHaveBeenCalled();
+    });
   });
 });
