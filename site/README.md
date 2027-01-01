@@ -8,6 +8,7 @@ Static pages the app stores require. No build step: the `site/` folder is upload
 | `terms/index.html` | https://podsapp.app/terms | Users agree to it at sign-up (App Store guideline 1.2); linked in the app |
 | `support/index.html` | https://podsapp.app/support | App Store Connect "Support URL"; linked in the app |
 | `delete-account/index.html` | https://podsapp.app/delete-account | Google Play "Delete account URL" (Data safety form) |
+| `remove-photo/index.html` | https://podsapp.app/remove-photo | How anyone, with or without an account, asks for an intimate image to be removed (US TAKE IT DOWN Act). What to do when a request comes in: [docs/photo-removal.md](../docs/photo-removal.md) |
 | `index.html` | https://podsapp.app | Landing page |
 | `plan/index.html`, `pod/index.html` | https://podsapp.app/plan/, /pod/ | What people without the app see when they open a shared link. `assets/share.js` fills in the details from our database (`share_preview`) |
 | `.well-known/apple-app-site-association` | same path | Lets iPhones open those links in the app |
