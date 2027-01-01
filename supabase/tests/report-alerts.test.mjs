@@ -50,6 +50,30 @@ test('reporting the same thing twice alerts once', async () => {
   assert.equal((await alerts()).length, 1);
 });
 
+test('one person reporting many things sends at most 5 alerts an hour, and every report is saved', async () => {
+  await moderators(omar);
+  const pods = [];
+  for (let i = 0; i < 7; i++) {
+    pods.push(
+      (await t.asUser(ben, () =>
+        t.one(`select public.create_pod($1, '', 'Social', 'public', null) as id`, [`Pod ${i}`]),
+      )).id,
+    );
+  }
+  const reportPod = (by, id) =>
+    t.asUser(by, () => t.db.query(`select public.report_content('pod', $1, 'spam', '')`, [id]));
+  for (const id of pods) await reportPod(ana, id);
+  assert.equal((await alerts()).length, 5);
+  assert.equal((await t.one('select count(*)::int as n from public.reports')).n, 7);
+
+  // Someone else's report still gets through, and so does hers an hour later.
+  await reportPod(cj, pods[0]);
+  assert.equal((await alerts()).length, 6);
+  await t.db.exec(`update public.reports set created_at = created_at - interval '61 minutes'`);
+  await report(ana, ben);
+  assert.equal((await alerts()).length, 7);
+});
+
 test('a moderator who is reported is left out, unless nobody else is there', async () => {
   await moderators(omar, cj);
   await report(ana, cj);
