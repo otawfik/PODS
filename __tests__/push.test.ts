@@ -83,6 +83,18 @@ describe('buildContent', () => {
     expect(report(null)).toMatchObject({ title: 'New report', body: expect.stringMatching(/something/) });
   });
 
+  it('reminds people about a plan, and tells the host who is coming', () => {
+    const remind = (payload: Record<string, unknown>) =>
+      buildContent(row({ type: 'plan_reminder', payload: { activityTitle: 'Library grind', ...payload } }));
+    expect(remind({})).toMatchObject({
+      title: 'Starts in about an hour',
+      body: '"Library grind". Can\'t make it? Leave it in Pods so someone else gets your spot.',
+    });
+    expect(remind({ going: 0 })?.body).toBe('"Library grind". Nobody has joined yet.');
+    expect(remind({ going: 1 })?.body).toBe('"Library grind". 1 person is coming.');
+    expect(remind({ going: 4 })?.body).toBe('"Library grind". 4 people are coming.');
+  });
+
   it('ignores unknown types', () => {
     expect(buildContent(row({ type: 'poke' }))).toBeNull();
   });
