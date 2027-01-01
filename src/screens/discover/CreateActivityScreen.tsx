@@ -18,6 +18,8 @@ import FieldError from '../../components/FieldError';
 import FormMessage from '../../components/FormMessage';
 import { friendlyError } from '../../utils/friendlyError';
 import { success } from '../../utils/haptics';
+import WhenPicker from '../../components/WhenPicker';
+import { addHours, defaultStart, timeLabel } from '../../utils/planTime';
 import CloseButton from '../../components/CloseButton';
 import { FONTS } from '../../constants/typography';
 
@@ -27,8 +29,6 @@ type Props = {
   route: RouteProp<AnyStackWithCreateActivity, 'CreateActivity'>;
 };
 
-function addHours(h: number) { return new Date(Date.now() + h * 3600000).toISOString(); }
-
 export default function CreateActivityScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const { userProfile } = useAuth();
@@ -37,7 +37,8 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
   const [category, setCategory] = useState<ActivityCategory>('Social');
   const [tags, setTags] = useState<string[]>([]);
   const [customTag, setCustomTag] = useState('');
-  const [startHours, setStartHours] = useState(1);
+  const [start, setStart] = useState(() => defaultStart());
+  const [startError, setStartError] = useState('');
   const [durationHours, setDurationHours] = useState(2);
   const [maxParticipants, setMaxParticipants] = useState(6);
   const [visibility, setVisibility] = useState<'pod' | 'university'>('pod');
@@ -55,7 +56,9 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
     const missingTitle = !title.trim();
     setTitleError(missingTitle ? 'Give your activity a title.' : '');
     setFormError(!missingTitle && !podId ? 'Open a pod first, then post an activity from there.' : '');
-    if (missingTitle || !podId) {
+    const passed = start.getTime() < Date.now();
+    setStartError(passed ? 'That time has passed. Pick a later one.' : '');
+    if (missingTitle || !podId || passed) {
       scrollRef.current?.scrollTo({ y: 0, animated: true });
       return;
     }
@@ -65,7 +68,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
       const pinned = location
         ? { ...location, name: location.name.trim() || location.address || 'Pinned location' }
         : null;
-      await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: addHours(startHours), expiresAt: addHours(startHours + durationHours), maxParticipants, visibility, autoApprove, hostId: userProfile.uid, location: pinned }, userProfile.uid);
+      await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: start.toISOString(), expiresAt: addHours(start, durationHours).toISOString(), maxParticipants, visibility, autoApprove, hostId: userProfile.uid, location: pinned }, userProfile.uid);
       void success();
       navigation.goBack();
     } catch (err: unknown) {
@@ -126,11 +129,14 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
             </View>
           </View>
 
+          <View style={s.field}>
+            <Text style={s.label}>Starts</Text>
+            <WhenPicker value={start} onChange={(date) => { setStart(date); setStartError(''); }} />
+            <FieldError message={startError} />
+          </View>
+
           {[
-            // The hint is meant to move with the clock, so reading it during render is intended.
-            // eslint-disable-next-line react-hooks/purity
-            { label: 'Starts in (hours from now)', val: startHours, set: setStartHours, min: 0, hint: new Date(Date.now() + startHours * 3600000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
-            { label: 'Duration (hours)', val: durationHours, set: setDurationHours, min: 1 },
+            { label: 'Duration (hours)', val: durationHours, set: setDurationHours, min: 1, hint: `Ends ${timeLabel(addHours(start, durationHours))}` },
             { label: `Max Participants: ${maxParticipants}`, val: maxParticipants, set: setMaxParticipants, min: 2, max: 20 },
           ].map(({ label, val, set, min, max, hint }) => (
             <View key={label} style={s.field}>
@@ -139,7 +145,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
                 <TouchableOpacity accessibilityRole="button" style={s.stepBtn} onPress={() => set(Math.max(min, val - 1))} accessibilityLabel={`Decrease ${label}`}>
                   <Ionicons name="remove" size={20} color={colors.primary} />
                 </TouchableOpacity>
-                <Text style={s.stepValue}>{val}{label.includes('hours') || label.includes('Starts') ? 'h' : ''}</Text>
+                <Text style={s.stepValue}>{val}{label.includes('hours') ? 'h' : ''}</Text>
                 <TouchableOpacity accessibilityRole="button" style={s.stepBtn} onPress={() => set(max ? Math.min(max, val + 1) : val + 1)} accessibilityLabel={`Increase ${label}`}>
                   <Ionicons name="add" size={20} color={colors.primary} />
                 </TouchableOpacity>
