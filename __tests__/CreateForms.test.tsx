@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import CreatePodScreen from '../src/screens/pods/CreatePodScreen';
 import CreateActivityScreen from '../src/screens/discover/CreateActivityScreen';
 import { createPod } from '../src/services/pods';
-import { createActivity } from '../src/services/activities';
+import { createActivity, setActivityRepeat } from '../src/services/activities';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -17,7 +17,7 @@ jest.mock('@react-native-community/datetimepicker', () => {
   return { __esModule: true, default: View, DateTimePickerAndroid: { open: jest.fn() } };
 });
 jest.mock('../src/services/pods', () => ({ createPod: jest.fn() }));
-jest.mock('../src/services/activities', () => ({ createActivity: jest.fn() }));
+jest.mock('../src/services/activities', () => ({ createActivity: jest.fn(), setActivityRepeat: jest.fn() }));
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({ userProfile: { uid: 'me', displayName: 'Me' }, refreshProfile: jest.fn() }),
 }));
@@ -85,6 +85,38 @@ describe('Create activity', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
     expect(await screen.findByRole('alert', { name: `Couldn't post your activity. ${OFFLINE}` })).toBeTruthy();
     expect(alertSpy).not.toHaveBeenCalled();
+  });
+
+  describe('repeating', () => {
+    const post = async () => {
+      await show('p1');
+      await fireEvent.changeText(screen.getByLabelText('Activity Title'), 'Sunday 5k');
+      await fireEvent(screen.getByLabelText('Repeat every week'), 'valueChange', true);
+      await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
+    };
+    beforeEach(() => jest.mocked(createActivity).mockResolvedValue('a1'));
+
+    it('posts once by default', async () => {
+      await show('p1');
+      await fireEvent.changeText(screen.getByLabelText('Activity Title'), 'Sunday 5k');
+      await fireEvent.press(screen.getByRole('button', { name: 'Post' }));
+      expect(createActivity).toHaveBeenCalled();
+      expect(setActivityRepeat).not.toHaveBeenCalled();
+    });
+
+    it('repeats every week when switched on', async () => {
+      await post();
+      expect(setActivityRepeat).toHaveBeenCalledWith('a1', true);
+      expect(navigation.goBack).toHaveBeenCalled();
+    });
+
+    it('never posts twice when only the repeat fails: it says where to turn it on', async () => {
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      jest.mocked(setActivityRepeat).mockRejectedValueOnce(new Error('Network request failed'));
+      await post();
+      expect(navigation.goBack).toHaveBeenCalled();
+      expect(alertSpy).toHaveBeenCalledWith('Posted, but not repeating yet', expect.stringMatching(/Open the activity/));
+    });
   });
 
   describe('when it happens', () => {

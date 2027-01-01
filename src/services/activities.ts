@@ -27,6 +27,7 @@ type ActivityRow = {
   location_address: string | null;
   location_lat: number | null;
   location_lng: number | null;
+  repeat_time_zone?: string | null;
 };
 
 function toLocation(row: ActivityRow): ActivityLocation | null {
@@ -59,6 +60,7 @@ function toActivity(row: ActivityRow): Activity {
     university: row.university,
     autoApprove: row.auto_approve,
     location: toLocation(row),
+    repeatsWeekly: !!row.repeat_time_zone,
   };
 }
 
@@ -66,7 +68,7 @@ const byStartTime = (a: Activity, b: Activity) =>
   new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
 
 export async function createActivity(
-  data: Omit<Activity, 'activityId' | 'currentParticipants' | 'participants' | 'pendingRequests' | 'status' | 'university'>,
+  data: Omit<Activity, 'activityId' | 'repeatsWeekly' | 'currentParticipants' | 'participants' | 'pendingRequests' | 'status' | 'university'>,
   _userId: string
 ): Promise<string> {
   // The server checks pod membership, stamps the host's university and
@@ -94,6 +96,16 @@ export async function createActivity(
   // request), not on the welcome screen.
   askForPushAfterAction();
   return id as string;
+}
+
+/** Host only. The phone's time zone keeps "7 pm" at 7 pm when the clocks change. */
+export async function setActivityRepeat(activityId: string, weekly: boolean): Promise<void> {
+  check(
+    await supabase.rpc('set_activity_repeat', {
+      p_activity_id: activityId,
+      p_time_zone: weekly ? Intl.DateTimeFormat().resolvedOptions().timeZone : null,
+    }),
+  );
 }
 
 export async function getActivity(activityId: string): Promise<Activity | null> {

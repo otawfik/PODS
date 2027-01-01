@@ -22,6 +22,7 @@ import { sharePlan } from '../../utils/share';
 import BackButton from '../../components/BackButton';
 import FieldError from '../../components/FieldError';
 import PressableScale from '../../components/PressableScale';
+import RepeatSwitch from '../../components/RepeatSwitch';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithActivityDetail = {
@@ -117,7 +118,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
   };
 
   const handleDelete = () => {
-    Alert.alert('Delete Activity', `Delete "${activity?.title}" and its chat? This cannot be undone.`, [
+    Alert.alert('Delete Activity', `Delete "${activity.title}" and its chat? This cannot be undone.${activity.repeatsWeekly ? ' It won’t come back next week.' : ''}`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -204,6 +205,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
             { label: 'Expires', value: new Date(activity.expiresAt).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) },
             { label: 'Spots', value: `${activity.currentParticipants} / ${activity.maxParticipants}` },
             { label: 'Visibility', value: activity.visibility === 'pod' ? 'Pod Members Only' : 'University-Wide' },
+            ...(activity.repeatsWeekly ? [{ label: 'Repeats', value: 'Every week' }] : []),
           ].map((item) => (
             <View key={item.label} style={s.infoItem}>
               <Text style={s.infoLabel}>{item.label}</Text>
@@ -211,6 +213,14 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
             </View>
           ))}
         </View>
+
+        {isHost && !isExpired ? (
+          <RepeatSwitch
+            activityId={activityId}
+            value={!!activity.repeatsWeekly}
+            onChange={(repeatsWeekly) => setActivity((a) => a && { ...a, repeatsWeekly })}
+          />
+        ) : null}
 
         {activity.location && (
           <View style={s.section}>

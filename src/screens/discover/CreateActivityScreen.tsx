@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
-  View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
+  Alert, View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Switch, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -10,7 +10,7 @@ import { ActivityCategory, ActivityLocation } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
 import { ACTIVITY_CATEGORIES, PREDEFINED_TAGS } from '../../constants/categories';
 import { useAuth } from '../../context/AuthContext';
-import { createActivity } from '../../services/activities';
+import { createActivity, setActivityRepeat } from '../../services/activities';
 import CategoryChip from '../../components/CategoryChip';
 import LocationPicker from '../../components/LocationPicker';
 import { Text, TextInput } from '../../components/Typography';
@@ -38,6 +38,7 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
   const [tags, setTags] = useState<string[]>([]);
   const [customTag, setCustomTag] = useState('');
   const [start, setStart] = useState(() => defaultStart());
+  const [repeats, setRepeats] = useState(false);
   const [startError, setStartError] = useState('');
   const [durationHours, setDurationHours] = useState(2);
   const [maxParticipants, setMaxParticipants] = useState(6);
@@ -68,7 +69,16 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
       const pinned = location
         ? { ...location, name: location.name.trim() || location.address || 'Pinned location' }
         : null;
-      await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: start.toISOString(), expiresAt: addHours(start, durationHours).toISOString(), maxParticipants, visibility, autoApprove, hostId: userProfile.uid, location: pinned }, userProfile.uid);
+      const activityId = await createActivity({ podId, hostName: userProfile.displayName, title: title.trim(), category, tags, startTime: start.toISOString(), expiresAt: addHours(start, durationHours).toISOString(), maxParticipants, visibility, autoApprove, hostId: userProfile.uid, location: pinned }, userProfile.uid);
+      if (repeats) {
+        try {
+          await setActivityRepeat(activityId, true);
+        } catch (err: unknown) {
+          // It's posted, so the form must not offer to post it again.
+          console.warn('Could not set the activity to repeat', err);
+          Alert.alert('Posted, but not repeating yet', 'Open the activity and turn on “Repeat every week” there.');
+        }
+      }
       void success();
       navigation.goBack();
     } catch (err: unknown) {
@@ -133,6 +143,14 @@ export default function CreateActivityScreen({ navigation, route }: Props) {
             <Text style={s.label}>Starts</Text>
             <WhenPicker value={start} onChange={(date) => { setStart(date); setStartError(''); }} />
             <FieldError message={startError} />
+          </View>
+
+          <View style={[s.switchRow, s.field]}>
+            <View style={s.switchInfo}>
+              <Text style={s.switchLabel}>Repeat every week</Text>
+              <Text style={s.switchSub}>When this one ends, next week’s is posted for you</Text>
+            </View>
+            <Switch value={repeats} onValueChange={setRepeats} trackColor={{ true: colors.primary }} accessibilityLabel="Repeat every week" />
           </View>
 
           {[

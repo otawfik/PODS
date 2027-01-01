@@ -26,6 +26,7 @@ jest.mock('../src/services/activities', () => ({
   requestJoinActivity: jest.fn(),
   leaveActivity: jest.fn(),
   deleteActivity: jest.fn(),
+  setActivityRepeat: jest.fn(),
 }));
 jest.mock('../src/services/auth', () => ({
   getUserProfiles: jest.fn(async (ids: string[]) =>
@@ -78,7 +79,9 @@ const open = async (first: Activity) => {
 };
 
 beforeEach(() => {
-  jest.resetAllMocks();
+  jest.clearAllMocks();
+  // Not resetAllMocks: that also empties React Native's own Switch mock.
+  Object.values(api).forEach((fn) => jest.isMockFunction(fn) && fn.mockReset());
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   jest
     .mocked(jest.requireMock('../src/services/auth').getUserProfiles)
@@ -193,4 +196,42 @@ it('keeps the back arrow on the left instead of stretching across the header', a
     />,
   );
   expect(await screen.findByLabelText('Back')).toHaveStyle({ alignSelf: 'flex-start' });
+});
+
+describe('weekly plans', () => {
+  const mine = { hostId: ME, participants: [ME] };
+
+  it('tells everyone it repeats, and only the host can change it', async () => {
+    await open(activity({ repeatsWeekly: true }));
+    expect(screen.getByText('Every week')).toBeTruthy();
+    expect(screen.queryByLabelText('Repeat every week')).toBeNull();
+  });
+
+  it('says nothing about repeating for a one-off', async () => {
+    await open(activity());
+    expect(screen.queryByText('Every week')).toBeNull();
+  });
+
+  it('lets the host switch it on', async () => {
+    await open(activity(mine));
+    api.setActivityRepeat.mockResolvedValue();
+    await fireEvent(screen.getByLabelText('Repeat every week'), 'valueChange', true);
+    expect(api.setActivityRepeat).toHaveBeenCalledWith('a1', true);
+    expect(screen.getByLabelText('Repeat every week').props.value).toBe(true);
+  });
+
+  it('switches back and says so if it could not be saved', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await open(activity({ ...mine, repeatsWeekly: true }));
+    api.setActivityRepeat.mockRejectedValue(new Error('offline'));
+    await fireEvent(screen.getByLabelText('Repeat every week'), 'valueChange', false);
+    expect(await screen.findByText('Couldn’t save that. Please try again.')).toBeTruthy();
+    expect(screen.getByLabelText('Repeat every week').props.value).toBe(true);
+  });
+
+  it('warns the host that deleting it ends the series', async () => {
+    await open(activity({ ...mine, repeatsWeekly: true }));
+    await fireEvent.press(screen.getByText('Delete Activity'));
+    expect(Alert.alert).toHaveBeenCalledWith('Delete Activity', expect.stringMatching(/won’t come back next week/), expect.anything());
+  });
 });

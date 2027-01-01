@@ -65,6 +65,8 @@ export interface Activity {
   /** Creator's university — powers university-wide discovery. */
   university: string;
   autoApprove: boolean;
+  /** Next week's is posted when this one ends. */
+  repeatsWeekly?: boolean;
   /** Where the activity happens, if the host added a place. */
   location?: ActivityLocation | null;
 }
