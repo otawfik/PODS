@@ -125,16 +125,15 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .hero .dek { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.55; color: var(--sub); max-width: 34em; margin: 0 0 32px; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
-.soon {
+.store {
   display: inline-flex; align-items: center; gap: 12px;
-  color: var(--accent); border: 4px double var(--accent);
-  padding: 10px 20px 10px 14px; border-radius: 6px; margin: 0 4px;
-  max-width: calc(100% - 8px); rotate: -1.5deg;
+  background: var(--accent); color: var(--on-accent); text-decoration: none;
+  padding: 12px 22px 12px 16px; border-radius: 12px; max-width: 100%;
 }
-.soon svg { width: 26px; height: 26px; flex: none; }
-@media (max-width: 399px) { .soon svg { display: none; } .soon { padding-left: 18px; } }
-.soon span { display: block; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--sub); }
-.soon strong { display: block; color: var(--text); font-family: var(--display); font-weight: 600; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.2; }
+.store:hover { filter: brightness(1.08); }
+.store svg { width: 26px; height: 26px; flex: none; }
+.store span { display: block; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.store strong { display: block; font-family: var(--display); font-weight: 600; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.2; }
 .cta-link, .more-link a { display: inline-block; padding: 12px 0; font-weight: 700; }
 .fineprint { font-size: 15px; color: var(--sub); margin: 20px 0 0; }
 
@@ -332,7 +331,7 @@ a:hover { text-decoration-thickness: 2px; }
 .launch { padding: 96px var(--gutter) 104px; display: grid; gap: 28px; justify-items: start; }
 .launch h2 { font-size: clamp(44px, 9vw, 104px); line-height: 0.95; max-width: 11em; }
 .launch .byline { font-family: var(--display); font-style: italic; font-weight: 600; font-size: 19px; color: var(--accent); margin-top: -12px; }
-.launch p:not(.soon):not(.byline) { font-size: 19px; color: var(--sub); margin: 0; max-width: 34em; }
+.launch p:not(.byline) { font-size: 19px; color: var(--sub); margin: 0; max-width: 34em; }
 
 /* ---------- Footer ---------- */
 .site-footer { padding: 0 0 48px; font-size: 15px; color: var(--sub); }
