@@ -71,6 +71,20 @@ SAFETY
 Pods has no ads and doesn't track you. It's for students 18 and older, starting at Boston University.
 ```
 
+**What's New (version 1.0.1) (293/4000)**
+
+```text
+Texting got a big upgrade.
+
+• Smoother chats that move with your keyboard
+• Reactions: double tap to heart, or hold for more
+• GIFs, and big emoji
+• Pick a chat background, or use your own photo
+• Add a profile photo, pronouns and class year
+• Give your pod its own banner
+• A warmer dark mode
+```
+
 **What's New (version 1.0) (96/4000)**
 
 ```
@@ -103,20 +117,22 @@ Apple's age-rating questions changed in 2025, so check the exact wording in App 
 
 **Tracking: No.** No ads, no third-party analytics, no advertising ID.
 
-Data collected, all **linked to the user**. Used for **App Functionality**; Other User Content is also used for **Product Personalization** (interests, major and bio rank the pod suggestions):
+Data collected, all **linked to the user** unless noted. Used for **App Functionality**; Other User Content is also used for **Product Personalization** (interests, major and bio rank the pod suggestions):
 
 | Apple category | What Pods collects |
 |---|---|
 | Contact Info > Email Address | School email for sign-in and verification codes |
 | Contact Info > Name | Display name |
-| User Content > Other User Content | Pods, activities, bio, major, interests, reports |
+| User Content > Photos or Videos | Profile photos and pod banners a student adds (from 1.0.1) |
+| User Content > Other User Content | Pods, activities, bio, pronouns, major, class year, interests, reactions, reports |
 | User Content > Emails or Text Messages | Pod and activity chat messages |
 | User Content > Customer Support | Emails to support@podsapp.app |
 | Location > Precise Location | Only when a host taps "Use my location" to pin an activity |
+| Search History | GIF searches, which go to KLIPY (from 1.0.1). **Not linked** to the user |
 | Identifiers > User ID | Account ID |
 | Identifiers > Device ID | Push token, only if the student allows notifications |
 
-**Not collected:** contacts, photos, browsing or search history, health, financial info, diagnostics, usage analytics, device ID for ads. Location for "Show my location" stays on the phone, so it isn't "collected" in Apple's sense. Re-check this table if you add analytics, crash reporting or an outside AI service.
+**Not collected:** contacts, the photo library, chat background photos (they stay on the phone), browsing history, health, financial info, diagnostics, usage analytics, device ID for ads. Location for "Show my location" stays on the phone, so it isn't "collected" in Apple's sense. Re-check this table if you add analytics, crash reporting or an outside AI service.
 
 ## App Review information
 

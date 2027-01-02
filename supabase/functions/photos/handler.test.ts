@@ -75,6 +75,7 @@ function install(world: World): () => void {
     assert.equal(req.headers.get('apikey') ?? req.headers.get('authorization'), 'service-key');
     if (url.pathname.startsWith('/rest/v1/rpc/')) {
       const name = url.pathname.split('/').pop()!;
+      if (name === 'next_photo_removals') return reply(world.queue);
       world.steps.push(name);
       const problem =
         name === 'begin_photo_upload'
@@ -101,7 +102,6 @@ function install(world: World): () => void {
       world.removed.push(...prefixes.map((p: string) => `${bucket}/${p}`));
       return reply([]);
     }
-    if (at === 'GET /rest/v1/photo_removals') return reply(world.queue);
     if (at === 'DELETE /rest/v1/photo_removals') {
       world.steps.push(`clear ${url.searchParams.get('id')}`);
       return new Response(null, { status: 204 });
@@ -126,8 +126,8 @@ async function call(
   Deno.env.set('SUPABASE_ANON_KEY', 'anon-key');
   Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'service-key');
   Deno.env.set('PUSH_WEBHOOK_SECRET', 'push-secret');
-  if (key) Deno.env.set('ANTHROPIC_API_KEY', key);
-  else Deno.env.delete('ANTHROPIC_API_KEY');
+  if (key) Deno.env.set('PHOTO_CHECK_API_KEY', key);
+  else Deno.env.delete('PHOTO_CHECK_API_KEY');
   const restore = install(world);
   try {
     const res = await handler(

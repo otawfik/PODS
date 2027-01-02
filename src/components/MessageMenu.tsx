@@ -21,7 +21,8 @@ interface Props {
   uid: string;
   /** What can be done with a message, besides reacting. */
   actionsFor: (message: Message) => MenuAction[];
-  onReact: (emoji: string | null) => void;
+  /** Leave out where reacting isn't possible. */
+  onReact?: (emoji: string | null) => void;
   onClose: () => void;
 }
 
@@ -56,10 +57,13 @@ export default function MessageMenu({ message, uid, actionsFor, onReact, onClose
           mine={shown.reactions?.[uid]}
           own={shown.senderId === uid}
           actions={actionsFor(shown).map((a) => ({ ...a, onPress: () => closeThen(a.onPress) }))}
-          onReact={(emoji) => {
-            onReact(emoji);
-            onClose();
-          }}
+          onReact={
+            onReact &&
+            ((emoji) => {
+              onReact(emoji);
+              onClose();
+            })
+          }
         />
       ) : null}
     </BottomSheet>
@@ -71,7 +75,7 @@ interface MenuProps {
   mine?: string;
   own: boolean;
   actions: MenuAction[];
-  onReact: (emoji: string | null) => void;
+  onReact?: (emoji: string | null) => void;
 }
 
 function Menu({ message, mine, own, actions, onReact }: MenuProps) {
@@ -82,7 +86,7 @@ function Menu({ message, mine, own, actions, onReact }: MenuProps) {
     <PressableScale
       key={emoji}
       haptic="tap"
-      onPress={() => onReact(emoji === mine ? null : emoji)}
+      onPress={() => onReact?.(emoji === mine ? null : emoji)}
       accessibilityLabel={emoji === mine ? `Remove ${emoji}` : `React with ${emoji}`}
       accessibilityState={{ selected: emoji === mine }}
       style={[styles.reaction, emoji === mine && { backgroundColor: colors.mutedSurface }]}
@@ -98,7 +102,7 @@ function Menu({ message, mine, own, actions, onReact }: MenuProps) {
       <Text style={[styles.preview, { color: colors.subtext }]} numberOfLines={1}>
         {`${own ? 'You' : message.senderName}: ${message.message}`}
       </Text>
-      {all ? (
+      {!onReact ? null : all ? (
         <ScrollView style={styles.all} contentContainerStyle={styles.grid}>
           {REACTIONS.map(reaction)}
         </ScrollView>

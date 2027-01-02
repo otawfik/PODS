@@ -49,9 +49,15 @@ const mine = (id: string, over: Partial<Message> = {}) => msg(id, { senderId: 'o
 
 const actions = { send: jest.fn(), retry: jest.fn(), discard: jest.fn(), react: jest.fn() };
 const onReport = jest.fn();
-const pane = (messages: Message[], over = {}) => (
-  <ChatPane
-    room={{ messages, state: 'ready', ...actions }}
+type PaneProps = React.ComponentProps<typeof ChatPane>;
+/** The screen around the chat: it owns the room, half-typed message included. */
+function Screen({ open = true, ...props }: PaneProps & { open?: boolean }) {
+  const [draft, setDraft] = React.useState('');
+  return open ? <ChatPane {...props} room={{ ...props.room, draft, setDraft }} /> : null;
+}
+const pane = (messages: Message[], over: Partial<PaneProps> & { open?: boolean } = {}) => (
+  <Screen
+    room={{ messages, state: 'ready', draft: '', setDraft: () => {}, ...actions }}
     roomKey="pod:1" uid="omar" placeholder="Message" emptyText="Say hi" onReport={onReport} {...over}
   />
 );
@@ -119,6 +125,25 @@ describe('ChatPane', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Send message' }));
     expect(actions.send).toHaveBeenCalledWith('on my way');
     expect(screen.getByPlaceholderText('Message').props.value).toBe('');
+  });
+
+  it('keeps a half-typed message while you look at the pod page', async () => {
+    const { rerender } = await render(pane([]));
+    await fireEvent.changeText(screen.getByPlaceholderText('Message'), 'Meet at the');
+    await rerender(pane([], { open: false }));
+    await rerender(pane([]));
+    expect(screen.getByPlaceholderText('Message').props.value).toBe('Meet at the');
+  });
+
+  it('takes no reactions once the chat is locked, but still copies and reports', async () => {
+    await render(pane([msg('hello')], { footer: <></> }));
+    const bubble = () => screen.getByLabelText(/^Ana: hello/);
+    await fireEvent.press(bubble());
+    await fireEvent.press(bubble());
+    expect(actions.react).not.toHaveBeenCalled();
+    await fireEvent(bubble(), 'longPress');
+    expect(screen.queryByRole('button', { name: /React with/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Report' })).toBeTruthy();
   });
 
   describe('holding a message', () => {
@@ -195,6 +220,16 @@ describe('ChatPane', () => {
     expect(actions.react).toHaveBeenCalledWith('hello', null);
   });
 
+  it('does not reopen the reactions sheet by itself', async () => {
+    const { rerender } = await render(pane([msg('hello', { reactions: { ana: '😂' } })]));
+    await fireEvent.press(screen.getByRole('button', { name: /from 1 person/ }));
+    await rerender(pane([msg('hello', { reactions: {} })]));
+    expect(screen.getByText('No reactions left')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    await rerender(pane([msg('hello', { reactions: { ana: '🔥' } })]));
+    expect(screen.queryByText('Reactions')).toBeNull();
+  });
+
   describe('GIFs', () => {
     const result = {
       url: 'https://static.klipy.com/md.webp', preview: 'https://static.klipy.com/sm.webp',
@@ -249,7 +284,7 @@ describe('ChatPane', () => {
   });
 
   it('shows the empty note only once the chat has loaded', async () => {
-    const { rerender } = await render(pane([], { room: { messages: [], state: 'loading', ...actions } }));
+    const { rerender } = await render(pane([], { room: { messages: [], state: 'loading', draft: '', setDraft: () => {}, ...actions } }));
     expect(screen.queryByText('Say hi')).toBeNull();
     await rerender(pane([]));
     expect(screen.getByText('Say hi')).toBeTruthy();

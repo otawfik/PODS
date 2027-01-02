@@ -62,9 +62,11 @@ export default function ChatPane({
 }: Props) {
   const { colors } = useTheme();
   const { lookFor } = useChatBackground();
+  const { draft: text, setDraft: setText } = room;
+  // No text box means the chat is closed to this person, reactions included.
+  const locked = Boolean(footer);
   // The keyboard covers the tab bar, so the chat only moves by the difference.
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
-  const [text, setText] = useState('');
   const [atEnd, setAtEnd] = useState(true);
   const [unseen, setUnseen] = useState(0);
   const [gifsOpen, setGifsOpen] = useState(false);
@@ -207,7 +209,9 @@ export default function ChatPane({
                 }
                 uid={uid}
                 onLongPress={item.message.status ? undefined : () => openMenu(item.message)}
-                onDoubleTap={item.message.status ? undefined : () => toggleHeart(item.message)}
+                onDoubleTap={
+                  item.message.status || locked ? undefined : () => toggleHeart(item.message)
+                }
                 onReactionsPress={() => setListedId(item.message.messageId)}
               />
             ),
@@ -296,13 +300,13 @@ export default function ChatPane({
         message={held}
         uid={uid}
         actionsFor={actionsFor}
-        onReact={(emoji) => held && room.react(held.messageId, emoji)}
+        onReact={locked ? undefined : (emoji) => held && room.react(held.messageId, emoji)}
         onClose={() => setHeldId(null)}
       />
       <ReactionList
         message={find(listedId)}
         uid={uid}
-        onRemoveMine={() => listedId && room.react(listedId, null)}
+        onRemoveMine={locked ? undefined : () => listedId && room.react(listedId, null)}
         onClose={() => setListedId(null)}
       />
       <GifPicker

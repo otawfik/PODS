@@ -8,6 +8,9 @@ export interface ChatRoom {
   /** Oldest first: what the server has, then your messages still on their way. */
   messages: Message[];
   state: 'loading' | 'ready' | 'error';
+  /** What's typed but not sent. Lives here so it outlasts the chat's own view. */
+  draft: string;
+  setDraft: (text: string) => void;
   send: (text: string, gif?: Gif) => void;
   /** Your reaction to a message; null takes it back. */
   react: (messageId: string, emoji: string | null) => void;
@@ -35,6 +38,7 @@ interface Options {
 export function useChatRoom({ subscribe, send, react, me }: Options): ChatRoom {
   const [server, setServer] = useState<Message[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [draft, setDraft] = useState('');
   const [outbox, setOutbox] = useState<Message[]>([]);
   // One at a time, so messages sent in quick succession arrive in order.
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -113,6 +117,8 @@ export function useChatRoom({ subscribe, send, react, me }: Options): ChatRoom {
   return {
     messages: [...shown, ...outbox],
     state: server ? 'ready' : failed ? 'error' : 'loading',
+    draft,
+    setDraft,
     react: handleReact,
     send: (text, gif) => {
       const id = uuid();
