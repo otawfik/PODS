@@ -52,6 +52,8 @@ export default {
           motionUsagePermission: false,
         },
       ],
+      // Builds everything in targets/ into the iPhone app.
+      "@bacons/apple-targets",
     ],
     userInterfaceStyle: "automatic",
     ios: {
@@ -64,6 +66,11 @@ export default {
       },
       // Permanent once the first build is uploaded to App Store Connect.
       bundleIdentifier: "app.podsapp.pods",
+      appleTeamId: "QP42B9GY36",
+      entitlements: {
+        // Message notifications with the sender's photo (targets/notifications).
+        "com.apple.developer.usernotifications.communication": true,
+      },
       // Phone-only for v1: avoids iPad screenshots and iPad-specific review.
       supportsTablet: false,
       config: {
@@ -72,6 +79,7 @@ export default {
       },
       infoPlist: {
         CFBundleDisplayName: "Pods",
+        NSUserActivityTypes: ["INSendMessageIntent"],
         // Lets animations run at 120 fps on ProMotion iPhones instead of 60.
         CADisableMinimumFrameDurationOnPhone: true,
       },

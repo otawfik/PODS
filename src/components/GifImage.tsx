@@ -27,6 +27,8 @@ export default function GifImage({ gif }: { gif: Gif }) {
       ) : (
         <Image
           source={gif.url}
+          // KLIPY asks apps not to keep copies of its GIFs.
+          cachePolicy="memory"
           autoplay={!reduceMotion}
           contentFit="cover"
           accessible={false}
