@@ -7,9 +7,10 @@ import {
   type TextInputInstance,
 } from 'react-native';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
+import { KeyboardChatScrollView } from 'react-native-keyboard-controller';
+import Animated from 'react-native-reanimated';
 import { useChatBackground } from '../context/ChatBackgroundContext';
 import { useTheme } from '../context/ThemeContext';
 import { ChatRoom } from '../hooks/useChatRoom';
@@ -20,10 +21,11 @@ import { Message } from '../types';
 import { buildChatItems } from '../utils/chatLayout';
 import { chooseAction } from '../utils/chooseAction';
 import { play } from '../utils/haptics';
+import { useKeyboardPanel } from '../hooks/useKeyboardPanel';
 import { usePeople } from '../hooks/usePeople';
 import ChatBackdrop from './ChatBackdrop';
 import DaySeparator from './DaySeparator';
-import GifPicker from './GifPicker';
+import GifPanel from './GifPanel';
 import MessageBubble from './MessageBubble';
 import MessageMenu, { MenuAction } from './MessageMenu';
 import ReactionList from './ReactionList';
@@ -69,7 +71,7 @@ export default function ChatPane({
   const tabBarHeight = useContext(BottomTabBarHeightContext) ?? 0;
   const [atEnd, setAtEnd] = useState(true);
   const [unseen, setUnseen] = useState(0);
-  const [gifsOpen, setGifsOpen] = useState(false);
+  const gifs = useKeyboardPanel(tabBarHeight);
   // By id, so an open sheet follows the message as new reactions come in.
   const [heldId, setHeldId] = useState<string | null>(null);
   const [listedId, setListedId] = useState<string | null>(null);
@@ -177,6 +179,8 @@ export default function ChatPane({
           ref={listRef}
           testID="chat-list"
           offset={tabBarHeight}
+          {...gifs.list}
+          onScrollBeginDrag={gifs.hide}
           // Reading older messages: let the keyboard cover them, don't move them.
           keyboardLiftBehavior="whenAtEnd"
           onContentSizeChange={handleContentSize}
@@ -236,7 +240,7 @@ export default function ChatPane({
           </View>
         ) : null}
         {!atEnd ? (
-          <KeyboardStickyView offset={{ opened: tabBarHeight }} style={styles.jump}>
+          <Animated.View style={[styles.jump, gifs.liftStyle]}>
             <PressableScale
               onPress={() => scrollToNewest()}
               haptic="tap"
@@ -251,27 +255,32 @@ export default function ChatPane({
               ) : null}
               <Ionicons name="chevron-down" size={20} color={colors.primary} />
             </PressableScale>
-          </KeyboardStickyView>
+          </Animated.View>
         ) : null}
       </View>
 
-      <KeyboardStickyView offset={{ opened: tabBarHeight }}>
+      <Animated.View style={gifs.liftStyle}>
         {footer ?? (
           <View
             style={[styles.bar, { backgroundColor: colors.card, borderTopColor: colors.border }]}
           >
             {gifsAvailable() ? (
               <PressableScale
-                onPress={() => setGifsOpen(true)}
-                accessibilityLabel="Add a GIF"
+                haptic="tap"
+                onPress={gifs.open ? () => inputRef.current?.focus() : gifs.show}
+                accessibilityLabel={gifs.open ? 'Show keyboard' : 'Add a GIF'}
                 style={styles.gifButton}
               >
-                <Text
-                  style={[styles.gifText, { color: colors.primary, borderColor: colors.primary }]}
-                  maxFontSizeMultiplier={1.2}
-                >
-                  GIF
-                </Text>
+                {gifs.open ? (
+                  <MaterialIcons name="keyboard" size={26} color={colors.primary} />
+                ) : (
+                  <Text
+                    style={[styles.gifText, { color: colors.primary, borderColor: colors.primary }]}
+                    maxFontSizeMultiplier={1.2}
+                  >
+                    GIF
+                  </Text>
+                )}
               </PressableScale>
             ) : null}
             <TextInput
@@ -288,13 +297,36 @@ export default function ChatPane({
               placeholderTextColor={colors.subtext}
               value={text}
               onChangeText={setText}
+              onFocus={gifs.onInputFocus}
               multiline
               maxLength={500}
             />
             <SendButton onPress={handleSend} disabled={!text.trim()} />
           </View>
         )}
-      </KeyboardStickyView>
+      </Animated.View>
+
+      {gifs.mounted ? (
+        <Animated.View
+          testID="gif-panel"
+          onAccessibilityEscape={gifs.hide}
+          style={[
+            styles.panel,
+            { height: gifs.height, backgroundColor: colors.card },
+            gifs.panelStyle,
+          ]}
+        >
+          <GifPanel
+            hidden={gifs.hidden}
+            onSearchFocus={gifs.onSearchFocus}
+            onSearchBlur={gifs.onSearchBlur}
+            onPick={(gif) => {
+              gifs.hide();
+              room.send(GIF_TEXT, gif);
+            }}
+          />
+        </Animated.View>
+      ) : null}
 
       <MessageMenu
         message={held}
@@ -308,14 +340,6 @@ export default function ChatPane({
         uid={uid}
         onRemoveMine={locked ? undefined : () => listedId && room.react(listedId, null)}
         onClose={() => setListedId(null)}
-      />
-      <GifPicker
-        visible={gifsOpen}
-        onPick={(gif) => {
-          setGifsOpen(false);
-          room.send(GIF_TEXT, gif);
-        }}
-        onClose={() => setGifsOpen(false)}
       />
     </View>
   );
@@ -334,6 +358,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   pane: { flex: 1, overflow: 'hidden' },
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   list: { flex: 1 },
   // Short chats sit at the bottom, next to the text box.
   content: { flexGrow: 1, justifyContent: 'flex-end', paddingVertical: 8 },

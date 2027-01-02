@@ -2,6 +2,7 @@ import React from 'react';
 import { ActionSheetIOS } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { KeyboardController } from 'react-native-keyboard-controller';
 import ChatPane from '../src/components/ChatPane';
 import { play } from '../src/utils/haptics';
 import { gifsAvailable, searchGifs } from '../src/services/gifs';
@@ -10,7 +11,7 @@ import { Message } from '../src/types';
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialIcons: () => null }));
 jest.mock('../src/services/chatPhoto', () => ({ chatPhotoUri: (f: string) => f, deleteChatPhoto: jest.fn() }));
 jest.mock('react-native-safe-area-context', () =>
   jest.requireActual('react-native-safe-area-context/jest/mock').default,
@@ -30,11 +31,26 @@ let mockEnd: jest.Mock = jest.fn();
 const mockScrollToEnd = (fn: jest.Mock) => {
   mockEnd = fn;
 };
+// What the phone's keyboard would report.
+const mockKeyboard: { up: boolean; onShow: (e: { height: number }) => void } = { up: false, onShow: () => {} };
 jest.mock('react-native-keyboard-controller', () => {
   const { forwardRef, useImperativeHandle, createElement } = jest.requireActual('react');
   const { ScrollView } = jest.requireActual('react-native');
   return {
     ...jest.requireActual('react-native-keyboard-controller/jest'),
+    KeyboardController: {
+      isVisible: () => mockKeyboard.up,
+      dismiss: jest.fn(() => {
+        mockKeyboard.up = false;
+        return Promise.resolve();
+      }),
+    },
+    KeyboardEvents: {
+      addListener: (name: string, fn: (e: { height: number }) => void) => {
+        if (name === 'keyboardDidShow') mockKeyboard.onShow = fn;
+        return { remove: () => {} };
+      },
+    },
     KeyboardChatScrollView: forwardRef((props: object, ref: unknown) => {
       useImperativeHandle(ref, () => ({ scrollToEnd: (o: object) => mockEnd(o) }));
       return createElement(ScrollView, props);
@@ -62,8 +78,14 @@ const pane = (messages: Message[], over: Partial<PaneProps> & { open?: boolean }
   />
 );
 let sheet: jest.SpyInstance;
+const keyboardUp = () =>
+  React.act(async () => {
+    mockKeyboard.up = true;
+    mockKeyboard.onShow({ height: 336 });
+  });
 beforeEach(() => {
   jest.clearAllMocks();
+  mockKeyboard.up = false;
   sheet = jest.spyOn(ActionSheetIOS, 'showActionSheetWithOptions').mockImplementation(() => {});
 });
 const choose = (label: string) => {
@@ -244,6 +266,46 @@ describe('ChatPane', () => {
       const { url, width, height, slug } = result;
       expect(actions.send).toHaveBeenCalledWith('GIF', { url, width, height, slug });
       expect(screen.queryByPlaceholderText('Search KLIPY')).toBeNull();
+    });
+
+    it('opens under the text box, and the same button brings the keyboard back', async () => {
+      await render(pane([msg('hello')]));
+      await keyboardUp();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a GIF' }));
+      // It takes the keyboard's place, at the keyboard's height.
+      expect(KeyboardController.dismiss).toHaveBeenCalled();
+      expect(screen.getByTestId('gif-panel')).toHaveStyle({ height: 336 });
+      expect(screen.getByLabelText(/^Ana: hello/)).toBeTruthy();
+
+      await fireEvent.press(screen.getByRole('button', { name: 'Show keyboard' }));
+      await fireEvent(screen.getByPlaceholderText('Message'), 'focus');
+      await keyboardUp();
+      expect(screen.queryByTestId('gif-panel')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Add a GIF' })).toBeTruthy();
+    });
+
+    it('keeps what you were typing', async () => {
+      await render(pane([]));
+      await fireEvent.changeText(screen.getByPlaceholderText('Message'), 'half a tho');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a GIF' }));
+      expect(screen.getByPlaceholderText('Message').props.value).toBe('half a tho');
+    });
+
+    it('stays open while you search it', async () => {
+      await render(pane([]));
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a GIF' }));
+      await fireEvent(screen.getByPlaceholderText('Search KLIPY'), 'focus');
+      await keyboardUp();
+      expect(screen.getByTestId('gif-panel')).toBeTruthy();
+    });
+
+    it('closes when you scroll the chat', async () => {
+      await render(pane([msg('hello')]));
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a GIF' }));
+      expect(screen.getByTestId('gif-panel')).toBeTruthy();
+      await fireEvent(screen.getByTestId('chat-list'), 'scrollBeginDrag');
+      await React.act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
+      expect(screen.queryByTestId('gif-panel')).toBeNull();
     });
 
     it('says when nothing loads, and tries again', async () => {

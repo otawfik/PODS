@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { FONTS } from '../constants/typography';
 import { useTheme } from '../context/ThemeContext';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { GifResult, searchGifs } from '../services/gifs';
@@ -11,23 +9,11 @@ import PressableScale from './PressableScale';
 import { Text, TextInput } from './Typography';
 
 interface Props {
-  visible: boolean;
   onPick: (gif: Gif) => void;
-  onClose: () => void;
-}
-
-/** Sheet to find a GIF. Tapping one sends it. */
-export default function GifPicker({ visible, onPick, onClose }: Props) {
-  return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
-    >
-      {visible ? <Sheet onPick={onPick} onClose={onClose} /> : null}
-    </Modal>
-  );
+  onSearchFocus: () => void;
+  onSearchBlur: () => void;
+  /** How much of the panel's lower end the keyboard covers right now. */
+  hidden: number;
 }
 
 interface Results {
@@ -40,8 +26,10 @@ interface Results {
 }
 
 const TYPING_PAUSE_MS = 350;
+const COLUMNS = 3;
 
-function Sheet({ onPick, onClose }: Omit<Props, 'visible'>) {
+/** Find a GIF, in the keyboard's place (see useKeyboardPanel). Tapping one sends it. */
+export default function GifPanel({ onPick, onSearchFocus, onSearchBlur, hidden }: Props) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const [text, setText] = useState('');
@@ -96,39 +84,39 @@ function Sheet({ onPick, onClose }: Omit<Props, 'visible'>) {
   const gifs = results?.gifs ?? [];
 
   return (
-    <SafeAreaView style={[s.sheet, { backgroundColor: colors.background }]} edges={['bottom']}>
-      <View style={s.header}>
-        <PressableScale onPress={onClose} style={s.headerBtn}>
-          <Text style={[s.cancel, { color: colors.subtext }]}>Cancel</Text>
-        </PressableScale>
-        <Text style={[s.title, { color: colors.text }]}>GIFs</Text>
-        <View style={s.headerBtn} />
+    <View style={s.panel}>
+      <View style={s.top}>
+        <TextInput
+          style={[
+            s.search,
+            {
+              backgroundColor: colors.inputBackground,
+              borderColor: colors.inputBorder,
+              color: colors.text,
+            },
+          ]}
+          // KLIPY's terms ask for these exact words.
+          placeholder="Search KLIPY"
+          placeholderTextColor={colors.subtext}
+          value={text}
+          onChangeText={setText}
+          onFocus={onSearchFocus}
+          onBlur={onSearchBlur}
+          autoCorrect={false}
+          returnKeyType="search"
+          clearButtonMode="while-editing"
+          maxLength={60}
+        />
+        <Text style={[s.credit, { color: colors.subtext }]} maxFontSizeMultiplier={1.3}>
+          Powered by KLIPY
+        </Text>
       </View>
-      <TextInput
-        style={[
-          s.search,
-          {
-            backgroundColor: colors.inputBackground,
-            borderColor: colors.inputBorder,
-            color: colors.text,
-          },
-        ]}
-        // KLIPY's terms ask for these exact words.
-        placeholder="Search KLIPY"
-        placeholderTextColor={colors.subtext}
-        value={text}
-        onChangeText={setText}
-        autoCorrect={false}
-        returnKeyType="search"
-        clearButtonMode="while-editing"
-        maxLength={60}
-      />
       <FlatList
         data={gifs}
-        numColumns={2}
+        numColumns={COLUMNS}
         keyExtractor={(g, i) => `${g.slug}-${i}`}
         columnWrapperStyle={s.columns}
-        contentContainerStyle={s.grid}
+        contentContainerStyle={[s.grid, { paddingBottom: hidden + 8 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         onEndReached={loadMore}
@@ -178,39 +166,42 @@ function Sheet({ onPick, onClose }: Omit<Props, 'visible'>) {
           </View>
         }
       />
-      <Text style={[s.credit, { color: colors.subtext }]}>Powered by KLIPY</Text>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  sheet: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8 },
-  headerBtn: { minWidth: 72, minHeight: 44, justifyContent: 'center' },
-  cancel: { fontSize: 16 },
-  title: {
-    flex: 1,
-    textAlign: 'center',
-    fontFamily: FONTS.display,
-    fontSize: 18,
-    fontWeight: '700',
+  panel: { flex: 1 },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
   search: {
-    marginHorizontal: 16,
-    marginBottom: 12,
+    flex: 1,
     minHeight: 44,
     borderWidth: 1,
     borderRadius: 22,
     paddingHorizontal: 16,
     fontSize: 16,
   },
-  grid: { flexGrow: 1, paddingHorizontal: 16, gap: 8, paddingBottom: 8 },
-  columns: { gap: 8 },
-  cell: { width: '48.8%', height: 124, borderRadius: 12, overflow: 'hidden' },
+  grid: { flexGrow: 1, paddingHorizontal: 10, gap: 6 },
+  columns: { gap: 6 },
+  // A third each, and no wider in a last row that isn't full.
+  cell: {
+    flexGrow: 1,
+    flexBasis: 0,
+    maxWidth: '32.5%',
+    height: 96,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
   image: { width: '100%', height: '100%' },
-  empty: { alignItems: 'center', gap: 16, paddingTop: 48 },
+  empty: { alignItems: 'center', gap: 16, paddingTop: 24, paddingHorizontal: 24 },
   emptyText: { fontSize: 15, textAlign: 'center' },
   retry: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
   retryText: { fontSize: 15, fontWeight: '700' },
-  credit: { fontSize: 12, textAlign: 'center', paddingVertical: 8 },
+  credit: { fontSize: 11, width: 62, textAlign: 'center' },
 });
