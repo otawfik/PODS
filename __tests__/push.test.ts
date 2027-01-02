@@ -71,6 +71,18 @@ describe('buildContent', () => {
     expect(content!.body).toContain('…');
   });
 
+  it('tells moderators about a report without names or words', () => {
+    const report = (payload: Record<string, unknown> | null) =>
+      buildContent(row({ type: 'report_filed', activity_id: null, pod_id: null, payload }));
+    expect(report({ targetType: 'message', reason: 'self_harm' })).toEqual({
+      title: 'New report: self-harm',
+      body: 'Someone reported a message. Review it within 24 hours.',
+      data: { type: 'report_filed' },
+    });
+    expect(report({ targetType: 'activity', reason: 'spam' })?.body).toMatch(/an activity/);
+    expect(report(null)).toMatchObject({ title: 'New report', body: expect.stringMatching(/something/) });
+  });
+
   it('ignores unknown types', () => {
     expect(buildContent(row({ type: 'poke' }))).toBeNull();
   });

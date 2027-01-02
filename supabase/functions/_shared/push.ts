@@ -20,7 +20,8 @@ export type NotificationType =
   | 'request_approved'
   | 'request_declined'
   | 'new_activity'
-  | 'chat_message';
+  | 'chat_message'
+  | 'report_filed';
 
 /** A row returned by public.claim_push_notifications. */
 export interface ClaimedNotification {
@@ -96,7 +97,16 @@ const KNOWN_TYPES: readonly NotificationType[] = [
   'request_declined',
   'new_activity',
   'chat_message',
+  'report_filed',
 ];
+
+/** For moderators. Kinds and reasons match public.reports. */
+const REPORTED: Record<string, string> = {
+  user: 'a person',
+  pod: 'a pod',
+  activity: 'an activity',
+  message: 'a message',
+};
 
 export function isNotificationType(value: string): value is NotificationType {
   return (KNOWN_TYPES as readonly string[]).includes(value);
@@ -173,6 +183,13 @@ export function buildContent(
         ? truncate(text(n.payload, 'activityTitle', 'Activity chat'), MAX_TITLE)
         : pod;
       body = truncate(text(n.payload, 'preview', 'Sent a message'), MAX_PREVIEW);
+      break;
+    }
+    case 'report_filed': {
+      const reason = text(n.payload, 'reason', '').replace('_', '-');
+      title = reason ? `New report: ${reason}` : 'New report';
+      const what = REPORTED[text(n.payload, 'targetType', '')] ?? 'something';
+      body = `Someone reported ${what}. Review it within 24 hours.`;
       break;
     }
   }
