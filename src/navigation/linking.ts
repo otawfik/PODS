@@ -18,6 +18,7 @@ import { parsePushData } from '../services/notifications';
 //
 //   pods://activity/<activityId>  → Discover tab → ActivityDetail
 //   pods://pod/<podId>            → My Pods tab  → PodDetail (opens on its chat)
+//     (?code=<invite code> lets someone into a private pod)
 //   pods://chat/<activityId>      → Messages tab → Chat (activity chat)
 //
 // Each stack names its first screen, so Back from a linked screen lands on
@@ -55,10 +56,26 @@ export const linking: LinkingOptions<RootStackParamList> = {
   },
 };
 
-/** `pods://activity/123` → `activity/123`; null for other schemes. */
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const INVITE_CODE = /^[A-Z0-9]{4,12}$/i;
+
+/** `https://podsapp.app/plan/?i=<id>` and `/pod/?i=<id>#<invite code>` (utils/share). */
+function pathFromShareLink(url: string): string | null {
+  const match = /^https:\/\/podsapp\.app\/(plan|pod)\/?\?([^#]*)(?:#(.*))?$/i.exec(url);
+  if (!match) return null;
+  const [, kind, query, code] = match;
+  const id = /(?:^|&)i=([^&]*)/.exec(query)?.[1] ?? '';
+  // Anyone can write a link, so only let through what we'd have made.
+  if (!UUID.test(id)) return null;
+  if (kind.toLowerCase() === 'plan') return `activity/${id}`;
+  return code && INVITE_CODE.test(code) ? `pod/${id}?code=${code}` : `pod/${id}`;
+}
+
+/** `pods://activity/123` → `activity/123`; share links too; null for anything else. */
 export function pathFromUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
   const prefix = `${URL_SCHEME}://`;
-  if (!url || !url.toLowerCase().startsWith(prefix)) return null;
+  if (!url.toLowerCase().startsWith(prefix)) return pathFromShareLink(url);
   const path = url.slice(prefix.length).replace(/^\/+/, '');
   return path || null;
 }

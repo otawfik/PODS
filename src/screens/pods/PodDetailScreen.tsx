@@ -25,9 +25,11 @@ import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { blockUser } from '../../services/moderation';
 import { Text } from '../../components/Typography';
 import { success, tap } from '../../utils/haptics';
+import { sharePod } from '../../utils/share';
 import BackButton from '../../components/BackButton';
 import ChatBackgroundPicker from '../../components/ChatBackgroundPicker';
 import ChatPane from '../../components/ChatPane';
+import PodInvite from '../../components/PodInvite';
 import PressableScale from '../../components/PressableScale';
 import { useChatRoom } from '../../hooks/useChatRoom';
 import { FONTS } from '../../constants/typography';
@@ -42,7 +44,7 @@ type Tab = 'Chat' | 'Activities' | 'Members' | 'Info';
 const TABS: Tab[] = ['Activities', 'Members', 'Info'];
 
 export default function PodDetailScreen({ navigation, route }: Props) {
-  const { podId } = route.params;
+  const { podId, code } = route.params;
   const { colors } = useTheme();
   const { userProfile, refreshProfile } = useAuth();
 
@@ -149,6 +151,19 @@ export default function PodDetailScreen({ navigation, route }: Props) {
 
   if (loading) return <View style={s.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
 
+  if (!error && !pod && code) {
+    return (
+      <View style={s.center}>
+        <PodInvite
+          podId={podId}
+          code={code}
+          onJoined={() => { setLoading(true); void load(); }}
+          onClose={() => navigation.goBack()}
+        />
+      </View>
+    );
+  }
+
   if (error || !pod) {
     return (
       <View style={s.center}>
@@ -163,6 +178,10 @@ export default function PodDetailScreen({ navigation, route }: Props) {
   const handleJoin = async () => {
     try { void tap(); await joinPod(podId, uid); void success(); await refreshProfile(); await load(); }
     catch (err: any) { Alert.alert('Error', err.message); }
+  };
+
+  const handleShare = () => {
+    sharePod(pod).catch((err: unknown) => console.warn('Could not share', err));
   };
 
   const handleLeave = () => Alert.alert('Leave Pod', `Leave ${pod?.name ?? 'this pod'}?`, [
@@ -345,6 +364,13 @@ export default function PodDetailScreen({ navigation, route }: Props) {
             <Text style={s.infoValue}>{item.value}</Text>
           </View>
         ))}
+        {isMember || pod.visibility === 'public' ? (
+          <TouchableOpacity accessibilityRole="button" style={s.settingRow} onPress={handleShare}>
+            <Ionicons name="share-outline" size={20} color={colors.primary} />
+            <Text style={s.settingText}>Share this pod</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.subtext} />
+          </TouchableOpacity>
+        ) : null}
         {isMember && pod.inviteCode ? (
           <View style={s.inviteCodeBox}>
             <View>
@@ -426,6 +452,9 @@ export default function PodDetailScreen({ navigation, route }: Props) {
                 <Text style={s.barName} numberOfLines={1}>{pod.name}</Text>
                 <Text style={s.barMeta}>{memberLabel}</Text>
               </View>
+            </PressableScale>
+            <PressableScale style={s.barBtn} onPress={handleShare} accessibilityLabel="Share pod">
+              <Ionicons name="share-outline" size={23} color={colors.text} />
             </PressableScale>
             <PressableScale style={s.barBtn} onPress={() => setTab('Activities')} accessibilityLabel="Activities">
               <Ionicons name="calendar-outline" size={23} color={colors.text} />

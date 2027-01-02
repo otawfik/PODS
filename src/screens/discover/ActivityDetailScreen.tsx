@@ -18,7 +18,10 @@ import ActivityMap from '../../components/ActivityMap';
 import ReportSheet, { ReportTarget } from '../../components/ReportSheet';
 import { Text } from '../../components/Typography';
 import { success, tap } from '../../utils/haptics';
+import { sharePlan } from '../../utils/share';
 import BackButton from '../../components/BackButton';
+import FieldError from '../../components/FieldError';
+import PressableScale from '../../components/PressableScale';
 import { FONTS } from '../../constants/typography';
 
 type AnyStackWithActivityDetail = {
@@ -43,13 +46,14 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
 
   const [error, setError] = useState<string | null>(null);
+  const [shareError, setShareError] = useState<string>();
 
   const load = useCallback(async () => {
     try {
       const d = await getActivity(activityId);
       setActivity(d);
-      // A link or notification can point at an activity that was deleted.
-      setError(d ? null : 'This activity is no longer available.');
+      // A link can point at an activity that was deleted, or that only its pod may see.
+      setError(d ? null : 'This activity is over, or it’s not open to you. Some are only for one pod or one school.');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Could not load this activity');
     } finally {
@@ -164,6 +168,20 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
     <SafeAreaView style={s.container} edges={['top']}>
       <View style={[s.hero, { backgroundColor: colors.ink }]}>
         <BackButton style={s.backBtn} onPress={() => navigation.goBack()} color={colors.onInk} />
+        {isExpired ? null : (
+          <PressableScale
+            style={s.shareBtn}
+            accessibilityLabel="Share activity"
+            onPress={() => {
+              setShareError(undefined);
+              sharePlan(activity).catch((err: unknown) =>
+                setShareError(err instanceof Error ? err.message : 'Could not share this activity.'),
+              );
+            }}
+          >
+            <Ionicons name="share-outline" size={24} color={colors.onInk} />
+          </PressableScale>
+        )}
         <View style={s.heroContent}>
           <CategoryChip label={activity.category} selected small />
           <Text style={s.heroTitle}>{activity.title}</Text>
@@ -171,6 +189,7 @@ export default function ActivityDetailScreen({ navigation, route }: Props) {
       </View>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <FieldError message={shareError} />
         <View style={s.hostRow}>
           <AvatarInitials name={activity.hostName} size={44} backgroundColor={accentColor} person={participantProfiles[activity.hostId]} />
           <View style={s.hostInfo}>
@@ -265,6 +284,7 @@ const makeStyles = (c: ReturnType<typeof useTheme>['colors']) => StyleSheet.crea
   // marginLeft must be explicit: it outranks `margin` and BackButton sets -8.
   // alignSelf keeps it from stretching across the header, which centered the arrow.
   backBtn: { margin: 8, marginLeft: 8, alignSelf: 'flex-start' },
+  shareBtn: { position: 'absolute', top: 16, right: 12, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   heroContent: { paddingHorizontal: 20, gap: 10 },
   heroTitle: { fontFamily: FONTS.display, fontSize: 30, fontWeight: '800', color: c.onInk, marginTop: 8, lineHeight: 36 },
   scroll: { padding: 20, paddingBottom: 40 },

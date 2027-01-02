@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["QP42B9GY36.app.podsapp.pods"],
+        "components": [{ "/": "/plan/*" }, { "/": "/pod/*" }]
+      }
+    ]
+  }
+}
